@@ -22,7 +22,9 @@ from django.urls import include, path
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("messaging/", include("messaging.urls")),
+    path("coffee-chats/", include("coffeechats.urls")),
     path("", include("landing.urls")),
+    path("marketplace/", include("marketplace.urls")),
 ]
 
 if settings.DEBUG:

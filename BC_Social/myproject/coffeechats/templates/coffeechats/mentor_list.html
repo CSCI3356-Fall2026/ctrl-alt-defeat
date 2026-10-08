@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Chats · Eagle Bridge</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --eb-maroon: #981b1e;
+            --eb-maroon-dark: #7a1518;
+            --eb-cream: #f7f5f2;
+            --eb-gold: #b29d6c;
+        }
+        body { background-color: var(--eb-cream); font-family: Arial, Helvetica, sans-serif; color: #222; }
+        .brand { color: var(--eb-maroon); font-weight: 700; text-decoration: none; font-size: 1.6rem; }
+        .page-title { font-weight: 700; }
+        .filter-card, .mentor-card { border: 0; border-radius: 16px; }
+        .avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: #f3e3e3; color: var(--eb-maroon);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+        }
+        .class-pill { background: #f3eee4; color: #7d6a3e; font-weight: 600; }
+        .industry-pill { background: #f3e3e3; color: var(--eb-maroon); font-weight: 600; }
+        .experience { border-left: 3px solid #eadfd0; padding-left: .75rem; }
+        .btn-eb { background: var(--eb-maroon); border-color: var(--eb-maroon); color: #fff; }
+        .btn-eb:hover, .btn-eb:focus { background: var(--eb-maroon-dark); border-color: var(--eb-maroon-dark); color: #fff; }
+        .btn-eb:disabled { background: var(--eb-maroon); border-color: var(--eb-maroon); color: #fff; opacity: .55; }
+        .paused { color: #8a6d1f; background: #fbf4e4; }
+    </style>
+</head>
+<body>
+
+<nav class="bg-white border-bottom mb-4">
+    <div class="container py-3 d-flex align-items-center justify-content-between">
+        <a class="brand" href="/">Eagle Bridge</a>
+        <span class="text-muted small">Coffee Chats</span>
+    </div>
+</nav>
+
+<main class="container pb-5">
+
+    <header class="mb-4">
+        <h1 class="page-title h2 mb-1">☕ Coffee chat with an upperclassman</h1>
+        <p class="text-muted mb-0">
+            Juniors and seniors who have opted in to share their internship and job experience.
+            Find someone in the field you're curious about and request a quick chat.
+        </p>
+    </header>
+
+    <!-- Filters -->
+    <form method="get" class="card filter-card shadow-sm mb-4">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="industry" class="form-label fw-semibold">Industry</label>
+                <select id="industry" name="industry" class="form-select">
+                    <option value="">All industries</option>
+                    {% for value, label in industries %}
+                        <option value="{{ value }}" {% if value == selected_industry %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="major" class="form-label fw-semibold">Major</label>
+                <select id="major" name="major" class="form-select">
+                    <option value="">All majors</option>
+                    {% for m in all_majors %}
+                        <option value="{{ m }}" {% if m == selected_major %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-eb flex-fill">Filter</button>
+                {% if is_filtered %}
+                    <a href="{% url 'coffeechats:mentor_list' %}" class="btn btn-outline-secondary">Clear</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <p class="text-muted small mb-3">
+        {{ mentors|length }} upperclassm{{ mentors|length|pluralize:"an,en" }} available{% if is_filtered %} for these filters{% endif %}
+    </p>
+
+    <!-- Mentor cards -->
+    <div class="row g-4">
+        {% for mentor in mentors %}
+            <div class="col-12 col-lg-6">
+                <div class="card mentor-card shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex gap-3 align-items-start mb-3">
+                            <div class="avatar">{{ mentor.initials }}</div>
+                            <div class="flex-fill">
+                                <h2 class="h5 mb-1">{{ mentor.display_name }}</h2>
+                                <span class="badge rounded-pill class-pill">Class of {{ mentor.class_year }}</span>
+                                <div class="text-muted small mt-1">{{ mentor.major_list|join:" · " }}</div>
+                            </div>
+                        </div>
+
+                        {% if mentor.happy_to_talk_about %}
+                            <p class="small mb-3"><span class="fw-semibold">Happy to talk about:</span> {{ mentor.happy_to_talk_about }}</p>
+                        {% endif %}
+
+                        <h3 class="h6 text-uppercase text-muted small fw-bold mb-2">Experience</h3>
+                        <ul class="list-unstyled mb-3">
+                            {% for exp in mentor.experiences.all %}
+                                <li class="experience mb-2">
+                                    <div class="fw-semibold">{{ exp.role }}, {{ exp.company }}</div>
+                                    <div class="small text-muted">
+                                        {{ exp.term }}
+                                        <span class="badge rounded-pill industry-pill ms-1">{{ exp.get_industry_display }}</span>
+                                    </div>
+                                </li>
+                            {% empty %}
+                                <li class="small text-muted">No experience listed yet.</li>
+                            {% endfor %}
+                        </ul>
+
+                        <div class="mt-auto">
+                            {% if mentor.accepting_requests %}
+                                <!-- Request flow is in the Delivery 2 spec; it gets built in a later delivery. -->
+                                <button class="btn btn-eb w-100" disabled title="Coming in the next delivery">
+                                    Request a coffee chat
+                                </button>
+                                <div class="text-center text-muted small mt-1">Requests open in the next update</div>
+                            {% else %}
+                                <div class="paused rounded-3 text-center small py-2 fw-semibold">
+                                    Not taking requests right now
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card mentor-card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <div class="fs-1 mb-2">☕</div>
+                        <h2 class="h5">No upperclassmen match these filters yet</h2>
+                        <p class="text-muted mb-3">Try a different industry or major.</p>
+                        <a href="{% url 'coffeechats:mentor_list' %}" class="btn btn-outline-secondary">See everyone</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+</main>
+</body>
+</html>
