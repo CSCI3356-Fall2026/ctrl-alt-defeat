@@ -22,4 +22,5 @@ urlpatterns = [
     path("messaging/", include("messaging.urls")),
     path("coffee-chats/", include("coffeechats.urls")),
     path("", include("landing.urls")),
+    path("marketplace/", include("marketplace.urls")),
 ]
