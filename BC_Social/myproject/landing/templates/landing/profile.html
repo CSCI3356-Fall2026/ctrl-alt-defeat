@@ -1,0 +1,237 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eagle Bridge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f7f5f2;
+            color: #222;
+        }
+
+        .page {
+            min-height: 100vh;
+            padding: 48px 65px;
+        }
+
+        .brand {
+            margin: 0;
+            font-size: 68px;
+            font-weight: 700;
+            color: #981b1e;
+            letter-spacing: -1px;
+        }
+
+        .profile-shell {
+            max-width: 980px;
+            margin: 90px auto 0;
+        }
+
+        .profile-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 42px 40px;
+            box-shadow: 0 10px 30px rgba(17, 17, 17, 0.06);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 32px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f0e9e2;
+            background: #f5f5f5;
+        }
+
+        .profile-header h2 {
+            margin: 0 0 8px;
+            font-size: 32px;
+            color: #222;
+        }
+
+        .profile-email {
+            margin: 0;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 22px 28px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-weight: 700;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            border: 1px solid #d8d2cc;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 16px;
+            background: #fff;
+            color: #222;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: #981b1e;
+            box-shadow: 0 0 0 3px rgba(152, 27, 30, 0.08);
+        }
+
+        .field textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-row {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .submit-btn {
+            border: none;
+            border-radius: 10px;
+            background: #981b1e;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 14px 28px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background: #7f171a;
+        }
+
+        @media (max-width: 800px) {
+            .page {
+                padding: 30px 20px;
+            }
+
+            .brand {
+                font-size: 48px;
+            }
+
+            .profile-card {
+                padding: 28px 22px;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
+
+            .submit-row {
+                justify-content: stretch;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <h1 class="brand">Eagle Bridge</h1>
+
+        <main class="profile-shell">
+            <section class="profile-card">
+                <div class="profile-header">
+                    <img
+                        class="profile-avatar"
+                        src="{% if user.profile.profile_picture %}{{ user.profile.profile_picture.url }}{% elif user.profile.picture %}{{ user.profile.picture }}{% endif %}"
+                        alt="Profile Picture"
+                    >
+                    <div>
+                        <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+                        <p class="profile-email">{{ user.email }}</p>
+                    </div>
+                </div>
+
+                <form class="profile-form" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="field full-width">
+                        <label for="profile_picture">Profile Picture</label>
+                        <input id="profile_picture" type="file" name="profile_picture" accept="image/*">
+                    </div>
+
+                    <div class="field">
+                        <label for="class_year">Class Year</label>
+                        <select id="class_year" name="class_year">
+                            <option value="2024">2027</option>
+                            <option value="2025">2028</option>
+                            <option value="2026">2029</option>
+                            <option value="2027">2030</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="major">Major</label>
+                        <input id="major" type="text" name="major" placeholder="Enter your major">
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="major2">Major 2</label>
+                        <input id="major2" type="text" name="major2" placeholder="Optional">
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="interests">Interests</label>
+                        <textarea id="interests" name="interests" placeholder="Separate with commas"></textarea>
+                    </div>
+
+                    <div class="submit-row">
+                        <button class="submit-btn" type="submit">Save</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
