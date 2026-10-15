@@ -25,6 +25,7 @@ urlpatterns = [
     path("coffee-chats/", include("coffeechats.urls")),
     path("", include("landing.urls")),
     path("marketplace/", include("marketplace.urls")),
+    path("events/", include("events.urls")),
 ]
 
 if settings.DEBUG:
