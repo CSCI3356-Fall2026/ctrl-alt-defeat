@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "coffeechats",
     "marketplace",
     "googleoauth",
+    "events",
 ]
 
 MIDDLEWARE = [
