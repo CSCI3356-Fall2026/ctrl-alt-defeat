@@ -5,23 +5,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eagle Bridge</title>
+
     <style>
         * {
             box-sizing: border-box;
         }
-
+    
         body {
             margin: 0;
             font-family: Arial, Helvetica, sans-serif;
             background-color: #f7f5f2;
             color: #222;
         }
-
+    
         .page {
             min-height: 100vh;
-            padding: 48px 65px;
+            padding: 48px 65px 48px 285px;
         }
-
+    
+        /* Brand */
         .brand {
             margin: 0;
             font-size: 68px;
@@ -29,19 +31,21 @@
             color: #981b1e;
             letter-spacing: -1px;
         }
-
+    
+        /* Main Profile Container */
         .profile-shell {
-            max-width: 980px;
-            margin: 90px auto 0;
+            max-width: 1100px;
+            margin: 65px auto 0;
         }
-
+    
         .profile-card {
             background: #fff;
             border-radius: 18px;
             padding: 42px 40px;
             box-shadow: 0 10px 30px rgba(17, 17, 17, 0.06);
         }
-
+    
+        /* Profile Header */
         .profile-header {
             display: flex;
             align-items: center;
@@ -50,7 +54,7 @@
             padding-bottom: 22px;
             border-bottom: 1px solid #eee;
         }
-
+    
         .profile-avatar {
             width: 120px;
             height: 120px;
@@ -59,54 +63,109 @@
             border: 3px solid #f0e9e2;
             background: #f5f5f5;
         }
-
+    
         .profile-header h2 {
             margin: 0 0 8px;
             font-size: 32px;
             color: #222;
         }
-
+    
         .profile-email {
             margin: 0;
             color: #666;
             font-size: 18px;
         }
-
+    
+        /* ================================== */
+        /* TWO-COLUMN PROFILE FORM LAYOUT     */
+        /* ================================== */
+    
         .profile-form {
             display: grid;
-            grid-template-columns: repeat(2, minmax(220px, 1fr));
-            gap: 22px 28px;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
         }
-
+    
+        /* Individual Sections */
+        .card {
+            background: #fff;
+            border: 1px solid #e9e3dd;
+            border-radius: 14px;
+            padding: 26px;
+            min-width: 0;
+        }
+    
+        .card h2 {
+            margin: 0 0 24px;
+            font-size: 23px;
+            color: #222;
+        }
+    
+        .card p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    
+        /* Left Column */
+        #essentials {
+            grid-column: 1;
+            grid-row: 1;
+        }
+    
+        #about {
+            grid-column: 1;
+            grid-row: 2;
+        }
+    
+        /* Right Column */
+        #clubs {
+            grid-column: 2;
+            grid-row: 1;
+        }
+    
+        #visibility {
+            grid-column: 2;
+            grid-row: 2;
+        }
+    
+        /* ================================== */
+        /* FORM FIELDS                        */
+        /* ================================== */
+    
         .field {
             display: flex;
             flex-direction: column;
             gap: 8px;
+            margin-bottom: 20px;
+            min-width: 0;
         }
-
-        .field.full-width {
-            grid-column: 1 / -1;
+    
+        .field:last-child {
+            margin-bottom: 0;
         }
-
+    
         .field label {
             font-weight: 700;
             color: #333;
-            font-size: 16px;
+            font-size: 15px;
         }
-
+    
         .field input,
         .field select,
         .field textarea {
             width: 100%;
             border: 1px solid #d8d2cc;
             border-radius: 10px;
-            padding: 14px 16px;
-            font-size: 16px;
+            padding: 13px 15px;
+            font-size: 15px;
             background: #fff;
             color: #222;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
         }
-
+    
         .field input:focus,
         .field select:focus,
         .field textarea:focus {
@@ -114,19 +173,112 @@
             border-color: #981b1e;
             box-shadow: 0 0 0 3px rgba(152, 27, 30, 0.08);
         }
-
+    
+        .field input[readonly] {
+            background-color: #f7f5f2;
+            color: #666;
+        }
+    
         .field textarea {
             min-height: 120px;
             resize: vertical;
         }
-
+    
+        /* ================================== */
+        /* ESSENTIALS: TWO-COLUMN FIELDS      */
+        /* ================================== */
+    
+        #essentials {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 18px;
+        }
+    
+        #essentials h2 {
+            grid-column: 1 / -1;
+        }
+    
+        #essentials .full-width {
+            grid-column: 1 / -1;
+        }
+    
+        /* ================================== */
+        /* INTEREST TAGS                      */
+        /* ================================== */
+    
+        .interest-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+    
+        .tag {
+            border: 1px solid #e6c6c7;
+            border-radius: 25px;
+            background: #f8eeee;
+            color: #981b1e;
+            padding: 9px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+    
+        .tag:hover {
+            background: #f0dfe0;
+        }
+    
+        .tag.selected {
+            background: #981b1e;
+            color: #fff;
+            border-color: #981b1e;
+        }
+    
+        /* ================================== */
+        /* CLUBS & SPORTS TEAMS               */
+        /* ================================== */
+    
+        #club-list,
+        #sports-list {
+            margin: 12px 0;
+        }
+    
+        .add-btn {
+            border: 1px dashed #981b1e;
+            border-radius: 10px;
+            background: #fff;
+            color: #981b1e;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 12px 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s ease;
+        }
+    
+        .add-btn:hover {
+            background: #f8eeee;
+        }
+    
+        /* ================================== */
+        /* PROFILE VISIBILITY                 */
+        /* ================================== */
+    
+        #visibility .field {
+            margin-top: 18px;
+        }
+    
+        /* ================================== */
+        /* SAVE BUTTON                        */
+        /* ================================== */
+    
         .submit-row {
             grid-column: 1 / -1;
             display: flex;
             justify-content: flex-end;
             margin-top: 10px;
         }
-
+    
         .submit-btn {
             border: none;
             border-radius: 10px;
@@ -134,101 +286,378 @@
             color: white;
             font-size: 18px;
             font-weight: 700;
-            padding: 14px 28px;
+            padding: 14px 32px;
             cursor: pointer;
             transition: background-color 0.2s ease;
         }
-
+    
         .submit-btn:hover {
             background: #7f171a;
         }
-
+    
+        /* ================================== */
+        /* RESPONSIVE DESIGN                  */
+        /* ================================== */
+    
         @media (max-width: 800px) {
             .page {
                 padding: 30px 20px;
             }
-
+    
             .brand {
                 font-size: 48px;
             }
-
+    
+            .profile-shell {
+                margin-top: 35px;
+            }
+    
             .profile-card {
                 padding: 28px 22px;
             }
-
+    
             .profile-header {
                 flex-direction: column;
                 align-items: flex-start;
             }
-
+    
             .profile-form {
                 grid-template-columns: 1fr;
             }
-
+    
+            #essentials,
+            #about,
+            #clubs,
+            #visibility {
+                grid-column: 1;
+                grid-row: auto;
+            }
+    
+            #essentials {
+                grid-template-columns: 1fr;
+            }
+    
             .submit-row {
                 justify-content: stretch;
             }
-
+    
             .submit-btn {
                 width: 100%;
             }
         }
     </style>
+    
 </head>
+
 <body>
     <div class="page">
         <h1 class="brand">Eagle Bridge</h1>
 
         <main class="profile-shell">
             <section class="profile-card">
+
+                <!-- Profile Header -->
                 <div class="profile-header">
                     <img
                         class="profile-avatar"
                         src="{% if user.profile.profile_picture %}{{ user.profile.profile_picture.url }}{% elif user.profile.picture %}{{ user.profile.picture }}{% endif %}"
                         alt="Profile Picture"
                     >
+
                     <div>
                         <h2>{{ user.first_name }} {{ user.last_name }}</h2>
-                        <p class="profile-email">{{ user.email }}</p>
+                        
                     </div>
                 </div>
 
-                <form class="profile-form" method="post" enctype="multipart/form-data">
+                <!-- ONE FORM FOR THE ENTIRE PROFILE -->
+                <form class="profile-form"
+                      method="post"
+                      enctype="multipart/form-data">
+
                     {% csrf_token %}
 
-                    <div class="field full-width">
-                        <label for="profile_picture">Profile Picture</label>
-                        <input id="profile_picture" type="file" name="profile_picture" accept="image/*">
-                    </div>
+                    <!-- ========================= -->
+                    <!-- SECTION 1: THE ESSENTIALS -->
+                    <!-- ========================= -->
 
-                    <div class="field">
-                        <label for="class_year">Class Year</label>
-                        <select id="class_year" name="class_year">
-                            <option value="2024">2027</option>
-                            <option value="2025">2028</option>
-                            <option value="2026">2029</option>
-                            <option value="2027">2030</option>
-                        </select>
-                    </div>
+                    <section class="card" id="essentials">
+                        <h2>The essentials</h2>
 
-                    <div class="field">
-                        <label for="major">Major</label>
-                        <input id="major" type="text" name="major" placeholder="Enter your major">
-                    </div>
+                        <!-- Profile Picture -->
+                        <div class="field full-width">
+                            <label for="profile_picture">
+                                Profile Picture
+                            </label>
+                            <input
+                                id="profile_picture"
+                                type="file"
+                                name="profile_picture"
+                                accept="image/*"
+                            >
+                        </div>
 
-                    <div class="field full-width">
-                        <label for="major2">Major 2</label>
-                        <input id="major2" type="text" name="major2" placeholder="Optional">
-                    </div>
+                        <!-- BC Email -->
+                        <div class="field full-width">
+                            <label for="email">BC Email</label>
+                            <input
+                                id="email"
+                                type="email"
+                                value="{{ user.email }}"
+                                readonly
+                            >
+                        </div>
 
-                    <div class="field full-width">
-                        <label for="interests">Interests</label>
-                        <textarea id="interests" name="interests" placeholder="Separate with commas"></textarea>
-                    </div>
+                        <!-- Class Year -->
+                        <div class="field">
+                            <label for="class_year">Class Year</label>
+                            <select id="class_year" name="class_year">
+                                <option value="2024">2027</option>
+                                <option value="2025">2028</option>
+                                <option value="2026">2029</option>
+                                <option value="2027">2030</option>
+                            </select>
+                        </div>
+
+                        <!-- Major -->
+                        <div class="field">
+                            <label for="major">Major</label>
+                            <input
+                                id="major"
+                                type="text"
+                                name="major"
+                                placeholder="Enter your major"
+                            >
+                        </div>
+
+                        <!-- Major 2 -->
+                        <div class="field">
+                            <label for="major2">Major 2</label>
+                            <input
+                                id="major2"
+                                type="text"
+                                name="major2"
+                                placeholder="Optional"
+                            >
+                        </div>
+
+                        <!-- Minor -->
+                        <div class="field">
+                            <label for="minor">Minor</label>
+                            <input
+                                id="minor"
+                                type="text"
+                                name="minor"
+                                placeholder="Optional"
+                            >
+                        </div>
+                    </section>
+
+
+                    <!-- =========================== -->
+                    <!-- SECTION 2: ABOUT & INTERESTS -->
+                    <!-- =========================== -->
+
+                    <section class="card" id="about">
+                        <h2>About & interests</h2>
+
+                        <!-- Short Bio -->
+                        <div class="field full-width">
+                            <label for="bio">Short Bio</label>
+                            <textarea
+                                id="bio"
+                                name="bio"
+                                rows="4"
+                                maxlength="300"
+                                placeholder="Tell us a little about yourself..."
+                            ></textarea>
+                        </div>
+
+                        <!-- Interest Tags -->
+                        <div class="field full-width">
+                            <label>Your interests</label>
+                            <p>Choose a few interests.</p>
+
+                            <div class="interest-tags">
+                                <button type="button" class="tag"
+                                        data-interest="Technology">
+                                    Technology
+                                </button>
+
+                                <button type="button" class="tag"
+                                        data-interest="Music">
+                                    Music
+                                </button>
+
+                                <button type="button" class="tag"
+                                        data-interest="Art">
+                                    Art
+                                </button>
+
+                                <button type="button" class="tag"
+                                        data-interest="Sports">
+                                    Sports
+                                </button>
+
+                                <button type="button" class="tag"
+                                        data-interest="Reading">
+                                    Reading
+                                </button>
+
+                                <button type="button" class="tag"
+                                        data-interest="Travel">
+                                    Travel
+                                </button>
+                            </div>
+
+                            <!-- Selected interests will be stored here -->
+                            <input
+                                type="hidden"
+                                id="interests"
+                                name="interests"
+                                value=""
+                            >
+
+                            <!-- TODO: Add JavaScript to select tags
+                                 and update the hidden input -->
+                        </div>
+                    </section>
+
+
+                    <!-- ================================= -->
+                    <!-- SECTION 3: CLUBS & SPORTS TEAMS -->
+                    <!-- ================================= -->
+
+                    <section class="card" id="clubs">
+                        <h2>Clubs & sports teams</h2>
+
+                        <!-- Clubs -->
+                        <div class="field full-width">
+                            <label>Clubs</label>
+
+                            <div id="club-list">
+                                <!-- Selected clubs will appear here -->
+                            </div>
+
+                            <button
+                                type="button"
+                                id="add-club"
+                                class="add-btn">
+                                + Add a club
+                            </button>
+                        </div>
+
+                        <!-- Sports Teams -->
+                        <div class="field full-width">
+                            <label>Sports Teams</label>
+
+                            <div id="sports-list">
+                                <!-- Selected sports teams will appear here -->
+                            </div>
+
+                            <button
+                                type="button"
+                                id="add-sport"
+                                class="add-btn">
+                                + Add a sports team
+                            </button>
+                        </div>
+
+                        <!-- Hidden inputs for selected items -->
+                        <input
+                            type="hidden"
+                            id="clubs-input"
+                            name="clubs"
+                            value=""
+                        >
+
+                        <input
+                            type="hidden"
+                            id="sports-input"
+                            name="sports"
+                            value=""
+                        >
+
+                        <!-- TODO: Add JavaScript for searching,
+                             adding and removing clubs/teams -->
+                        <!-- TODO: Connect to Django models/views -->
+                    </section>
+
+
+                    <!-- ============================= -->
+                    <!-- SECTION 4: PROFILE VISIBILITY -->
+                    <!-- ============================= -->
+
+                    <section class="card" id="visibility">
+                        <h2>Profile visibility</h2>
+
+                        <p>
+                            Choose what information other students
+                            can see on your profile.
+                        </p>
+
+                        <!-- Email Visibility -->
+                        <div class="field full-width">
+                            <label for="email_visibility">
+                                Who can see your email?
+                            </label>
+
+                            <select
+                                id="email_visibility"
+                                name="email_visibility">
+
+                                <option value="everyone">
+                                    Everyone
+                                </option>
+
+                                <option value="connections">
+                                    Connections only
+                                </option>
+
+                                <option value="private">
+                                    Only me
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Clubs Visibility -->
+                        <div class="field full-width">
+                            <label for="clubs_visibility">
+                                Who can see your clubs and teams?
+                            </label>
+
+                            <select
+                                id="clubs_visibility"
+                                name="clubs_visibility">
+
+                                <option value="everyone">
+                                    Everyone
+                                </option>
+
+                                <option value="connections">
+                                    Connections only
+                                </option>
+
+                                <option value="private">
+                                    Only me
+                                </option>
+                            </select>
+                        </div>
+
+                        
+                    </section>
+
+
+                    <!-- ================= -->
+                    <!-- SAVE PROFILE -->
+                    <!-- ================= -->
 
                     <div class="submit-row">
-                        <button class="submit-btn" type="submit">Save</button>
+                        <button class="submit-btn" type="submit">
+                            Save
+                        </button>
                     </div>
+
                 </form>
             </section>
         </main>
