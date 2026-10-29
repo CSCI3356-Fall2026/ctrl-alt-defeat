@@ -14,5 +14,10 @@ class UserProfile(models.Model):
   major2 = models.CharField(max_length=100, blank=True, null=True)
   interests = models.TextField(blank=True, null=True)
 
+  @property
+  def is_complete(self):
+    """Class year and a first major are required before using the site (Critical Requirement 3)."""
+    return bool(self.class_year and str(self.class_year).strip() and self.major and self.major.strip())
+
   def __str__(self):
     return self.user.email

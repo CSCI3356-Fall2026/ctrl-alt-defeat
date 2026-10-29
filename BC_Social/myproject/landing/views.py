@@ -4,10 +4,12 @@ from google_auth_oauthlib.flow import Flow
 import os
 from django.conf import settings
 from django.shortcuts import redirect
+from django.urls import NoReverseMatch, reverse
+from django.contrib.auth.decorators import login_required
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from .models import UserProfile
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 
 CLIENT_SECRETS_FILE = os.path.join(settings.BASE_DIR, 'credentials.json')
@@ -19,19 +21,75 @@ SCOPES = [
 
 REDIRECT_URI = 'http://127.0.0.1:8000/google/callback/'
 
+# Only Boston College Google accounts may sign in (Critical Requirement 1).
+ALLOWED_EMAIL_DOMAIN = 'bc.edu'
+
+# Where students go once they're signed in with a complete profile.
+# The first URL name that exists is used, so the home feed takes over
+# automatically once it's added (e.g. path("home/", ..., name="feed")).
+POST_LOGIN_URL_NAMES = ['feed', 'test']
+
+
+def is_bc_email(email):
+    """True only for addresses ending in exactly @bc.edu (not e.g. @notbc.edu)."""
+    if not email or '@' not in email:
+        return False
+    return email.rsplit('@', 1)[1].lower() == ALLOWED_EMAIL_DOMAIN
+
+
+def home_feed_url():
+    for name in POST_LOGIN_URL_NAMES:
+        try:
+            return reverse(name)
+        except NoReverseMatch:
+            continue
+    return '/'
+
+
+def redirect_after_login(profile):
+    """First-time (or unfinished) profiles go to the profile form; everyone else to the feed."""
+    if profile is None or not profile.is_complete:
+        return redirect('profile')
+    return redirect(home_feed_url())
+
+
+def login_error(request, title, message, status=400):
+    return render(
+        request,
+        'landing/login_error.html',
+        {'title': title, 'message': message},
+        status=status,
+    )
+
+
 def google_login(request):
     flow = Flow.from_client_secrets_file(
         CLIENT_SECRETS_FILE,
         scopes=SCOPES,
         redirect_uri=REDIRECT_URI
     )
-    authorization_url, state = flow.authorization_url(access_type='offline', prompt='select_account')
+    # hd= tells Google to suggest bc.edu accounts. It is only a hint,
+    # so the real check happens in google_callback.
+    authorization_url, state = flow.authorization_url(
+        access_type='offline',
+        prompt='select_account',
+        hd=ALLOWED_EMAIL_DOMAIN,
+    )
 
     request.session['code_verifier'] = flow.code_verifier
     request.session['state'] = state
     return redirect(authorization_url)
 
+
 def google_callback(request):
+    # The student clicked "Cancel" on Google's screen (or Google reported an error).
+    if request.GET.get('error'):
+        return login_error(
+            request,
+            'Sign-in cancelled',
+            'You cancelled signing in with Google. You can try again whenever you are ready.',
+        )
+
     state = request.session.pop('state', None)
     code_verifier = request.session.pop('code_verifier', None)
     if state is None or code_verifier is None:
@@ -45,32 +103,41 @@ def google_callback(request):
         code_verifier=code_verifier
     )
 
-    flow.fetch_token(authorization_response=request.build_absolute_uri())
-    credentials = flow.credentials
+    try:
+        flow.fetch_token(authorization_response=request.build_absolute_uri())
+        credentials = flow.credentials
+        id_info = id_token.verify_oauth2_token(
+            credentials._id_token,
+            google_requests.Request(),
+            credentials.client_id,
+        )
+    except Exception:
+        return login_error(
+            request,
+            'Sign-in failed',
+            'We could not verify your Google sign-in. Please try again.',
+        )
 
-    with open('token.json', 'w') as token:
-        token.write(credentials.to_json())
-
-    id_info = id_token.verify_oauth2_token(
-      credentials._id_token,
-      google_requests.Request(),
-      credentials.client_id,
-  )
     google_id = id_info['sub']
     email = id_info.get('email')
     first_name = id_info.get('given_name', '')
     last_name = id_info.get('family_name', '')
     picture = id_info.get('picture', '')
 
+    # Critical Requirement 1: only verified @bc.edu accounts. No account is created otherwise.
+    if not id_info.get('email_verified') or not is_bc_email(email):
+        return login_error(
+            request,
+            'Boston College accounts only',
+            f'{email or "This account"} is not a Boston College account. '
+            'Eagle Bridge is only for students signed in with an @bc.edu Google account.',
+            status=403,
+        )
+
     profile = UserProfile.objects.filter(google_id=google_id).first()
 
     if profile:
         user = profile.user
-        login(request, user)
-        if profile.picture != picture:
-            profile.picture = picture
-            profile.save(update_fields=['picture'])
-        return redirect('test')
     else:
         user = User.objects.create_user(
             username=email,
@@ -90,14 +157,20 @@ def google_callback(request):
 
     login(request, user)
 
+    # Critical Requirement 2: unfinished profile -> profile form, otherwise -> home feed.
+    return redirect_after_login(profile)
 
-    return redirect('profile')
+
+def logout_view(request):
+    logout(request)
+    return redirect('home')
 
 
 # Create your views here.
 def home(request):
     return render(request, "landing/home.html")
 
+@login_required(login_url='home')
 def profile(request):
     profile = request.user.profile
 
@@ -112,7 +185,7 @@ def profile(request):
             profile.profile_picture = uploaded_picture
 
         profile.save()
-        return redirect('test')
+        return redirect_after_login(profile)
 
     return render(request, "landing/profile.html")
 

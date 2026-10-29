@@ -9,4 +9,5 @@
 <body>
     <h1>You Are Signed In!</h1>
     <p> {{ user.first_name }} {{ user.last_name }}</p>
+    <p><a href="{% url 'logout' %}">Log out</a></p>
 </body>
