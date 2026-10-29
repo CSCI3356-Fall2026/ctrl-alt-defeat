@@ -1,0 +1,70 @@
+
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}{{ listing.title }} | Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'marketplace/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="marketplace-page">
+    <a href="{% url 'marketplace_home' %}"
+       class="mp-back">← Back to Marketplace</a>
+
+    <div class="mp-detail">
+        <div class="mp-detail-photos">
+            {% for photo in listing.photos.all %}
+            <img src="{{ photo.image.url }}"
+                 alt="{{ listing.title }}">
+            {% empty %}
+            <div class="mp-no-image">No Photo Available</div>
+            {% endfor %}
+        </div>
+
+        <div class="mp-detail-info">
+            <span class="mp-category">
+                {{ listing.category.name }}
+            </span>
+
+            <h1>{{ listing.title }}</h1>
+            <p class="mp-detail-price">${{ listing.price }}</p>
+
+            {% if listing.is_sold %}
+            <span class="mp-sold-tag mp-inline-tag">Sold</span>
+            {% else %}
+            <span class="mp-available-tag">Available</span>
+            {% endif %}
+
+            <hr>
+
+            <h2>Description</h2>
+            <p class="mp-detail-description">
+                {{ listing.description|linebreaksbr }}
+            </p>
+
+            <hr>
+
+            <h2>Seller</h2>
+            <p>
+                {{ listing.seller.get_full_name|default:listing.seller.username }}
+            </p>
+
+            <p class="mp-help">
+                Posted {{ listing.created_at|date:"M j, Y" }}
+            </p>
+
+            {% if user == listing.seller and not listing.is_sold %}
+            <form method="post"
+                  action="{% url 'mark_sold' listing.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="mp-button">
+                    Mark as Sold
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
