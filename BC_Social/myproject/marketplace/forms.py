@@ -4,6 +4,10 @@ from .models import Listing
 
 
 class ListingForm(forms.ModelForm):
+    condition = forms.ChoiceField(
+        choices=[("", "Select condition"), *Listing.Condition.choices],
+        required=True,
+    )
     photo = forms.ImageField(
         required=True,
         help_text="JPEG, PNG, or WebP. Maximum 5 MB.",
@@ -11,7 +15,7 @@ class ListingForm(forms.ModelForm):
 
     class Meta:
         model = Listing
-        fields = ["title", "description", "price", "category"]
+        fields = ["title", "description", "price", "category", "condition"]
         widgets = {
             "description": forms.Textarea(
                 attrs={"rows": 5}

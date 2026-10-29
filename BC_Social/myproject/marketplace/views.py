@@ -2,6 +2,7 @@
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import Q, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -25,6 +26,10 @@ def marketplace_home(request):
     min_price = request.GET.get("min_price", "")
     max_price = request.GET.get("max_price", "")
     sort = request.GET.get("sort", "newest")
+    selected_conditions = list(dict.fromkeys(
+        value for value in request.GET.getlist("condition")
+        if value in Listing.Condition.values
+    ))
 
     if query:
         listings = listings.filter(
@@ -34,6 +39,9 @@ def marketplace_home(request):
 
     if selected_category.isdigit():
         listings = listings.filter(category_id=int(selected_category))
+
+    if selected_conditions:
+        listings = listings.filter(condition__in=selected_conditions)
 
     if min_price:
         try:
@@ -67,6 +75,8 @@ def marketplace_home(request):
         "min_price": min_price,
         "max_price": max_price,
         "sort": sort,
+        "condition_choices": Listing.Condition.choices,
+        "selected_conditions": selected_conditions,
     }
 
     return render(request, "marketplace/index.html", context)
@@ -78,14 +88,18 @@ def create_listing(request):
         form = ListingForm(request.POST, request.FILES)
 
         if form.is_valid():
-            listing = form.save(commit=False)
-            listing.seller = request.user
-            listing.save()
-
-            ListingPhoto.objects.create(
-                listing=listing,
-                image=form.cleaned_data["photo"]
-            )
+            photo = ListingPhoto(image=form.cleaned_data["photo"])
+            try:
+                with transaction.atomic():
+                    listing = form.save(commit=False)
+                    listing.seller = request.user
+                    listing.save()
+                    photo.listing = listing
+                    photo.save()
+            except Exception:
+                if photo.image._committed:
+                    photo.image.delete(save=False)
+                raise
 
             return redirect("listing_detail", pk=listing.pk)
     else:

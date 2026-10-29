@@ -63,4 +63,5 @@ class CategoryMigrationTests(TransactionTestCase):
             apps = executor.loader.project_state(old_target).apps
             self.assertEqual(apps.get_model("marketplace", "Listing").objects.get(title="Preserved Custom Stuff").category, "Custom Stuff")
         finally:
-            MigrationExecutor(connection).migrate(new_target)
+            executor = MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes())
