@@ -216,6 +216,39 @@ class ListingConditionTests(TestCase):
         self.assertFalse(Listing.objects.filter(title="New listing").exists())
 
 
+    def test_phone_mpo_jpeg_can_be_posted(self):
+        buffer = BytesIO()
+        Image.new("RGB", (20, 20), "red").save(
+            buffer, format="MPO", save_all=True,
+            append_images=[Image.new("RGB", (20, 20), "blue")],
+        )
+        data = self.payload("GOOD")
+        data["photo"] = SimpleUploadedFile("phone.jpeg", buffer.getvalue(), content_type="image/jpeg")
+        response = self.client.post(reverse("create_listing"), data, follow=True)
+        self.assertEqual(response.status_code, 200)
+        item = Listing.objects.get(title="New listing")
+        photo = item.photos.get()
+        self.assertTrue(photo.image.name.endswith(".jpg"))
+        self.assertContains(response, photo.image.url)
+        with photo.image.open("rb") as stored:
+            image = Image.open(stored)
+            self.assertEqual(image.format, "MPO")
+            image.seek(0)
+            image.load()
+
+    def test_gif_is_still_rejected_and_error_is_visible(self):
+        buffer = BytesIO()
+        Image.new("RGB", (20, 20)).save(buffer, format="GIF")
+        data = self.payload("GOOD")
+        data["photo"] = SimpleUploadedFile("photo.gif", buffer.getvalue(), content_type="image/gif")
+        response = self.client.post(reverse("create_listing"), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("photo", response.context["form"].errors)
+        self.assertContains(response, "Your listing was not posted.")
+        self.assertContains(response, "Please upload a JPEG, PNG, or WebP image.")
+        self.assertFalse(Listing.objects.filter(title="New listing").exists())
+
+
 class ConditionMigrationTests(TransactionTestCase):
     def test_existing_listing_gets_blank_condition_without_losing_data(self):
         old_target = [("marketplace", "0002_categories")]

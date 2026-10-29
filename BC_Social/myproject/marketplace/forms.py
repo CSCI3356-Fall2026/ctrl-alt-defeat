@@ -33,9 +33,14 @@ class ListingForm(forms.ModelForm):
                 "The photo must be 5 MB or smaller."
             )
 
-        if photo.image.format not in {"JPEG", "PNG", "WEBP"}:
+        if photo.image.format not in {"JPEG", "MPO", "PNG", "WEBP"}:
             raise forms.ValidationError(
                 "Please upload a JPEG, PNG, or WebP image."
             )
+
+        # Phone JPEGs can contain multiple frames and be detected as MPO.
+        if photo.image.format == "MPO":
+            photo.name = photo.name.rsplit(".", 1)[0] + ".jpg"
+            photo.content_type = "image/jpeg"
 
         return photo

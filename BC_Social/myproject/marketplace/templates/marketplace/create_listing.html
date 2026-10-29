@@ -28,9 +28,18 @@
               class="mp-listing-form">
             {% csrf_token %}
 
-            {% if form.non_field_errors %}
-            <div class="mp-errors">
+            {% if form.errors %}
+            <div class="mp-errors" role="alert">
+                <strong>Your listing was not posted. Please fix the following:</strong>
                 {{ form.non_field_errors }}
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                        <li><a href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+                <p>Please choose your photo again before resubmitting.</p>
             </div>
             {% endif %}
 
