@@ -63,14 +63,21 @@
 
                 <fieldset class="mp-condition-filter">
                     <legend>Condition</legend>
-                    {% for value, label in condition_choices %}
-                    <label class="mp-condition-option" for="condition-{{ value }}">
-                        <input type="checkbox" name="condition"
-                               id="condition-{{ value }}" value="{{ value }}"
-                               {% if value in selected_conditions %}checked{% endif %}>
-                        <span>{{ label }}</span>
-                    </label>
-                    {% endfor %}
+                    <p class="mp-filter-hint">Choose any that apply</p>
+
+                    <div class="mp-condition-options">
+                        {% for value, label in condition_choices %}
+                        <label class="mp-condition-option"
+                               for="condition-{{ value }}">
+                            <input type="checkbox"
+                                   name="condition"
+                                   id="condition-{{ value }}"
+                                   value="{{ value }}"
+                                   {% if value in selected_conditions %}checked{% endif %}>
+                            <span>{{ label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
                 </fieldset>
 
                 <label for="min_price">Minimum Price</label>
@@ -102,6 +109,7 @@
                 <button type="submit" class="mp-button mp-full">
                     Apply Filters
                 </button>
+
                 <a href="{% url 'marketplace_home' %}"
                    class="mp-reset">Reset Filters</a>
             </form>
@@ -110,7 +118,9 @@
         <section class="mp-results">
             <div class="mp-results-heading">
                 <h2>Available Listings</h2>
-                <span>{{ listings|length }} item{{ listings|length|pluralize }}</span>
+                <span>
+                    {{ listings|length }} item{{ listings|length|pluralize }}
+                </span>
             </div>
 
             <div class="mp-grid">
@@ -126,6 +136,7 @@
                             <div class="mp-no-image">No Photo</div>
                             {% endif %}
                         {% endwith %}
+
                         {% if listing.is_sold %}
                         <span class="mp-sold-tag">Sold</span>
                         {% endif %}
@@ -135,13 +146,19 @@
                         <span class="mp-category">
                             {{ listing.category.name }}
                         </span>
-                        <p class="mp-condition-label">
-                            {{ listing.get_condition_display|default:"Condition not specified" }}
-                        </p>
+
+                        {% if listing.condition %}
+                        <span class="mp-condition-badge">
+                            {{ listing.get_condition_display }}
+                        </span>
+                        {% endif %}
+
                         <h3>{{ listing.title }}</h3>
+
                         <p class="mp-description">
                             {{ listing.description|truncatewords:12 }}
                         </p>
+
                         <div class="mp-card-bottom">
                             <strong>${{ listing.price }}</strong>
                             <span>
@@ -157,7 +174,8 @@
                         There are no items matching your search.
                         Try changing your filters or create a listing.
                     </p>
-                    <a class="mp-button" href="{% url 'create_listing' %}">
+                    <a class="mp-button"
+                       href="{% url 'create_listing' %}">
                         Create Listing
                     </a>
                 </div>
