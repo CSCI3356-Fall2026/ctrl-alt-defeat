@@ -15,6 +15,8 @@ class UserProfile(models.Model):
   interests = models.TextField(blank=True, null=True)
   bio = models.TextField(blank=True, null=True)
   minor = models.CharField(max_length=100, blank=True, null=True)
+  clubs = models.TextField(blank=True, default='')
+  sports = models.TextField(blank=True, default='')
 
   @property
   def is_complete(self):

@@ -183,6 +183,8 @@ def profile(request):
         profile.minor = request.POST.get('minor', '').strip()
         profile.interests = request.POST.get('interests', '').strip()
         profile.bio = request.POST.get('bio', '').strip()
+        profile.clubs = request.POST.get('clubs', '').strip()
+        profile.sports = request.POST.get('sports', '').strip()
 
         uploaded_picture = request.FILES.get('profile_picture')
         if uploaded_picture:

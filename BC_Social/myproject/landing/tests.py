@@ -13,6 +13,37 @@ from .models import UserProfile
 from .views import is_bc_email
 
 
+class ProfileGroupsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='groups@bc.edu')
+        self.profile = UserProfile.objects.create(
+            user=self.user, google_id='groups-test',
+            class_year='2027', major='Computer Science',
+        )
+        self.client.force_login(self.user)
+
+    def test_groups_survive_save_and_reopen_and_can_be_cleared(self):
+        response = self.client.post(reverse('profile'), {
+            'class_year': '2027', 'major': 'Computer Science',
+            'clubs': 'Coding Club,Art Club', 'sports': 'Soccer,Tennis',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.clubs, 'Coding Club,Art Club')
+        self.assertEqual(self.profile.sports, 'Soccer,Tennis')
+        response = self.client.get(reverse('profile'))
+        self.assertContains(response, 'value="Coding Club,Art Club"')
+        self.assertContains(response, 'value="Soccer,Tennis"')
+
+        self.client.post(reverse('profile'), {
+            'class_year': '2027', 'major': 'Computer Science',
+            'clubs': '', 'sports': '',
+        })
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.clubs, '')
+        self.assertEqual(self.profile.sports, '')
+
+
 def google_account(email, sub="google-123", verified=True):
     """What Google's ID token would say about the signed-in account."""
     return {

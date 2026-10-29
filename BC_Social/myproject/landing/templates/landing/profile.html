@@ -256,6 +256,25 @@
         background: #f8eeee;
     }
 
+    .group-picker {
+        width: min(420px, calc(100% - 32px));
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 24px;
+        border: 1px solid #e9e3dd;
+        border-radius: 16px;
+        box-shadow: 0 16px 50px rgba(0, 0, 0, .18);
+    }
+
+    .group-picker::backdrop { background: rgba(0, 0, 0, .35); }
+    .group-picker h2 { font-size: 22px; margin: 0 0 8px; }
+    .group-picker p { color: #666; font-size: 14px; }
+    .group-options { display: grid; gap: 10px; margin: 20px 0; }
+    .group-option { display: flex; align-items: center; gap: 10px; padding: 10px; }
+    .group-option input { accent-color: #981b1e; width: 18px; height: 18px; }
+    .selected-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+    .group-picker .submit-btn { width: 100%; font-size: 16px; }
+
     /* ================================== */
     /* PROFILE VISIBILITY                 */
     /* ================================== */
@@ -540,13 +559,15 @@
                         <div class="field full-width">
                             <label>Clubs</label>
 
-                            <div id="club-list">
+                            <div id="club-list" class="selected-groups" aria-live="polite">
                                 <!-- Selected clubs will appear here -->
                             </div>
 
                             <button
                                 type="button"
                                 id="add-club"
+                                aria-haspopup="dialog"
+                                aria-controls="group-picker"
                                 class="add-btn">
                                 + Add a club
                             </button>
@@ -556,13 +577,15 @@
                         <div class="field full-width">
                             <label>Sports Teams</label>
 
-                            <div id="sports-list">
+                            <div id="sports-list" class="selected-groups" aria-live="polite">
                                 <!-- Selected sports teams will appear here -->
                             </div>
 
                             <button
                                 type="button"
                                 id="add-sport"
+                                aria-haspopup="dialog"
+                                aria-controls="group-picker"
                                 class="add-btn">
                                 + Add a sports team
                             </button>
@@ -573,19 +596,16 @@
                             type="hidden"
                             id="clubs-input"
                             name="clubs"
-                            value=""
+                            value="{{ user.profile.clubs }}"
                         >
 
                         <input
                             type="hidden"
                             id="sports-input"
                             name="sports"
-                            value=""
+                            value="{{ user.profile.sports }}"
                         >
 
-                        <!-- TODO: Add JavaScript for searching,
-                             adding and removing clubs/teams -->
-                        <!-- TODO: Connect to Django models/views -->
                     </section>
 
 
@@ -664,8 +684,14 @@
                     </div>
 
                 </form>
+                <dialog id="group-picker" class="group-picker" aria-labelledby="group-picker-title" aria-describedby="group-picker-description">
+                    <h2 id="group-picker-title">Choose clubs</h2>
+                    <p id="group-picker-description">Sample options. Select any that interest you.</p>
+                    <div id="group-options" class="group-options"></div>
+                    <button type="button" id="close-group-picker" class="submit-btn">Done</button>
+                </dialog>
             </section>
-        </main>
+        </div>
     </div>
 <script>
     const interestsInput = document.getElementById('interests');
@@ -700,8 +726,77 @@
     });
 
     updateInterests();
+
+    const groupPicker = document.getElementById('group-picker');
+    const groupOptions = document.getElementById('group-options');
+    const groupPickerTitle = document.getElementById('group-picker-title');
+    const sampleGroups = [
+        {
+            button: 'add-club', list: 'club-list', input: 'clubs-input',
+            title: 'Choose clubs',
+            options: ['Coding Club', 'Art Club', 'Debate Club', 'Music Club', 'Volunteer Club'],
+        },
+        {
+            button: 'add-sport', list: 'sports-list', input: 'sports-input',
+            title: 'Choose sports teams',
+            options: ['Basketball', 'Soccer', 'Football', 'Volleyball', 'Hockey'],
+        },
+    ];
+
+    sampleGroups.forEach(group => {
+        const input = document.getElementById(group.input);
+        const list = document.getElementById(group.list);
+        const selected = new Set(input.value.split(',').filter(Boolean));
+
+        function renderSelected() {
+            input.value = [...selected].join(',');
+            list.replaceChildren();
+            selected.forEach(name => {
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'tag';
+                remove.textContent = `${name} ×`;
+                remove.setAttribute('aria-label', `Remove ${name}`);
+                remove.addEventListener('click', () => {
+                    selected.delete(name);
+                    renderSelected();
+                    document.getElementById(group.button).focus();
+                });
+                list.append(remove);
+            });
+        }
+
+        document.getElementById(group.button).addEventListener('click', () => {
+            groupPickerTitle.textContent = group.title;
+            groupOptions.replaceChildren();
+            group.options.forEach(name => {
+                const label = document.createElement('label');
+                label.className = 'group-option';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = selected.has(name);
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) selected.add(name);
+                    else selected.delete(name);
+                    renderSelected();
+                });
+                label.append(checkbox, document.createTextNode(name));
+                groupOptions.append(label);
+            });
+            groupPicker.showModal();
+        });
+        renderSelected();
+    });
+
+    document.getElementById('close-group-picker').addEventListener('click', () => groupPicker.close());
+    groupPicker.addEventListener('click', event => {
+        const bounds = groupPicker.getBoundingClientRect();
+        if (event.target === groupPicker &&
+            (event.clientX < bounds.left || event.clientX > bounds.right ||
+             event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+            groupPicker.close();
+        }
+    });
 </script>
-</body>
-</html>
 </div>
 {% endblock %}
