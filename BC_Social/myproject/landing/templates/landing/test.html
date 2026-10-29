@@ -1,13 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "landing/base_app.html" %}
 
-    <title>Eagle Bridge</title>
-</head>
-<body>
-    <h1>You Are Signed In!</h1>
-    <p> {{ user.first_name }} {{ user.last_name }}</p>
-    <p><a href="{% url 'logout' %}">Log out</a></p>
-</body>
+{% block title %}Home · Eagle Bridge{% endblock %}
+
+{% block content %}
+<header>
+    <p class="eb-kicker">Campus activity</p>
+    <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+    <p class="eb-intro">
+        This is a simple home page for finding the rest of Eagle Bridge.
+        It does not personalize recommendations, save RSVPs, or send notifications.
+    </p>
+</header>
+
+<div class="row g-4">
+    <section class="col-12 col-lg-4" aria-labelledby="events-heading">
+        <div class="card eb-panel">
+            <div class="card-body">
+                <h2 id="events-heading">Events</h2>
+                {% if upcoming_events %}
+                    {% for event in upcoming_events %}
+                        <article class="eb-item">
+                            <h3>{{ event.title }}</h3>
+                            <p>{{ event.date_time|date:"N j, Y, P" }} UTC</p>
+                            <p>{{ event.location }}</p>
+                        </article>
+                    {% endfor %}
+                    <p class="eb-note mt-3 mb-0">RSVP is not available. These titles are saved events, and the events page is still a sample preview.</p>
+                {% else %}
+                    <p class="eb-empty mt-3 mb-0">No events have been posted yet. The events page is a sample preview, not a live list.</p>
+                {% endif %}
+                <a class="eb-go" href="{% url 'events:preview' %}">Open events preview</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="col-12 col-lg-4" aria-labelledby="posts-heading">
+        <div class="card eb-panel">
+            <div class="card-body">
+                <h2 id="posts-heading">Club and community posts</h2>
+                <p class="eb-empty mt-3 mb-0">Club and community posts are not part of Eagle Bridge yet.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="col-12 col-lg-4" aria-labelledby="market-heading">
+        <div class="card eb-panel">
+            <div class="card-body">
+                <h2 id="market-heading">Marketplace</h2>
+                {% if marketplace_highlights %}
+                    {% for listing in marketplace_highlights %}
+                        <article class="eb-item">
+                            <h3>{{ listing.title }}</h3>
+                            <p>${{ listing.price }} · {{ listing.category.name }}</p>
+                        </article>
+                    {% endfor %}
+                    <p class="eb-note mt-3 mb-0">These are saved listings. The marketplace page is still a placeholder and does not open each item.</p>
+                {% else %}
+                    <p class="eb-empty mt-3 mb-0">No listings yet.</p>
+                {% endif %}
+                <a class="eb-go" href="{% url 'marketplace_home' %}">Open marketplace</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

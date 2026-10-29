@@ -7,5 +7,7 @@ urlpatterns = [
     path('google/login/', views.google_login, name='google_login'),
     path('google/callback/', views.google_callback, name='google_callback'),
     path('logout/', views.logout_view, name='logout'),
-    path('test/', views.test, name='test'),
+    # Authenticated home. The name "feed" is what home_feed_url() already
+    # selects. The path stays /test/ so the existing login tests keep working.
+    path('test/', views.test, name='feed'),
 ]

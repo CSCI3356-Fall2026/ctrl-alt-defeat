@@ -11,6 +11,8 @@ from google.oauth2 import id_token
 from .models import UserProfile
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
+from events.models import Event
+from marketplace.models import Listing
 
 CLIENT_SECRETS_FILE = os.path.join(settings.BASE_DIR, 'credentials.json')
 SCOPES = [
@@ -189,5 +191,18 @@ def profile(request):
 
     return render(request, "landing/profile.html")
 
+@login_required(login_url='home')
 def test(request):
-    return render(request, "landing/test.html")
+    """Authenticated home: navigation plus campus sections, not a live feed."""
+    upcoming_events = Event.objects.all()[:3]
+    marketplace_highlights = (
+        Listing.objects.filter(is_sold=False).select_related("category")[:3]
+    )
+    return render(
+        request,
+        "landing/test.html",
+        {
+            "upcoming_events": upcoming_events,
+            "marketplace_highlights": marketplace_highlights,
+        },
+    )
