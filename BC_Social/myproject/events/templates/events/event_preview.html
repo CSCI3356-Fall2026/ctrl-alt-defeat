@@ -1,13 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Events | Eagle Bridge</title>
+{% extends "landing/base_app.html" %}
+
+{% block title %}Events | Eagle Bridge{% endblock %}
+
+{% block extra_head %}
 <style>
-* {box-sizing:border-box} body {margin:0;background:#f7f6f2;color:#242424;font-family:Arial,sans-serif;line-height:1.6}
-header {background:white;border-bottom:1px solid #e6e1dc;padding:20px max(24px,8%);font-size:24px;font-weight:700;color:#8a100b}
-main {max-width:900px;margin:40px auto;padding:0 24px 40px}
+.events-preview {max-width:900px;margin:0 auto;line-height:1.6}
 .notice {background:#eee7e7;padding:14px 18px;border-radius:8px;font-size:14px}
 article {background:white;border:1px solid #e6e1dc;border-radius:16px;padding:clamp(24px,5vw,48px);margin-top:24px}
 .eyebrow {color:#8a100b;font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
@@ -17,10 +14,10 @@ dl {display:grid;grid-template-columns:100px 1fr;gap:10px 20px;padding:24px 0;bo
 button {margin-top:24px;padding:14px 24px;border:0;border-radius:8px;background:#8a100b;color:white;font-size:16px} button:disabled {opacity:.65;cursor:not-allowed}
 small {display:block;color:#666;margin-top:10px}@media(max-width:440px){dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:12px}}
 </style>
-</head>
-<body>
-<header>Eagle Bridge</header>
-<main>
+{% endblock %}
+
+{% block content %}
+<div class="events-preview">
 <p class="notice"><strong>Delivery 2 preview:</strong> Sample content. Event creation and RSVPs are not active yet.</p>
 <article>
 <p class="eyebrow">Campus events · Sample event</p>
@@ -32,6 +29,5 @@ small {display:block;color:#666;margin-top:10px}@media(max-width:440px){dl{grid-
 <button type="button" disabled>RSVP — Coming soon</button>
 <small>This preview does not save an RSVP.</small>
 </article>
-</main>
-</body>
-</html>
+</div>
+{% endblock %}
