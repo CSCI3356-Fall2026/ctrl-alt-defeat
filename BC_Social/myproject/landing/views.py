@@ -180,16 +180,21 @@ def profile(request):
         profile.class_year = request.POST.get('class_year')
         profile.major = request.POST.get('major', '').strip()
         profile.major2 = request.POST.get('major2', '').strip()
+        profile.minor = request.POST.get('minor', '').strip()
         profile.interests = request.POST.get('interests', '').strip()
+        profile.bio = request.POST.get('bio', '').strip()
 
         uploaded_picture = request.FILES.get('profile_picture')
         if uploaded_picture:
             profile.profile_picture = uploaded_picture
-
+        if not profile.is_complete:
+            return render(request, "landing/profile.html", {
+                "error": "Please select your class year and enter your major.",
+    })
         profile.save()
         return redirect_after_login(profile)
 
-    return render(request, "landing/profile.html")
+    return render(request, "landing/profile.html", {"profile": profile, "user": request.user})
 
 @login_required(login_url='home')
 def test(request):

@@ -364,6 +364,11 @@
                         
                     </div>
                 </div>
+                {% if error %}
+                    <p role="alert" style="color: #981b1e;">
+                        {{ error }}
+                    </p>
+                {% endif %}
 
                 <!-- ONE FORM FOR THE ENTIRE PROFILE -->
                 <form class="profile-form"
@@ -406,11 +411,12 @@
                         <!-- Class Year -->
                         <div class="field">
                             <label for="class_year">Class Year</label>
-                            <select id="class_year" name="class_year">
-                                <option value="2024">2027</option>
-                                <option value="2025">2028</option>
-                                <option value="2026">2029</option>
-                                <option value="2027">2030</option>
+                            <select id="class_year" name="class_year" required>
+                                <option value="">Select your class year</option>
+                                <option value="2027" {% if user.profile.class_year == "2027" %}selected{% endif %}>2027</option>
+                                <option value="2028" {% if user.profile.class_year == "2028" %}selected{% endif %}>2028</option>
+                                <option value="2029" {% if user.profile.class_year == "2029" %}selected{% endif %}>2029</option>
+                                <option value="2030" {% if user.profile.class_year == "2030" %}selected{% endif %}>2030</option>
                             </select>
                         </div>
 
@@ -422,6 +428,8 @@
                                 type="text"
                                 name="major"
                                 placeholder="Enter your major"
+                                value="{{ user.profile.major|default_if_none:'' }}"
+                                required
                             >
                         </div>
 
@@ -433,6 +441,7 @@
                                 type="text"
                                 name="major2"
                                 placeholder="Optional"
+                                value="{{ user.profile.major2|default_if_none:'' }}"
                             >
                         </div>
 
@@ -444,6 +453,7 @@
                                 type="text"
                                 name="minor"
                                 placeholder="Optional"
+                                value="{{ user.profile.minor|default_if_none:'' }}"
                             >
                         </div>
                     </section>
@@ -465,7 +475,7 @@
                                 rows="4"
                                 maxlength="300"
                                 placeholder="Tell us a little about yourself..."
-                            ></textarea>
+                            >{{ user.profile.bio|default_if_none:'' }}</textarea>
                         </div>
 
                         <!-- Interest Tags -->
@@ -510,7 +520,7 @@
                                 type="hidden"
                                 id="interests"
                                 name="interests"
-                                value=""
+                                value="{{ user.profile.interests|default_if_none:'' }}"
                             >
 
                             <!-- TODO: Add JavaScript to select tags
@@ -657,5 +667,39 @@
             </section>
         </main>
     </div>
-</div>
-{% endblock %}
+<script>
+    const interestsInput = document.getElementById('interests');
+    const interestButtons = document.querySelectorAll('[data-interest]');
+
+    const selectedInterests = new Set(
+        interestsInput.value.split(',').map(value => value.trim()).filter(Boolean)
+    );
+
+    function updateInterests() {
+        interestsInput.value = [...selectedInterests].join(',');
+
+        interestButtons.forEach(button => {
+            const selected = selectedInterests.has(button.dataset.interest);
+            button.classList.toggle('selected', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+    }
+
+    interestButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const interest = button.dataset.interest;
+
+            if (selectedInterests.has(interest)) {
+                selectedInterests.delete(interest);
+            } else {
+                selectedInterests.add(interest);
+            }
+
+            updateInterests();
+        });
+    });
+
+    updateInterests();
+</script>
+</body>
+</html>
