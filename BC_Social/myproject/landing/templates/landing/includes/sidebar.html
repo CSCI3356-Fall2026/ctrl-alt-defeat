@@ -1,0 +1,34 @@
+{% with match=request.resolver_match %}
+<aside class="eb-sidebar">
+    <a class="eb-brand" href="{% url 'feed' %}">Eagle Bridge</a>
+    {% if user.is_authenticated %}
+        <p class="eb-signed-in">{{ user.get_full_name|default:user.email }}</p>
+    {% endif %}
+
+    <nav class="eb-nav" aria-label="Main">
+        <ul>
+            <li>
+                <a href="{% url 'feed' %}" class="eb-link{% if match.url_name == 'feed' %} is-active{% endif %}"{% if match.url_name == 'feed' %} aria-current="page"{% endif %}>Home</a>
+            </li>
+            <li>
+                <a href="{% url 'profile' %}" class="eb-link{% if match.url_name == 'profile' %} is-active{% endif %}"{% if match.url_name == 'profile' %} aria-current="page"{% endif %}>My Profile</a>
+            </li>
+            <li>
+                <a href="{% url 'events:preview' %}" class="eb-link{% if match.namespace == 'events' %} is-active{% endif %}"{% if match.namespace == 'events' %} aria-current="page"{% endif %}>Events</a>
+            </li>
+            <li>
+                <a href="{% url 'messaging_inbox' %}" class="eb-link{% if match.url_name == 'messaging_inbox' %} is-active{% endif %}"{% if match.url_name == 'messaging_inbox' %} aria-current="page"{% endif %}>Messaging</a>
+            </li>
+            <li>
+                <a href="{% url 'marketplace_home' %}" class="eb-link{% if match.url_name == 'marketplace_home' %} is-active{% endif %}"{% if match.url_name == 'marketplace_home' %} aria-current="page"{% endif %}>Marketplace</a>
+            </li>
+            <li>
+                <a href="{% url 'coffeechats:mentor_list' %}" class="eb-link{% if match.namespace == 'coffeechats' %} is-active{% endif %}"{% if match.namespace == 'coffeechats' %} aria-current="page"{% endif %}>Coffee Chats</a>
+            </li>
+        </ul>
+    </nav>
+
+    {# Existing logout is a GET. The login tests call it that way, so this stays a link rather than a form. #}
+    <a class="eb-logout" href="{% url 'logout' %}">Log out</a>
+</aside>
+{% endwith %}
