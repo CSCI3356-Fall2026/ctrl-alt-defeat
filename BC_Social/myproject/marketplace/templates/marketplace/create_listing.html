@@ -1,0 +1,93 @@
+
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Create Listing | Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'marketplace/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="marketplace-page">
+    <a href="{% url 'marketplace_home' %}"
+       class="mp-back">← Back to Marketplace</a>
+
+    <div class="mp-header">
+        <div>
+            <p class="eb-kicker">Marketplace</p>
+            <h1>Create a Listing</h1>
+            <p class="mp-subtitle">
+                Enter the information about the item you want to sell.
+            </p>
+        </div>
+    </div>
+
+    <div class="mp-form-panel">
+        <form method="post" enctype="multipart/form-data"
+              class="mp-listing-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="mp-errors">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="mp-field">
+                <label for="{{ form.title.id_for_label }}">
+                    Item Title *
+                </label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="mp-form-row">
+                <div class="mp-field">
+                    <label for="{{ form.price.id_for_label }}">
+                        Price ($) *
+                    </label>
+                    {{ form.price }}
+                    {{ form.price.errors }}
+                </div>
+
+                <div class="mp-field">
+                    <label for="{{ form.category.id_for_label }}">
+                        Category *
+                    </label>
+                    {{ form.category }}
+                    {{ form.category.errors }}
+                </div>
+            </div>
+
+            <div class="mp-field">
+                <label for="{{ form.description.id_for_label }}">
+                    Description *
+                </label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="mp-field">
+                <label for="{{ form.photo.id_for_label }}">
+                    Item Photo *
+                </label>
+                {{ form.photo }}
+                <p class="mp-help">
+                    Upload at least one photo.
+                    JPEG, PNG, or WebP; maximum 5 MB.
+                </p>
+                {{ form.photo.errors }}
+            </div>
+
+            <div class="mp-form-actions">
+                <a href="{% url 'marketplace_home' %}"
+                   class="mp-button-outline">Cancel</a>
+                <button type="submit" class="mp-button">
+                    Publish Listing
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
