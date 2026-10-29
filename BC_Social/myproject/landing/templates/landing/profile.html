@@ -1,359 +1,354 @@
+{% extends "landing/base_app.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eagle Bridge</title>
+<!-- PART 1: CSS -->
+{% block extra_head %}
+<style>
+    * {
+        box-sizing: border-box;
+    }
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-    
-        body {
-            margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #f7f5f2;
-            color: #222;
-        }
-    
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #f7f5f2;
+        color: #222;
+    }
+
+    .profile-page .page {
+        min-height: 100vh;
+        padding: 30px 30px;
+    }
+
+    /* Brand */
+    .brand {
+        margin: 0;
+        font-size: 68px;
+        font-weight: 700;
+        color: #981b1e;
+        letter-spacing: -1px;
+    }
+
+    /* Main Profile Container */
+    .profile-shell {
+        max-width: 1100px;
+        margin: 65px auto 0;
+    }
+
+    .profile-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 42px 40px;
+        box-shadow: 0 10px 30px rgba(17, 17, 17, 0.06);
+    }
+
+    /* Profile Header */
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 32px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #f0e9e2;
+        background: #f5f5f5;
+    }
+
+    .profile-header h2 {
+        margin: 0 0 8px;
+        font-size: 32px;
+        color: #222;
+    }
+
+    .profile-email {
+        margin: 0;
+        color: #666;
+        font-size: 18px;
+    }
+
+    /* ================================== */
+    /* TWO-COLUMN PROFILE FORM LAYOUT     */
+    /* ================================== */
+
+    .profile-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    /* Individual Sections */
+    .profile-page .card {
+        background: #fff;
+        border: 1px solid #e9e3dd;
+        border-radius: 14px;
+        padding: 26px;
+        min-width: 0;
+    }
+
+    .profile-page .card h2 {
+        margin: 0 0 24px;
+        font-size: 23px;
+        color: #222;
+    }
+
+    .profile-page .card p {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* Left Column */
+    #essentials {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #about {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    /* Right Column */
+    #clubs {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    #visibility {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    /* ================================== */
+    /* FORM FIELDS                        */
+    /* ================================== */
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+        min-width: 0;
+    }
+
+    .field:last-child {
+        margin-bottom: 0;
+    }
+
+    .field label {
+        font-weight: 700;
+        color: #333;
+        font-size: 15px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+        width: 100%;
+        border: 1px solid #d8d2cc;
+        border-radius: 10px;
+        padding: 13px 15px;
+        font-size: 15px;
+        background: #fff;
+        color: #222;
+        transition: border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+        outline: none;
+        border-color: #981b1e;
+        box-shadow: 0 0 0 3px rgba(152, 27, 30, 0.08);
+    }
+
+    .field input[readonly] {
+        background-color: #f7f5f2;
+        color: #666;
+    }
+
+    .field textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    /* ================================== */
+    /* ESSENTIALS: TWO-COLUMN FIELDS      */
+    /* ================================== */
+
+    #essentials {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+    }
+
+    #essentials h2 {
+        grid-column: 1 / -1;
+    }
+
+    #essentials .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* ================================== */
+    /* INTEREST TAGS                      */
+    /* ================================== */
+
+    .interest-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .tag {
+        border: 1px solid #e6c6c7;
+        border-radius: 25px;
+        background: #f8eeee;
+        color: #981b1e;
+        padding: 9px 16px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .tag:hover {
+        background: #f0dfe0;
+    }
+
+    .tag.selected {
+        background: #981b1e;
+        color: #fff;
+        border-color: #981b1e;
+    }
+
+    /* ================================== */
+    /* CLUBS & SPORTS TEAMS               */
+    /* ================================== */
+
+    #club-list,
+    #sports-list {
+        margin: 12px 0;
+    }
+
+    .add-btn {
+        border: 1px dashed #981b1e;
+        border-radius: 10px;
+        background: #fff;
+        color: #981b1e;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 12px 16px;
+        cursor: pointer;
+        width: 100%;
+        transition: 0.2s ease;
+    }
+
+    .add-btn:hover {
+        background: #f8eeee;
+    }
+
+    /* ================================== */
+    /* PROFILE VISIBILITY                 */
+    /* ================================== */
+
+    #visibility .field {
+        margin-top: 18px;
+    }
+
+    /* ================================== */
+    /* SAVE BUTTON                        */
+    /* ================================== */
+
+    .submit-row {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .submit-btn {
+        border: none;
+        border-radius: 10px;
+        background: #981b1e;
+        color: white;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 14px 32px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .submit-btn:hover {
+        background: #7f171a;
+    }
+
+    /* ================================== */
+    /* RESPONSIVE DESIGN                  */
+    /* ================================== */
+
+    @media (max-width: 800px) {
         .page {
-            min-height: 100vh;
-            padding: 48px 65px 48px 285px;
+            padding: 30px 20px;
         }
-    
-        /* Brand */
+
         .brand {
-            margin: 0;
-            font-size: 68px;
-            font-weight: 700;
-            color: #981b1e;
-            letter-spacing: -1px;
+            font-size: 48px;
         }
-    
-        /* Main Profile Container */
+
         .profile-shell {
-            max-width: 1100px;
-            margin: 65px auto 0;
+            margin-top: 35px;
         }
-    
+
         .profile-card {
-            background: #fff;
-            border-radius: 18px;
-            padding: 42px 40px;
-            box-shadow: 0 10px 30px rgba(17, 17, 17, 0.06);
+            padding: 28px 22px;
         }
-    
-        /* Profile Header */
+
         .profile-header {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            margin-bottom: 32px;
-            padding-bottom: 22px;
-            border-bottom: 1px solid #eee;
-        }
-    
-        .profile-avatar {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #f0e9e2;
-            background: #f5f5f5;
-        }
-    
-        .profile-header h2 {
-            margin: 0 0 8px;
-            font-size: 32px;
-            color: #222;
-        }
-    
-        .profile-email {
-            margin: 0;
-            color: #666;
-            font-size: 18px;
-        }
-    
-        /* ================================== */
-        /* TWO-COLUMN PROFILE FORM LAYOUT     */
-        /* ================================== */
-    
-        .profile-form {
-            display: grid;
-            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-            gap: 24px;
-            align-items: start;
-        }
-    
-        /* Individual Sections */
-        .card {
-            background: #fff;
-            border: 1px solid #e9e3dd;
-            border-radius: 14px;
-            padding: 26px;
-            min-width: 0;
-        }
-    
-        .card h2 {
-            margin: 0 0 24px;
-            font-size: 23px;
-            color: #222;
-        }
-    
-        .card p {
-            color: #777;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-    
-        /* Left Column */
-        #essentials {
-            grid-column: 1;
-            grid-row: 1;
-        }
-    
-        #about {
-            grid-column: 1;
-            grid-row: 2;
-        }
-    
-        /* Right Column */
-        #clubs {
-            grid-column: 2;
-            grid-row: 1;
-        }
-    
-        #visibility {
-            grid-column: 2;
-            grid-row: 2;
-        }
-    
-        /* ================================== */
-        /* FORM FIELDS                        */
-        /* ================================== */
-    
-        .field {
-            display: flex;
             flex-direction: column;
-            gap: 8px;
-            margin-bottom: 20px;
-            min-width: 0;
+            align-items: flex-start;
         }
-    
-        .field:last-child {
-            margin-bottom: 0;
+
+        .profile-form {
+            grid-template-columns: 1fr;
         }
-    
-        .field label {
-            font-weight: 700;
-            color: #333;
-            font-size: 15px;
+
+        #essentials,
+        #about,
+        #clubs,
+        #visibility {
+            grid-column: 1;
+            grid-row: auto;
         }
-    
-        .field input,
-        .field select,
-        .field textarea {
-            width: 100%;
-            border: 1px solid #d8d2cc;
-            border-radius: 10px;
-            padding: 13px 15px;
-            font-size: 15px;
-            background: #fff;
-            color: #222;
-            transition: border-color 0.2s ease,
-                        box-shadow 0.2s ease;
-        }
-    
-        .field input:focus,
-        .field select:focus,
-        .field textarea:focus {
-            outline: none;
-            border-color: #981b1e;
-            box-shadow: 0 0 0 3px rgba(152, 27, 30, 0.08);
-        }
-    
-        .field input[readonly] {
-            background-color: #f7f5f2;
-            color: #666;
-        }
-    
-        .field textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-    
-        /* ================================== */
-        /* ESSENTIALS: TWO-COLUMN FIELDS      */
-        /* ================================== */
-    
+
         #essentials {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: 18px;
+            grid-template-columns: 1fr;
         }
-    
-        #essentials h2 {
-            grid-column: 1 / -1;
-        }
-    
-        #essentials .full-width {
-            grid-column: 1 / -1;
-        }
-    
-        /* ================================== */
-        /* INTEREST TAGS                      */
-        /* ================================== */
-    
-        .interest-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-    
-        .tag {
-            border: 1px solid #e6c6c7;
-            border-radius: 25px;
-            background: #f8eeee;
-            color: #981b1e;
-            padding: 9px 16px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: 0.2s ease;
-        }
-    
-        .tag:hover {
-            background: #f0dfe0;
-        }
-    
-        .tag.selected {
-            background: #981b1e;
-            color: #fff;
-            border-color: #981b1e;
-        }
-    
-        /* ================================== */
-        /* CLUBS & SPORTS TEAMS               */
-        /* ================================== */
-    
-        #club-list,
-        #sports-list {
-            margin: 12px 0;
-        }
-    
-        .add-btn {
-            border: 1px dashed #981b1e;
-            border-radius: 10px;
-            background: #fff;
-            color: #981b1e;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 12px 16px;
-            cursor: pointer;
-            width: 100%;
-            transition: 0.2s ease;
-        }
-    
-        .add-btn:hover {
-            background: #f8eeee;
-        }
-    
-        /* ================================== */
-        /* PROFILE VISIBILITY                 */
-        /* ================================== */
-    
-        #visibility .field {
-            margin-top: 18px;
-        }
-    
-        /* ================================== */
-        /* SAVE BUTTON                        */
-        /* ================================== */
-    
+
         .submit-row {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 10px;
+            justify-content: stretch;
         }
-    
+
         .submit-btn {
-            border: none;
-            border-radius: 10px;
-            background: #981b1e;
-            color: white;
-            font-size: 18px;
-            font-weight: 700;
-            padding: 14px 32px;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
+            width: 100%;
         }
-    
-        .submit-btn:hover {
-            background: #7f171a;
-        }
-    
-        /* ================================== */
-        /* RESPONSIVE DESIGN                  */
-        /* ================================== */
-    
-        @media (max-width: 800px) {
-            .page {
-                padding: 30px 20px;
-            }
-    
-            .brand {
-                font-size: 48px;
-            }
-    
-            .profile-shell {
-                margin-top: 35px;
-            }
-    
-            .profile-card {
-                padding: 28px 22px;
-            }
-    
-            .profile-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-    
-            .profile-form {
-                grid-template-columns: 1fr;
-            }
-    
-            #essentials,
-            #about,
-            #clubs,
-            #visibility {
-                grid-column: 1;
-                grid-row: auto;
-            }
-    
-            #essentials {
-                grid-template-columns: 1fr;
-            }
-    
-            .submit-row {
-                justify-content: stretch;
-            }
-    
-            .submit-btn {
-                width: 100%;
-            }
-        }
-    </style>
-    
-</head>
-
-<body>
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="profile-page">
     <div class="page">
-        <h1 class="brand">Eagle Bridge</h1>
+        
 
-        <main class="profile-shell">
+        <div class="profile-shell">
             <section class="profile-card">
 
                 <!-- Profile Header -->
@@ -662,5 +657,5 @@
             </section>
         </main>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}
