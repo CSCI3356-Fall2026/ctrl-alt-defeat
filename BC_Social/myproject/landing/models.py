@@ -13,6 +13,8 @@ class UserProfile(models.Model):
   major = models.CharField(max_length=100, blank=True, null=True)
   major2 = models.CharField(max_length=100, blank=True, null=True)
   interests = models.TextField(blank=True, null=True)
+  bio = models.TextField(blank=True, null=True)
+  minor = models.CharField(max_length=100, blank=True, null=True)
 
   @property
   def is_complete(self):
