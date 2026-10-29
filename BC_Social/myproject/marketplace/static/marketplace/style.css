@@ -487,3 +487,42 @@
         padding: 18px;
     }
 }
+
+/* Condition choices */
+.mp-condition-filter {
+    border: 0;
+    padding: 0;
+    margin: 20px 0;
+    min-width: 0;
+}
+
+.mp-condition-filter legend {
+    float: none;
+    width: auto;
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.mp-filters .mp-condition-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 10px 0;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.mp-condition-option input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 0;
+    accent-color: #981b1e;
+}
+
+.mp-condition-label {
+    color: #666;
+    font-size: 0.85rem;
+    margin: 0 0 10px;
+}

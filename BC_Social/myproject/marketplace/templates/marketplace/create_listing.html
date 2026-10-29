@@ -61,6 +61,14 @@
             </div>
 
             <div class="mp-field">
+                <label for="{{ form.condition.id_for_label }}">
+                    Condition *
+                </label>
+                {{ form.condition }}
+                {{ form.condition.errors }}
+            </div>
+
+            <div class="mp-field">
                 <label for="{{ form.description.id_for_label }}">
                     Description *
                 </label>

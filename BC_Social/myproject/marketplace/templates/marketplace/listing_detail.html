@@ -30,6 +30,9 @@
 
             <h1>{{ listing.title }}</h1>
             <p class="mp-detail-price">${{ listing.price }}</p>
+            <p><strong>Condition:</strong>
+                {{ listing.get_condition_display|default:"Not specified" }}
+            </p>
 
             {% if listing.is_sold %}
             <span class="mp-sold-tag mp-inline-tag">Sold</span>

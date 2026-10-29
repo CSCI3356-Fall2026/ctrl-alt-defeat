@@ -2,6 +2,7 @@
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import Q, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -87,14 +88,18 @@ def create_listing(request):
         form = ListingForm(request.POST, request.FILES)
 
         if form.is_valid():
-            listing = form.save(commit=False)
-            listing.seller = request.user
-            listing.save()
-
-            ListingPhoto.objects.create(
-                listing=listing,
-                image=form.cleaned_data["photo"]
-            )
+            photo = ListingPhoto(image=form.cleaned_data["photo"])
+            try:
+                with transaction.atomic():
+                    listing = form.save(commit=False)
+                    listing.seller = request.user
+                    listing.save()
+                    photo.listing = listing
+                    photo.save()
+            except Exception:
+                if photo.image._committed:
+                    photo.image.delete(save=False)
+                raise
 
             return redirect("listing_detail", pk=listing.pk)
     else:
