@@ -18,6 +18,12 @@ class Category(models.Model):
 
 
 class Listing(models.Model):
+    class Condition(models.TextChoices):
+        NEW = "NEW", "New"
+        LIKE_NEW = "LIKE_NEW", "Like New"
+        GOOD = "GOOD", "Good"
+        FAIR = "FAIR", "Fair"
+
     title = models.CharField(max_length=200)
     price = models.DecimalField(
         max_digits=8,
@@ -30,6 +36,13 @@ class Listing(models.Model):
         related_name="listings",
     )
     description = models.TextField()
+    # Existing listings have no known condition; do not guess one.
+    condition = models.CharField(
+        max_length=8,
+        choices=Condition.choices,
+        blank=True,
+        default="",
+    )
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

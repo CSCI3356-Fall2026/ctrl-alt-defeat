@@ -25,6 +25,10 @@ def marketplace_home(request):
     min_price = request.GET.get("min_price", "")
     max_price = request.GET.get("max_price", "")
     sort = request.GET.get("sort", "newest")
+    selected_conditions = list(dict.fromkeys(
+        value for value in request.GET.getlist("condition")
+        if value in Listing.Condition.values
+    ))
 
     if query:
         listings = listings.filter(
@@ -34,6 +38,9 @@ def marketplace_home(request):
 
     if selected_category.isdigit():
         listings = listings.filter(category_id=int(selected_category))
+
+    if selected_conditions:
+        listings = listings.filter(condition__in=selected_conditions)
 
     if min_price:
         try:
@@ -67,6 +74,8 @@ def marketplace_home(request):
         "min_price": min_price,
         "max_price": max_price,
         "sort": sort,
+        "condition_choices": Listing.Condition.choices,
+        "selected_conditions": selected_conditions,
     }
 
     return render(request, "marketplace/index.html", context)
