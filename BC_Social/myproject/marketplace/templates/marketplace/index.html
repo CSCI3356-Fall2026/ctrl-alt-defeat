@@ -1,25 +1,147 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>BC Marketplace</title>
-</head>
-<body>
-    <h1>BC Marketplace</h1>
-    <p>Buy and sell items with other BC students.</p>
+{% extends "landing/base_app.html" %}
+{% load static %}
 
-    <h2>Marketplace Coming Soon!</h2>
-    <p>Students will be able to:</p>
+{% block title %}Marketplace | Eagle Bridge{% endblock %}
 
-    <ul>
-        <li>Browse available items</li>
-        <li>Search for listings</li>
-        <li>Create new listings</li>
-        <li>Upload item photos</li>
-        <li>Mark items as sold</li>
-    </ul>
-</body>
-</html>
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'marketplace/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="marketplace-page">
+    <div class="mp-header">
+        <div>
+            <p class="eb-kicker">Eagle Bridge</p>
+            <h1>Marketplace</h1>
+            <p class="mp-subtitle">
+                Buy and sell items with other BC students.
+            </p>
+        </div>
+        <a href="{% url 'create_listing' %}" class="mp-button">
+            + Create Listing
+        </a>
+    </div>
+
+    <form method="get" action="{% url 'marketplace_home' %}"
+          class="mp-toolbar">
+        <div class="mp-search">
+            <input type="search" name="q"
+                   placeholder="Search for items..."
+                   aria-label="Search listings"
+                   value="{{ query }}">
+        </div>
+        <button type="submit" class="mp-button">Search</button>
+        <a href="{% url 'marketplace_home' %}"
+           class="mp-button-outline">Clear</a>
+    </form>
+
+    <div class="mp-layout">
+        <aside class="mp-filters">
+            <h2>Filters</h2>
+
+            <form method="get" action="{% url 'marketplace_home' %}">
+                <input type="hidden" name="q" value="{{ query }}">
+
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}"
+                        {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label for="min_price">Minimum Price</label>
+                <input type="number" id="min_price" name="min_price"
+                       min="0" step="0.01"
+                       placeholder="$ Min" value="{{ min_price }}">
+
+                <label for="max_price">Maximum Price</label>
+                <input type="number" id="max_price" name="max_price"
+                       min="0" step="0.01"
+                       placeholder="$ Max" value="{{ max_price }}">
+
+                <label for="sort">Sort By</label>
+                <select id="sort" name="sort">
+                    <option value="newest"
+                        {% if sort == "newest" %}selected{% endif %}>
+                        Newest
+                    </option>
+                    <option value="price_low"
+                        {% if sort == "price_low" %}selected{% endif %}>
+                        Price: Low to High
+                    </option>
+                    <option value="price_high"
+                        {% if sort == "price_high" %}selected{% endif %}>
+                        Price: High to Low
+                    </option>
+                </select>
+
+                <button type="submit" class="mp-button mp-full">
+                    Apply Filters
+                </button>
+                <a href="{% url 'marketplace_home' %}"
+                   class="mp-reset">Reset Filters</a>
+            </form>
+        </aside>
+
+        <section class="mp-results">
+            <div class="mp-results-heading">
+                <h2>Available Listings</h2>
+                <span>{{ listings|length }} item{{ listings|length|pluralize }}</span>
+            </div>
+
+            <div class="mp-grid">
+                {% for listing in listings %}
+                <a class="mp-card"
+                   href="{% url 'listing_detail' listing.pk %}">
+                    <div class="mp-card-image">
+                        {% with photo=listing.photos.first %}
+                            {% if photo %}
+                            <img src="{{ photo.image.url }}"
+                                 alt="{{ listing.title }}">
+                            {% else %}
+                            <div class="mp-no-image">No Photo</div>
+                            {% endif %}
+                        {% endwith %}
+                        {% if listing.is_sold %}
+                        <span class="mp-sold-tag">Sold</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mp-card-content">
+                        <span class="mp-category">
+                            {{ listing.category.name }}
+                        </span>
+                        <h3>{{ listing.title }}</h3>
+                        <p class="mp-description">
+                            {{ listing.description|truncatewords:12 }}
+                        </p>
+                        <div class="mp-card-bottom">
+                            <strong>${{ listing.price }}</strong>
+                            <span>
+                                {{ listing.seller.get_full_name|default:listing.seller.username }}
+                            </span>
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="mp-empty">
+                    <h3>No listings found</h3>
+                    <p>
+                        There are no items matching your search.
+                        Try changing your filters or create a listing.
+                    </p>
+                    <a class="mp-button" href="{% url 'create_listing' %}">
+                        Create Listing
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
