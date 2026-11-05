@@ -4,10 +4,65 @@
 
 {% block content %}
 <h1>Messaging</h1>
-<p class="eb-intro">Your conversations will appear here.</p>
-<section class="card eb-panel">
-    <div class="card-body">
-        <p class="eb-empty mb-0">Sending and receiving messages is coming soon.</p>
+<p class="eb-intro">Send a message to another Eagle Bridge user. Refresh this page to see new replies.</p>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="card eb-panel">
+            <div class="card-body">
+                <h2 class="mb-3">Send a message</h2>
+                <form method="post" action="{% url 'messaging_inbox' %}">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            <div class="text-danger">{{ field.errors }}</div>
+                        </div>
+                    {% endfor %}
+                    <p class="text-muted small">Messages can contain up to 5,000 characters.</p>
+                    <button type="submit" class="btn btn-dark">Send message</button>
+                </form>
+            </div>
+        </section>
     </div>
-</section>
+    <div class="col-lg-8">
+        <section class="card eb-panel" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">Inbox</h2>
+                {% for message in received_messages %}
+                    <article class="eb-item">
+                        <h3>From {{ message.sender.get_full_name|default:message.sender.username }}</h3>
+                        <small class="text-muted">{{ message.timestamp|date:"M j, Y · g:i A" }}</small>
+                        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ message.content }}</p>
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">You haven't received any messages yet.</p>
+                {% endfor %}
+                <nav class="d-flex gap-3 mt-3" aria-label="Inbox pages">
+                    {% if received_messages.has_previous %}<a href="?received_page={{ received_messages.previous_page_number }}&amp;sent_page={{ sent_messages.number }}">Newer messages</a>{% endif %}
+                    {% if received_messages.has_next %}<a href="?received_page={{ received_messages.next_page_number }}&amp;sent_page={{ sent_messages.number }}">Older messages</a>{% endif %}
+                </nav>
+            </div>
+        </section>
+        <section class="card eb-panel mt-4" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">Sent messages</h2>
+                {% for message in sent_messages %}
+                    <article class="eb-item">
+                        <h3>To {{ message.recipient.get_full_name|default:message.recipient.username }}</h3>
+                        <small class="text-muted">{{ message.timestamp|date:"M j, Y · g:i A" }}</small>
+                        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ message.content }}</p>
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">You haven't sent any messages yet.</p>
+                {% endfor %}
+                <nav class="d-flex gap-3 mt-3" aria-label="Sent message pages">
+                    {% if sent_messages.has_previous %}<a href="?sent_page={{ sent_messages.previous_page_number }}&amp;received_page={{ received_messages.number }}">Newer messages</a>{% endif %}
+                    {% if sent_messages.has_next %}<a href="?sent_page={{ sent_messages.next_page_number }}&amp;received_page={{ received_messages.number }}">Older messages</a>{% endif %}
+                </nav>
+            </div>
+        </section>
+    </div>
+</div>
 {% endblock %}
