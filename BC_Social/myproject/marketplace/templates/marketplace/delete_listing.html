@@ -1,0 +1,82 @@
+
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Delete Listing | Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet"
+      href="{% static 'marketplace/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="marketplace-page">
+
+    <a
+        href="{% url 'listing_detail' listing.pk %}"
+        class="mp-back"
+    >
+        ← Back to Listing
+    </a>
+
+    <div class="mp-header">
+        <div>
+            <p class="eb-kicker">Marketplace</p>
+
+            <h1>Delete Listing</h1>
+
+            <p class="mp-subtitle">
+                Confirm that you want to remove this item
+                from the Marketplace.
+            </p>
+        </div>
+    </div>
+
+    <div class="mp-form-panel">
+
+        <h2>Are you sure you want to delete this listing?</h2>
+
+        <div class="mt-4 mb-4">
+
+            <h3>{{ listing.title }}</h3>
+
+            <p class="mp-detail-price">
+                ${{ listing.price }}
+            </p>
+
+            <p class="mp-help">
+                Category: {{ listing.category.name }}
+            </p>
+
+        </div>
+
+        <div class="alert alert-danger" role="alert">
+            <strong>Warning:</strong>
+            Deleting this listing is permanent.
+            It will no longer appear in the Marketplace.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mp-form-actions">
+
+                <a
+                    href="{% url 'listing_detail' listing.pk %}"
+                    class="mp-button-outline"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-danger"
+                >
+                    Yes, Delete Listing
+                </button>
+
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
