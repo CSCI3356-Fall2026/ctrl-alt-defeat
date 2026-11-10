@@ -4,7 +4,7 @@
 
 {% block content %}
 <h1>Messaging</h1>
-<p class="eb-intro">Send a message to another Eagle Bridge user. Refresh this page to see new replies.</p>
+<p class="eb-intro">Message students you're connected with. Refresh this page to see new replies.</p>
 <div class="row g-4">
     <div class="col-lg-4">
         <section class="card eb-panel">
@@ -27,6 +27,20 @@
         </section>
     </div>
     <div class="col-lg-8">
+        <section class="card eb-panel mb-4" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">Conversations</h2>
+                {% for chat in conversations %}
+                    <article class="eb-item">
+                        <h3><a href="{% url 'messaging_conversation' chat.other.pk %}">{{ chat.other.get_full_name|default:chat.other.username }}</a>{% if chat.unread %} <span class="badge text-bg-danger">{{ chat.unread }} new</span>{% endif %}</h3>
+                        <small class="text-muted">{{ chat.last_message.timestamp|date:"M j, Y · g:i A" }}</small>
+                        <p style="overflow-wrap: anywhere;">{% if chat.last_message.sender == user %}You: {% endif %}{{ chat.last_message.content|truncatechars:90 }}</p>
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">No conversations yet. <a href="{% url 'connections:index' %}">Connect with a student</a> to start one.</p>
+                {% endfor %}
+            </div>
+        </section>
         <section class="card eb-panel" style="height: auto;">
             <div class="card-body">
                 <h2 class="mb-3">Inbox</h2>

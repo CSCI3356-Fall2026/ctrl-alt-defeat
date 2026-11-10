@@ -26,6 +26,7 @@ urlpatterns = [
     path("", include("landing.urls")),
     path("marketplace/", include("marketplace.urls")),
     path("events/", include("events.urls")),
+    path("connections/", include("connections.urls")),
 ]
 
 if settings.DEBUG:
