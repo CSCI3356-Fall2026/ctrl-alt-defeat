@@ -1,0 +1,180 @@
+
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Edit Listing | Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet"
+      href="{% static 'marketplace/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="marketplace-page">
+
+    <a href="{% url 'listing_detail' listing.pk %}"
+       class="mp-back">
+        ← Back to Listing
+    </a>
+
+    <div class="mp-header">
+        <div>
+            <p class="eb-kicker">Marketplace</p>
+
+            <h1>Edit Listing</h1>
+
+            <p class="mp-subtitle">
+                Update the information about your item.
+            </p>
+        </div>
+    </div>
+
+    <div class="mp-form-panel">
+
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="mp-listing-form"
+        >
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="mp-errors" role="alert">
+                    <strong>
+                        Please fix the following errors:
+                    </strong>
+
+                    {{ form.non_field_errors }}
+
+                    <ul>
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>
+                                    <a href="#{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </a>
+                                    : {{ error }}
+                                </li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Item Title -->
+            <div class="mp-field">
+                <label for="{{ form.title.id_for_label }}">
+                    Item Title *
+                </label>
+
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <!-- Price and Category -->
+            <div class="mp-form-row">
+
+                <div class="mp-field">
+                    <label for="{{ form.price.id_for_label }}">
+                        Price ($) *
+                    </label>
+
+                    {{ form.price }}
+                    {{ form.price.errors }}
+                </div>
+
+                <div class="mp-field">
+                    <label for="{{ form.category.id_for_label }}">
+                        Category *
+                    </label>
+
+                    {{ form.category }}
+                    {{ form.category.errors }}
+                </div>
+
+            </div>
+
+            <!-- Condition -->
+            <div class="mp-field">
+                <label for="{{ form.condition.id_for_label }}">
+                    Condition
+                </label>
+
+                {{ form.condition }}
+                {{ form.condition.errors }}
+            </div>
+
+            <!-- Description -->
+            <div class="mp-field">
+                <label for="{{ form.description.id_for_label }}">
+                    Description *
+                </label>
+
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <!-- Existing Photos -->
+            <div class="mp-field">
+                <label>Current Photos</label>
+
+                <div class="d-flex flex-wrap gap-2">
+                    {% for photo in listing.photos.all %}
+                        <img
+                            src="{{ photo.image.url }}"
+                            alt="Photo of {{ listing.title }}"
+                            style="
+                                width: 110px;
+                                height: 110px;
+                                object-fit: cover;
+                                border-radius: 8px;
+                                border: 1px solid #ddd;
+                            "
+                        >
+                    {% empty %}
+                        <p class="mp-help">
+                            No existing photos.
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Optional New Photo -->
+            <div class="mp-field">
+                <label for="{{ form.photo.id_for_label }}">
+                    Add Another Photo (Optional)
+                </label>
+
+                {{ form.photo }}
+                {{ form.photo.errors }}
+
+                <p class="mp-help">
+                    Existing photos will remain unchanged.
+                    You can optionally upload another JPEG,
+                    PNG, or WebP image, up to 5 MB.
+                </p>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mp-form-actions">
+
+                <a
+                    href="{% url 'listing_detail' listing.pk %}"
+                    class="mp-button-outline"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="mp-button"
+                >
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

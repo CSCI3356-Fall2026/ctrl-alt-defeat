@@ -1,48 +1,73 @@
 
 {% extends "landing/base_app.html" %}
-{% load static %}
+{% load static connection_tags %}
 
 {% block title %}{{ listing.title }} | Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'marketplace/style.css' %}">
+<link rel="stylesheet"
+      href="{% static 'marketplace/style.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="marketplace-page">
+
     <a href="{% url 'marketplace_home' %}"
-       class="mp-back">← Back to Marketplace</a>
+       class="mp-back">
+        ← Back to Marketplace
+    </a>
 
     <div class="mp-detail">
+
+        <!-- Listing Photos -->
         <div class="mp-detail-photos">
+
             {% for photo in listing.photos.all %}
-            <img src="{{ photo.image.url }}"
-                 alt="{{ listing.title }}">
+                <img
+                    src="{{ photo.image.url }}"
+                    alt="{{ listing.title }}"
+                >
             {% empty %}
-            <div class="mp-no-image">No Photo Available</div>
+                <div class="mp-no-image">
+                    No Photo Available
+                </div>
             {% endfor %}
+
         </div>
 
+        <!-- Listing Details -->
         <div class="mp-detail-info">
+
             <span class="mp-category">
                 {{ listing.category.name }}
             </span>
 
             <h1>{{ listing.title }}</h1>
-            <p class="mp-detail-price">${{ listing.price }}</p>
-            <p><strong>Condition:</strong>
+
+            <p class="mp-detail-price">
+                ${{ listing.price }}
+            </p>
+
+            <p>
+                <strong>Condition:</strong>
                 {{ listing.get_condition_display|default:"Not specified" }}
             </p>
 
+            <!-- Current Status -->
             {% if listing.is_sold %}
-            <span class="mp-sold-tag mp-inline-tag">Sold</span>
+                <span class="mp-sold-tag mp-inline-tag">
+                    Sold
+                </span>
             {% else %}
-            <span class="mp-available-tag">Available</span>
+                <span class="mp-available-tag">
+                    Available
+                </span>
             {% endif %}
 
             <hr>
 
             <h2>Description</h2>
+
             <p class="mp-detail-description">
                 {{ listing.description|linebreaksbr }}
             </p>
@@ -50,6 +75,7 @@
             <hr>
 
             <h2>Seller</h2>
+
             <p>
                 {{ listing.seller.get_full_name|default:listing.seller.username }}
             </p>
@@ -58,16 +84,100 @@
                 Posted {{ listing.created_at|date:"M j, Y" }}
             </p>
 
-            {% if user == listing.seller and not listing.is_sold %}
-            <form method="post"
-                  action="{% url 'mark_sold' listing.pk %}">
-                {% csrf_token %}
-                <button type="submit" class="mp-button">
-                    Mark as Sold
-                </button>
-            </form>
+            <hr>
+
+            <!-- SELLER-ONLY CONTROLS -->
+            {% if user.is_authenticated and user.pk == listing.seller_id %}
+
+                <h2>Manage Your Listing</h2>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+
+                    <!-- Edit -->
+                    <a
+                        href="{% url 'edit_listing' listing.pk %}"
+                        class="mp-button-outline"
+                    >
+                        Edit Listing
+                    </a>
+
+                    <!-- Delete -->
+                    <a
+                        href="{% url 'delete_listing' listing.pk %}"
+                        class="btn btn-outline-danger"
+                    >
+                        Delete Listing
+                    </a>
+
+                </div>
+
+                <!-- Reversible Sold Status -->
+                <form
+                    method="post"
+                    action="{% url 'mark_sold' listing.pk %}"
+                    class="mt-3"
+                >
+                    {% csrf_token %}
+
+                    {% if listing.is_sold %}
+
+                        <button
+                            type="submit"
+                            class="mp-button-outline"
+                        >
+                            Mark as Available
+                        </button>
+
+                        <p class="mp-help mt-2">
+                            This will make your item available
+                            for buyers again.
+                        </p>
+
+                    {% else %}
+
+                        <button
+                            type="submit"
+                            class="mp-button"
+                        >
+                            Mark as Sold
+                        </button>
+
+                        <p class="mp-help mt-2">
+                            Mark this item as sold when it is
+                            no longer available.
+                        </p>
+
+                    {% endif %}
+                </form>
+
+            <!-- OTHER STUDENTS -->
+            {% else %}
+
+                {% if listing.is_sold %}
+
+                    <p class="mp-help">
+                        This item has already been sold.
+                    </p>
+
+                {% else %}
+
+                    <h2>Interested in this item?</h2>
+
+                    <p class="mp-help">
+                        Contact the seller through
+                        Eagle Bridge Messaging.
+                    </p>
+
+                    <div class="mt-3">
+                        {% message_button listing.seller listing=listing label="Contact Seller" %}
+                    </div>
+
+                {% endif %}
+
             {% endif %}
+
         </div>
     </div>
+
 </div>
 {% endblock %}
