@@ -1,0 +1,79 @@
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Clubs & Communities · Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="clubs-home">
+
+    <div class="clubs-header">
+        <h1>Clubs & Communities</h1>
+        <p>
+            Discover communities, connect with students,
+            and get involved at Boston College.
+        </p>
+
+        <div class="clubs-actions">
+            <a href="{% url 'clubs_explore' %}" class="btn btn-dark">
+                Explore Clubs
+            </a>
+
+            <a href="{% url 'clubs_create' %}" class="btn btn-outline-dark">
+                Create a Club
+            </a>
+        </div>
+    </div>
+
+    <section class="my-clubs">
+        <h2>My Clubs</h2>
+        <p>View and manage the clubs you have joined.</p>
+
+        <div class="clubs-grid">
+
+            <div class="club-card">
+                <img src="{% static 'clubs/images/computer_clubs.jpg' %}" alt="Computer Science Club" class="club-card-image">
+                <div class="club-card-content">
+                    <h3>Computer Science Club</h3>
+                    <p>A community for students interested in programming and technology.</p>
+                    <p class="club-members">35 members</p>
+                    <a href="{% url 'clubs_detail' 1 %}" class="btn btn-outline-dark">
+                        View Club
+                    </a>
+                </div>
+            </div>
+
+            <div class="club-card">
+                <img src="{% static 'clubs/images/philosophy_clubs.jpg' %}" alt="Philosophy Club" class="club-card-image">
+                <div class="club-card-content">
+                    <h3>Philosophy Society</h3>
+                    <p>Explore philosophical questions and discuss ideas with fellow students.</p>
+                    <p class="club-members">25 members</p>
+                    <a href="{% url 'clubs_detail' 2 %}" class="btn btn-outline-dark">
+                        View Club
+                    </a>
+                </div>
+            </div>
+
+            <div class="club-card">
+                <img src="{% static 'clubs/images/photography_clubs.jpg' %}" alt="Photography Club" class="club-card-image">
+                <div class="club-card-content">
+                    <h3>Photography Club</h3>
+                    <p>Share your creativity and connect with students who enjoy photography.</p>
+                    <p class="club-members">125 members</p>
+                    <a href="{% url 'clubs_detail' 3 %}" class="btn btn-outline-dark">
+                        View Club
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

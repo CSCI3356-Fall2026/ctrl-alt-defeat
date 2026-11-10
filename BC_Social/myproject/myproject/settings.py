@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "marketplace",
     "googleoauth",
     "events",
+    "clubs",
 ]
 
 MIDDLEWARE = [
