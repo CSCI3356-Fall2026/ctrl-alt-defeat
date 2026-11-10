@@ -17,7 +17,10 @@
                 <a href="{% url 'events:preview' %}" class="eb-link{% if match.namespace == 'events' %} is-active{% endif %}"{% if match.namespace == 'events' %} aria-current="page"{% endif %}>Events</a>
             </li>
             <li>
-                <a href="{% url 'messaging_inbox' %}" class="eb-link{% if match.url_name == 'messaging_inbox' %} is-active{% endif %}"{% if match.url_name == 'messaging_inbox' %} aria-current="page"{% endif %}>Messaging</a>
+                <a href="{% url 'messaging_inbox' %}" class="eb-link{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} is-active{% endif %}"{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} aria-current="page"{% endif %}>Messaging</a>
+            </li>
+            <li>
+                <a href="{% url 'connections:index' %}" class="eb-link{% if match.namespace == 'connections' %} is-active{% endif %}"{% if match.namespace == 'connections' %} aria-current="page"{% endif %}>Connections</a>
             </li>
             <li>
                 <a href="{% url 'marketplace_home' %}" class="eb-link{% if match.url_name == 'marketplace_home' %} is-active{% endif %}"{% if match.url_name == 'marketplace_home' %} aria-current="page"{% endif %}>Marketplace</a>

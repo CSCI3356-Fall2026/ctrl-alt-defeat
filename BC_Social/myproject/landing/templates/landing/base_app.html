@@ -211,6 +211,11 @@
     <div class="eb-shell">
         {% include "landing/includes/sidebar.html" %}
         <main class="eb-main">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
             {% block content %}{% endblock %}
         </main>
     </div>

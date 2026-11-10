@@ -1,0 +1,44 @@
+{% extends "landing/base_app.html" %}
+{% load connection_tags %}
+
+{% block title %}{{ other.get_full_name|default:other.username }} · Messaging · Eagle Bridge{% endblock %}
+
+{% block content %}
+<a href="{% url 'messaging_inbox' %}" class="eb-go mt-0 mb-3">← All messages</a>
+<h1>{{ other.get_full_name|default:other.username }}</h1>
+<p class="eb-intro">{{ other.email }}</p>
+
+<section class="card eb-panel" style="height: auto;">
+    <div class="card-body">
+        {% for message in chat_messages %}
+            <article class="eb-item">
+                <h3>{% if message.sender == user %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %}</h3>
+                <small class="text-muted">{{ message.timestamp|date:"M j, Y · g:i A" }}</small>
+                {% if message.listing %}
+                    <p class="small mb-1">About: <a href="{% url 'listing_detail' message.listing.pk %}">{{ message.listing.title }}</a></p>
+                {% endif %}
+                <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ message.content }}</p>
+            </article>
+        {% empty %}
+            <p class="eb-empty">No messages yet.</p>
+        {% endfor %}
+
+        <hr>
+        {% if connected %}
+            <form method="post" action="{% url 'messaging_conversation' other.pk %}">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% if listing %}<p class="small text-muted mb-2">About: {{ listing.title }}</p>{% endif %}
+                {{ form.listing }}
+                {{ form.content }}
+                <div class="text-danger">{{ form.content.errors }}</div>
+                <button type="submit" class="btn btn-dark mt-2">Send</button>
+            </form>
+        {% else %}
+            <div class="text-danger">{{ form.non_field_errors }}</div>
+            <p class="eb-note">You can only message students you're connected with.</p>
+            {% message_button other listing=listing label="Send connection request" %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
