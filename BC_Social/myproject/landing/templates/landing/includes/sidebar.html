@@ -28,6 +28,13 @@
             <li>
                 <a href="{% url 'coffeechats:mentor_list' %}" class="eb-link{% if match.namespace == 'coffeechats' %} is-active{% endif %}"{% if match.namespace == 'coffeechats' %} aria-current="page"{% endif %}>Coffee Chats</a>
             </li>
+            <li>
+                <a href="{% url 'clubs_home' %}"
+                   class="eb-link{% if match.url_name == 'clubs_home' or match.url_name == 'clubs_explore' or match.url_name == 'clubs_create' or match.url_name == 'clubs_detail' %} is-active{% endif %}"
+                   {% if match.url_name == 'clubs_home' or match.url_name == 'clubs_explore' or match.url_name == 'clubs_create' or match.url_name == 'clubs_detail' %}aria-current="page"{% endif %}>
+                    Clubs & Communities
+                </a>
+            </li>
         </ul>
     </nav>
 

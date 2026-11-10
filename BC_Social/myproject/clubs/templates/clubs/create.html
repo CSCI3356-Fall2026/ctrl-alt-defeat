@@ -1,0 +1,148 @@
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Create a Club · Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="clubs-create">
+
+    <!-- Page Header -->
+    <div class="clubs-header">
+        <h1>Create a Club</h1>
+        <p>
+            Start a new community and connect with students
+            who share your interests.
+        </p>
+    </div>
+
+    <!-- Club Creation Form -->
+    <section class="club-form-panel">
+
+        <h2>Club Information</h2>
+        <p class="club-form-intro">
+            Provide some basic information about your club.
+            Fields marked with * are required.
+        </p>
+
+        <form id="create-club-form">
+
+            <!-- Club Name -->
+            <div class="mb-4">
+                <label for="club-name" class="form-label">
+                    Club Name *
+                </label>
+
+                <input
+                    type="text"
+                    id="club-name"
+                    name="name"
+                    class="form-control"
+                    placeholder="Enter your club name"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <!-- Category -->
+            <div class="mb-4">
+                <label for="club-category" class="form-label">
+                    Category *
+                </label>
+
+                <select
+                    id="club-category"
+                    name="category"
+                    class="form-select"
+                    required
+                >
+                    <option value="">Select a category</option>
+                    <option value="academic">Academic</option>
+                    <option value="sports">Sports</option>
+                    <option value="arts">Arts</option>
+                    <option value="social">Social</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <label for="club-description" class="form-label">
+                    Short Description *
+                </label>
+
+                <textarea
+                    id="club-description"
+                    name="description"
+                    class="form-control"
+                    rows="5"
+                    maxlength="1000"
+                    placeholder="Describe your club, its purpose, and the activities members can participate in..."
+                    required
+                ></textarea>
+
+                <small class="text-muted">
+                    Tell students what your community is about.
+                </small>
+            </div>
+
+            <!-- Club Image -->
+            <div class="mb-4">
+                <label for="club-image" class="form-label">
+                    Club Image (Optional)
+                </label>
+
+                <div class="club-image-upload">
+                    <div class="club-upload-icon">+</div>
+
+                    <p>Upload an image for your club</p>
+
+                    <input
+                        type="file"
+                        id="club-image"
+                        name="image"
+                        class="form-control"
+                        accept="image/*"
+                    >
+
+                    <small class="text-muted">
+                        JPG, PNG, or other supported image formats.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Administrator Notice -->
+            <div class="club-admin-notice">
+                <strong>Club Administrator</strong>
+                <p>
+                    As the creator of this club, you will
+                    automatically become its administrator.
+                    You can manage club information and members.
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="club-form-actions">
+
+                <a href="{% url 'clubs_home' %}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="button" class="btn btn-dark" disabled>
+                    Create Club
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

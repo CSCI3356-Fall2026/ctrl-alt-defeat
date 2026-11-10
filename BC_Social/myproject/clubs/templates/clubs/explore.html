@@ -1,0 +1,170 @@
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Explore Clubs · Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="clubs-explore">
+
+    <!-- Page Header -->
+    <div class="clubs-header">
+        <h1>Explore Clubs</h1>
+        <p>
+            Discover clubs and communities that match your interests.
+        </p>
+
+        <a href="{% url 'clubs_home' %}" class="btn btn-outline-dark">
+            Back to My Clubs
+        </a>
+    </div>
+
+    <!-- Search and Filter -->
+    <section class="clubs-filter-section">
+
+        <div class="clubs-search">
+            <input
+                type="search"
+                class="form-control"
+                placeholder="Search clubs by name or interest..."
+                aria-label="Search clubs"
+                disabled
+            >
+        </div>
+
+        <div class="clubs-categories">
+            <span class="category-tag selected">All Clubs</span>
+            <span class="category-tag">Academic</span>
+            <span class="category-tag">Sports</span>
+            <span class="category-tag">Arts</span>
+            <span class="category-tag">Social</span>
+        </div>
+
+    </section>
+
+    <!-- All Clubs -->
+    <section class="all-clubs">
+
+        <h2>All Clubs</h2>
+        <p>Explore communities and find the right one for you.</p>
+
+        <div class="clubs-grid">
+
+            <!-- Club 1 -->
+            <div class="club-card">
+                <img src="{% static 'clubs/images/computer_clubs.jpg' %}" alt="Computer Science Club" class="club-card-image">
+
+                <div class="club-card-content">
+                    <h3>Computer Science Club</h3>
+
+                    <p class="club-info">Academic · 125 members</p>
+
+                    <p>
+                        Connect with students interested in
+                        programming and technology.
+                    </p>
+
+                    <div class="club-card-actions">
+                        <a href="{% url 'clubs_detail' 1 %}"
+                           class="btn btn-outline-dark">
+                            View Club
+                        </a>
+
+                        <button type="button" class="btn btn-dark" disabled>
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Club 2 -->
+            <div class="club-card">
+                <img src="{% static 'clubs/images/philosophy_clubs.jpg' %}" alt="Philosophy Club" class="club-card-image">
+
+                <div class="club-card-content">
+                    <h3>Philosophy Society</h3>
+
+                    <p class="club-info">Academic · 52 members</p>
+
+                    <p>
+                        Explore philosophical questions and
+                        discuss ideas with fellow students.
+                    </p>
+
+                    <div class="club-card-actions">
+                        <a href="{% url 'clubs_detail' 2 %}"
+                           class="btn btn-outline-dark">
+                            View Club
+                        </a>
+
+                        <button type="button" class="btn btn-dark" disabled>
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Club 3 -->
+            <div class="club-card">
+                <img src="{% static 'clubs/images/photography_clubs.jpg' %}" alt="Photography Club" class="club-card-image">
+
+                <div class="club-card-content">
+                    <h3>Photography Club</h3>
+
+                    <p class="club-info">Arts · 68 members</p>
+
+                    <p>
+                        Share your creativity and connect
+                        with students who enjoy photography.
+                    </p>
+
+                    <div class="club-card-actions">
+                        <a href="{% url 'clubs_detail' 3 %}"
+                           class="btn btn-outline-dark">
+                            View Club
+                        </a>
+
+                        <button type="button" class="btn btn-dark" disabled>
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Club 4 -->
+            <div class="club-card">
+                <img src="{% static 'clubs/images/hinking_clubs.jpg' %}" alt="Hinking Club" class="club-card-image">
+
+                <div class="club-card-content">
+                    <h3>Hiking Community</h3>
+
+                    <p class="club-info">Sports · 94 members</p>
+
+                    <p>
+                        Explore hiking trails and outdoor
+                        adventures with fellow students.
+                    </p>
+
+                    <div class="club-card-actions">
+                        <a href="{% url 'clubs_detail' 4 %}"
+                           class="btn btn-outline-dark">
+                            View Club
+                        </a>
+
+                        <button type="button" class="btn btn-dark" disabled>
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
