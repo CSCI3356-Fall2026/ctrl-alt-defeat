@@ -1,0 +1,63 @@
+{% extends "landing/base_app.html" %}
+
+{% block title %}Notifications · Eagle Bridge{% endblock %}
+
+{% block content %}
+<h1>Notifications</h1>
+<p class="eb-intro">
+    New messages and connection requests show up here.
+    Opening a conversation marks those messages as read.
+    A connection request stays until you accept or decline it.
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <section class="card eb-panel" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">New messages</h2>
+                {% for chat in unread_conversations %}
+                    <article class="eb-item">
+                        <h3>
+                            <a href="{% url 'messaging_conversation' chat.other.pk %}">{{ chat.other.get_full_name|default:chat.other.username }}</a>
+                            <span class="badge text-bg-danger">{{ chat.unread }} new</span>
+                        </h3>
+                        {% if chat.notice %}
+                            <small class="text-muted">{{ chat.notice.timestamp|date:"M j, Y · g:i A" }}</small>
+                            {% if chat.notice.listing %}<p>About {{ chat.notice.listing.title }}</p>{% endif %}
+                            <p style="overflow-wrap: anywhere;">{{ chat.notice.content|truncatechars:140 }}</p>
+                        {% endif %}
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">No unread messages.</p>
+                {% endfor %}
+                {% if unread_conversations %}
+                    <form method="post" action="{% url 'notifications:mark_read' %}" class="mt-3">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-dark">Mark messages as read</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="card eb-panel" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">Connection requests</h2>
+                {% for request_item in connection_requests %}
+                    <article class="eb-item">
+                        <h3>
+                            <a href="{% url 'connections:index' %}">{{ request_item.from_user.get_full_name|default:request_item.from_user.username }}</a>
+                        </h3>
+                        <small class="text-muted">{{ request_item.created_at|date:"M j, Y" }}</small>
+                        {% if request_item.listing %}<p>About your listing: {{ request_item.listing.title }}</p>{% endif %}
+                        {% if request_item.note %}<p>"{{ request_item.note }}"</p>{% endif %}
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">No connection requests waiting for you.</p>
+                {% endfor %}
+                <a class="eb-go" href="{% url 'connections:index' %}">Open connections</a>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
