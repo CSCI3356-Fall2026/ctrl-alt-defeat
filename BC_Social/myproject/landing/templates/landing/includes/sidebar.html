@@ -11,16 +11,19 @@
                 <a href="{% url 'feed' %}" class="eb-link{% if match.url_name == 'feed' %} is-active{% endif %}"{% if match.url_name == 'feed' %} aria-current="page"{% endif %}>Home</a>
             </li>
             <li>
+                <a href="{% url 'notifications:index' %}" class="eb-link{% if match.namespace == 'notifications' %} is-active{% endif %}"{% if match.namespace == 'notifications' %} aria-current="page"{% endif %}>Notifications{% if notification_count %} <span class="eb-badge">{{ notification_count }}</span>{% endif %}</a>
+            </li>
+            <li>
                 <a href="{% url 'profile' %}" class="eb-link{% if match.url_name == 'profile' %} is-active{% endif %}"{% if match.url_name == 'profile' %} aria-current="page"{% endif %}>My Profile</a>
             </li>
             <li>
                 <a href="{% url 'events:preview' %}" class="eb-link{% if match.namespace == 'events' %} is-active{% endif %}"{% if match.namespace == 'events' %} aria-current="page"{% endif %}>Events</a>
             </li>
             <li>
-                <a href="{% url 'messaging_inbox' %}" class="eb-link{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} is-active{% endif %}"{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} aria-current="page"{% endif %}>Messaging</a>
+                <a href="{% url 'messaging_inbox' %}" class="eb-link{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} is-active{% endif %}"{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} aria-current="page"{% endif %}>Messaging{% if message_unread_count %} <span class="eb-badge">{{ message_unread_count }}</span>{% endif %}</a>
             </li>
             <li>
-                <a href="{% url 'connections:index' %}" class="eb-link{% if match.namespace == 'connections' %} is-active{% endif %}"{% if match.namespace == 'connections' %} aria-current="page"{% endif %}>Connections</a>
+                <a href="{% url 'connections:index' %}" class="eb-link{% if match.namespace == 'connections' %} is-active{% endif %}"{% if match.namespace == 'connections' %} aria-current="page"{% endif %}>Connections{% if connection_request_count %} <span class="eb-badge">{{ connection_request_count }}</span>{% endif %}</a>
             </li>
             <li>
                 <a href="{% url 'marketplace_home' %}" class="eb-link{% if match.url_name == 'marketplace_home' %} is-active{% endif %}"{% if match.url_name == 'marketplace_home' %} aria-current="page"{% endif %}>Marketplace</a>

@@ -8,8 +8,13 @@
     <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
     <p class="eb-intro">
         This is a simple home page for finding the rest of Eagle Bridge.
-        It does not personalize recommendations, save RSVPs, or send notifications.
+        It does not personalize recommendations or save RSVPs.
+        New messages and connection requests are listed in Notifications.
     </p>
+    {% if notification_count %}
+        <p class="eb-note">You have {{ notification_count }} new notification{{ notification_count|pluralize }}.</p>
+        <a class="eb-go" href="{% url 'notifications:index' %}">Open notifications</a>
+    {% endif %}
 </header>
 
 <div class="row g-4">

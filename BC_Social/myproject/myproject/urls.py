@@ -28,6 +28,7 @@ urlpatterns = [
     path("events/", include("events.urls")),
     path("clubs/", include("clubs.urls")),
     path("connections/", include("connections.urls")),
+    path("notifications/", include("notifications.urls")),
 ]
 
 if settings.DEBUG:
