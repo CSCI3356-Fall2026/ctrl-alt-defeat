@@ -7,8 +7,15 @@ class Conversation(models.Model):
     """One ongoing chat between two students.
 
     The pair is stored in a fixed order (lower user id first) so the same two
-    students always share one conversation, whoever writes first.
+    students share one conversation per category, whoever writes first.
     """
+    class Category(models.TextChoices):
+        CONNECTIONS = "connections", "Connections"
+        MARKETPLACE = "marketplace", "Marketplace"
+        COFFEE_CHATS = "coffee_chats", "Coffee Chats"
+
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.CONNECTIONS)
+
     user_a = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -26,7 +33,7 @@ class Conversation(models.Model):
     class Meta:
         ordering = ['-updated_at', '-pk']
         constraints = [
-            models.UniqueConstraint(fields=['user_a', 'user_b'], name='one_conversation_per_pair'),
+            models.UniqueConstraint(fields=['user_a', 'user_b', 'category'], name='one_conversation_per_pair_category'),
             models.CheckConstraint(condition=Q(user_a__lt=F('user_b')), name='conversation_pair_ordered'),
         ]
 
@@ -34,10 +41,10 @@ class Conversation(models.Model):
         return f'Conversation between {self.user_a} and {self.user_b}'
 
     @classmethod
-    def between(cls, a, b):
+    def between(cls, a, b, category=Category.CONNECTIONS):
         """Get (or start) the conversation between two students."""
         low, high = sorted((a, b), key=lambda user: user.pk)
-        conversation, _ = cls.objects.get_or_create(user_a=low, user_b=high)
+        conversation, _ = cls.objects.get_or_create(user_a=low, user_b=high, category=category)
         return conversation
 
     def includes(self, user):

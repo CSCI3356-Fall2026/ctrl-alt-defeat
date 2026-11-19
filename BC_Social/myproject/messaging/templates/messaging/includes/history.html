@@ -1,0 +1,7 @@
+{% for message in chat_messages %}
+<article class="msg-line{% if message.sender == user %} own{% endif %}" data-message-id="{{ message.pk }}">
+    {% if message.listing %}<p class="small mb-1">About: <a href="{% url 'listing_detail' message.listing.pk %}">{{ message.listing.title }}</a></p>{% endif %}
+    <p class="msg-bubble">{{ message.content }}</p>
+    <small class="msg-time">{% if message.sender == user %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %} · {{ message.timestamp|date:'M j · g:i A' }}</small>
+</article>
+{% empty %}<p class="msg-empty">No messages yet. Start the conversation below.</p>{% endfor %}

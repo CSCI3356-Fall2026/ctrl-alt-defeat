@@ -1,82 +1,34 @@
 {% extends "landing/base_app.html" %}
-
 {% block title %}Messaging · Eagle Bridge{% endblock %}
-
+{% block extra_head %}{% include 'messaging/includes/styles.html' %}{% endblock %}
 {% block content %}
 <h1>Messaging</h1>
-<p class="eb-intro">Message students you're connected with. Refresh this page to see new replies.</p>
-<div class="row g-4">
-    <div class="col-lg-4">
-        <section class="card eb-panel">
-            <div class="card-body">
-                <h2 class="mb-3">Send a message</h2>
-                <form method="post" action="{% url 'messaging_inbox' %}">
-                    {% csrf_token %}
-                    {{ form.non_field_errors }}
-                    {% for field in form %}
-                        <div class="mb-3">
-                            {{ field.label_tag }}
-                            {{ field }}
-                            <div class="text-danger">{{ field.errors }}</div>
-                        </div>
-                    {% endfor %}
-                    <p class="text-muted small">Messages can contain up to 5,000 characters.</p>
-                    <button type="submit" class="btn btn-dark">Send message</button>
-                </form>
-            </div>
-        </section>
-    </div>
-    <div class="col-lg-8">
-        <section class="card eb-panel mb-4" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Conversations</h2>
-                {% for chat in conversations %}
-                    <article class="eb-item">
-                        <h3><a href="{% url 'messaging_conversation' chat.other.pk %}">{{ chat.other.get_full_name|default:chat.other.username }}</a>{% if chat.unread %} <span class="badge text-bg-danger">{{ chat.unread }} new</span>{% endif %}</h3>
-                        <small class="text-muted">{{ chat.last_message.timestamp|date:"M j, Y · g:i A" }}</small>
-                        <p style="overflow-wrap: anywhere;">{% if chat.last_message.sender == user %}You: {% endif %}{{ chat.last_message.content|truncatechars:90 }}</p>
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">No conversations yet. <a href="{% url 'connections:index' %}">Connect with a student</a> to start one.</p>
-                {% endfor %}
-            </div>
-        </section>
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Inbox</h2>
-                {% for message in received_messages %}
-                    <article class="eb-item">
-                        <h3>From {{ message.sender.get_full_name|default:message.sender.username }}</h3>
-                        <small class="text-muted">{{ message.timestamp|date:"M j, Y · g:i A" }}</small>
-                        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ message.content }}</p>
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">You haven't received any messages yet.</p>
-                {% endfor %}
-                <nav class="d-flex gap-3 mt-3" aria-label="Inbox pages">
-                    {% if received_messages.has_previous %}<a href="?received_page={{ received_messages.previous_page_number }}&amp;sent_page={{ sent_messages.number }}">Newer messages</a>{% endif %}
-                    {% if received_messages.has_next %}<a href="?received_page={{ received_messages.next_page_number }}&amp;sent_page={{ sent_messages.number }}">Older messages</a>{% endif %}
-                </nav>
-            </div>
-        </section>
-        <section class="card eb-panel mt-4" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Sent messages</h2>
-                {% for message in sent_messages %}
-                    <article class="eb-item">
-                        <h3>To {{ message.recipient.get_full_name|default:message.recipient.username }}</h3>
-                        <small class="text-muted">{{ message.timestamp|date:"M j, Y · g:i A" }}</small>
-                        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ message.content }}</p>
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">You haven't sent any messages yet.</p>
-                {% endfor %}
-                <nav class="d-flex gap-3 mt-3" aria-label="Sent message pages">
-                    {% if sent_messages.has_previous %}<a href="?sent_page={{ sent_messages.previous_page_number }}&amp;received_page={{ received_messages.number }}">Newer messages</a>{% endif %}
-                    {% if sent_messages.has_next %}<a href="?sent_page={{ sent_messages.next_page_number }}&amp;received_page={{ received_messages.number }}">Older messages</a>{% endif %}
-                </nav>
-            </div>
-        </section>
-    </div>
+<p class="eb-intro">Keep your connections, marketplace conversations, and coffee chats organized. Open a conversation to see replies update automatically.</p>
+{% include 'messaging/includes/tabs.html' %}
+<div class="msg-shell">
+    {% include 'messaging/includes/conversations.html' %}
+    <section class="msg-panel">
+        <div class="msg-panel-heading"><h2>{% if category == 'connections' %}Send a message{% elif category == 'marketplace' %}Start a marketplace conversation{% else %}{{ category_label }} messages{% endif %}</h2></div>
+        {% if category == 'connections' or category == 'marketplace' %}
+        <form method="post" action="{% url 'messaging_inbox' %}?category={{ category }}" class="msg-composer">
+            {% csrf_token %}
+            <input type="hidden" name="category" value="{{ category }}">
+            {% if category == 'marketplace' %}<p class="text-muted">Choose a connection and a listing owned by either of you. Your first message starts the conversation.</p>{% endif %}
+            {{ form.non_field_errors }}
+            {% for field in form %}<div class="mb-3">{{ field.label_tag }}{{ field }}<div class="text-danger">{{ field.errors }}</div></div>{% endfor %}
+            <button type="submit" class="msg-send">Send message</button>
+            <p class="msg-preview">Only accepted connections can message each other. <a href="{% url 'connections:index' %}">Find people</a></p>
+            {% if category == 'marketplace' %}<p class="msg-preview"><a href="{% url 'marketplace_home' %}">Browse marketplace listings</a></p>{% endif %}
+        </form>
+        {% else %}
+        <div class="msg-empty">Select a conversation on the left, or <a href="{% url 'coffeechats:mentor_list' %}">find a mentor</a>. Messaging opens after the mentor accepts your request.<p><a href="{% url 'coffeechats:requests' %}">View sent and received requests</a></p><div class="text-danger">{{ form.errors }}</div></div>
+        {% endif %}
+        {% if received_messages %}
+        <div class="msg-composer"><h2 class="h5">Recent received messages</h2>
+        {% for message in received_messages %}<div class="eb-item"><strong>{{ message.sender.get_full_name|default:message.sender.username }}</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere;">{{ message.content }}</p></div>{% endfor %}
+        <nav aria-label="Received message pages">{% if received_messages.has_previous %}<a href="?category={{ category }}&amp;received_page={{ received_messages.previous_page_number }}">Newer</a>{% endif %} {% if received_messages.has_next %}<a href="?category={{ category }}&amp;received_page={{ received_messages.next_page_number }}">Older</a>{% endif %}</nav>
+        </div>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

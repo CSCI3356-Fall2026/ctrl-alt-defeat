@@ -5,5 +5,8 @@ from . import views
 app_name = "coffeechats"
 
 urlpatterns = [
+    path("requests/", views.requests, name="requests"),
+    path("mentor/<int:mentor_id>/request/", views.create_request, name="create_request"),
+    path("requests/<int:pk>/<str:action>/", views.respond, name="respond"),
     path("", views.mentor_list, name="mentor_list"),
 ]

@@ -87,7 +87,7 @@ class MentorProfile(models.Model):
     @property
     def is_upperclassman(self):
         """Juniors and seniors only (seniors' year or the year after)."""
-        return self.class_year <= current_senior_class_year() + 1
+        return self.class_year in (current_senior_class_year(), current_senior_class_year() + 1)
 
 
 class Experience(models.Model):
@@ -117,8 +117,8 @@ class CoffeeChatRequest(models.Model):
     """A student asking a mentor for a coffee chat.
 
     Accepted requests let the two students message each other, where they
-    agree on a time. (Request sending is specified for Delivery 2 and built
-    in a later delivery.)
+    agree on a time. Mentor acceptance connects the students and starts
+    their shared conversation.
     """
 
     class Status(models.TextChoices):

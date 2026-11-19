@@ -80,3 +80,123 @@ class CoffeeChatRequestTests(TestCase):
         )
         CoffeeChatRequest.objects.create(student=student, mentor=mentor, note="Trying again")
         self.assertEqual(mentor.requests_received.count(), 2)
+
+
+class CoffeeChatWorkflowTests(TestCase):
+    def setUp(self):
+        self.mentor = make_mentor("mentor")
+        self.student = get_user_model().objects.create(username="student")
+        self.stranger = get_user_model().objects.create(username="stranger")
+        self.client.force_login(self.student)
+        self.create_url = reverse("coffeechats:create_request", args=[self.mentor.pk])
+
+    def send_request(self):
+        from .services import request_chat
+        return request_chat(self.student, self.mentor, "Could we discuss internships?")
+
+    def test_request_does_not_allow_messaging_before_acceptance(self):
+        from messaging.models import Message
+        from messaging.services import can_message
+        response = self.client.post(self.create_url, {"note": "Could we discuss internships?"})
+        self.assertRedirects(response, reverse("coffeechats:requests"))
+        self.assertEqual(CoffeeChatRequest.objects.get().status, "pending")
+        self.assertFalse(can_message(self.student, self.mentor.user))
+        self.assertFalse(Message.objects.exists())
+        self.assertContains(self.client.get(reverse("coffeechats:mentor_list")), "Request pending")
+
+    def test_acceptance_connects_students_and_starts_shared_chat(self):
+        from connections.services import are_connected
+        from messaging.models import Message
+        from messaging.services import send_message
+        item = self.send_request()
+        self.client.force_login(self.mentor.user)
+        response = self.client.post(reverse("coffeechats:respond", args=[item.pk, "accept"]))
+        self.assertRedirects(response, reverse("messaging_conversation", args=[self.student.pk]) + "?category=coffee_chats")
+        item.refresh_from_db()
+        self.assertEqual(item.status, "accepted")
+        self.assertIsNotNone(item.responded_at)
+        self.assertTrue(are_connected(self.student, self.mentor.user))
+        initial = Message.objects.get()
+        self.assertIn(item.note, initial.content)
+        reply = send_message(self.mentor.user, self.student, "Happy to chat!", category="coffee_chats")
+        self.assertEqual(initial.conversation_id, reply.conversation_id)
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(reverse("coffeechats:requests")), "Message mentor")
+        self.assertContains(self.client.get(reverse("coffeechats:mentor_list")), "Message mentor")
+        self.assertEqual(self.client.get(reverse("notifications:index")).status_code, 200)
+
+    def test_decline_does_not_connect_or_send_messages(self):
+        from connections.services import are_connected
+        from messaging.models import Message
+        item = self.send_request()
+        self.client.force_login(self.mentor.user)
+        self.client.post(reverse("coffeechats:respond", args=[item.pk, "decline"]))
+        item.refresh_from_db()
+        self.assertEqual(item.status, "declined")
+        self.assertFalse(are_connected(self.student, self.mentor.user))
+        self.assertFalse(Message.objects.exists())
+
+    def test_only_requested_mentor_can_answer(self):
+        item = self.send_request()
+        for user in [self.student, self.stranger]:
+            self.client.force_login(user)
+            response = self.client.post(reverse("coffeechats:respond", args=[item.pk, "accept"]))
+            self.assertEqual(response.status_code, 404)
+        item.refresh_from_db()
+        self.assertEqual(item.status, "pending")
+
+    def test_acceptance_cannot_be_replayed_or_triggered_by_get(self):
+        from messaging.models import Message
+        item = self.send_request()
+        self.client.force_login(self.mentor.user)
+        url = reverse("coffeechats:respond", args=[item.pk, "accept"])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.post(url)
+        self.client.post(url)
+        self.assertEqual(Message.objects.count(), 1)
+
+    def test_duplicate_request_is_rejected(self):
+        self.send_request()
+        response = self.client.post(self.create_url, {"note": "Again"})
+        self.assertContains(response, "already have a pending or accepted request")
+        self.assertEqual(CoffeeChatRequest.objects.count(), 1)
+
+    def test_invalid_notes_do_not_create_requests(self):
+        for note in ["", "   ", "x" * 501]:
+            response = self.client.post(self.create_url, {"note": note})
+            self.assertEqual(response.status_code, 200)
+        self.assertFalse(CoffeeChatRequest.objects.exists())
+
+    def test_unavailable_or_self_requests_are_rejected(self):
+        from .services import CoffeeChatRuleError, request_chat
+        with self.assertRaises(CoffeeChatRuleError):
+            request_chat(self.mentor.user, self.mentor, "Hello")
+        for field, value in [("accepting_requests", False), ("is_opted_in", False), ("class_year", SENIOR + 2)]:
+            original = getattr(self.mentor, field)
+            setattr(self.mentor, field, value)
+            self.mentor.save()
+            with self.assertRaises(CoffeeChatRuleError):
+                request_chat(self.student, self.mentor, "Hello")
+            setattr(self.mentor, field, original)
+            self.mentor.save()
+
+    def test_requests_page_is_private(self):
+        self.send_request()
+        self.client.force_login(self.stranger)
+        response = self.client.get(reverse("coffeechats:requests"))
+        self.assertNotContains(response, "Could we discuss internships?")
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("coffeechats:requests")).status_code, 302)
+        self.assertEqual(self.client.post(self.create_url, {"note": "Hello"}).status_code, 302)
+
+    def test_acceptance_rolls_back_if_message_fails(self):
+        from unittest.mock import patch
+        from connections.models import Connection
+        from .services import respond_to_request
+        item = self.send_request()
+        with patch("coffeechats.services.send_message", side_effect=RuntimeError("failed")):
+            with self.assertRaises(RuntimeError):
+                respond_to_request(item, self.mentor.user, accept=True)
+        item.refresh_from_db()
+        self.assertEqual(item.status, "pending")
+        self.assertFalse(Connection.objects.exists())

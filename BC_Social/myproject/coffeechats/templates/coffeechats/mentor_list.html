@@ -39,6 +39,9 @@
         </p>
     </header>
 
+    {% if user.is_authenticated %}
+        <a class="btn btn-outline-secondary mb-4" href="{% url 'coffeechats:requests' %}">My coffee chat requests</a>
+    {% endif %}
     <!-- Filters -->
     <form method="get" class="card filter-card shadow-sm mb-4">
         <div class="card-body row g-3 align-items-end">
@@ -108,12 +111,14 @@
                         </ul>
 
                         <div class="mt-auto">
-                            {% if mentor.accepting_requests %}
-                                <!-- Request flow is in the Delivery 2 spec; it gets built in a later delivery. -->
-                                <button class="btn btn-eb w-100" disabled title="Coming in the next delivery">
-                                    Request a coffee chat
-                                </button>
-                                <div class="text-center text-muted small mt-1">Requests open in the next update</div>
+                            {% if user == mentor.user %}
+                                <span class="text-muted">This is your mentor profile.</span>
+                            {% elif mentor.chat_request.status == 'accepted' %}
+                                <a class="btn btn-eb w-100" href="{% url 'messaging_conversation' mentor.user_id %}?category=coffee_chats">Message mentor</a>
+                            {% elif mentor.chat_request.status == 'pending' %}
+                                <a class="btn btn-outline-secondary w-100" href="{% url 'coffeechats:requests' %}">Request pending</a>
+                            {% elif mentor.accepting_requests %}
+                                <a class="btn btn-eb w-100" href="{% url 'coffeechats:create_request' mentor.pk %}">Request a coffee chat</a>
                             {% else %}
                                 <div class="paused rounded-3 text-center small py-2 fw-semibold">
                                     Not taking requests right now

@@ -18,7 +18,7 @@
                 {% for chat in unread_conversations %}
                     <article class="eb-item">
                         <h3>
-                            <a href="{% url 'messaging_conversation' chat.other.pk %}">{{ chat.other.get_full_name|default:chat.other.username }}</a>
+                            <a href="{% url 'messaging_conversation' chat.other.pk %}{% if chat.category != "connections" %}?category={{ chat.category }}{% endif %}">{{ chat.other.get_full_name|default:chat.other.username }}</a>
                             <span class="badge text-bg-danger">{{ chat.unread }} new</span>
                         </h3>
                         {% if chat.notice %}

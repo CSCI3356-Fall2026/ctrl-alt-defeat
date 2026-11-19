@@ -1,0 +1,12 @@
+{% extends "landing/base_app.html" %}
+{% block title %}Request a coffee chat · Eagle Bridge{% endblock %}
+{% block content %}
+<a href="{% url 'coffeechats:mentor_list' %}">← Mentors</a>
+<h1 class="mt-3">Coffee chat with {{ mentor.display_name }}</h1>
+<p class="eb-intro">Introduce yourself and share what you would like to discuss. After the mentor accepts, you can message each other to arrange a time.</p>
+<form method="post" class="card card-body" style="max-width: 42rem;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-dark" type="submit">Send request</button>
+</form>
+{% endblock %}

@@ -28,7 +28,7 @@ def can_message(sender, recipient):
     return recipient.is_active and are_connected(sender, recipient)
 
 
-def send_message(sender, recipient, content, listing=None):
+def send_message(sender, recipient, content, listing=None, category=None):
     content = (content or '').strip()
     if not content:
         raise InvalidMessage('Message cannot be empty.')
@@ -37,7 +37,14 @@ def send_message(sender, recipient, content, listing=None):
     if not can_message(sender, recipient):
         raise MessagingNotAllowed('You can only message students you are connected with.')
 
-    conversation = Conversation.between(sender, recipient)
+    category = category or (Conversation.Category.MARKETPLACE if listing else Conversation.Category.CONNECTIONS)
+    if category not in Conversation.Category.values:
+        raise InvalidMessage('Choose a valid messaging category.')
+    if listing and (category != Conversation.Category.MARKETPLACE or listing.seller_id not in (sender.pk, recipient.pk)):
+        raise InvalidMessage('The listing must belong to a participant in a marketplace conversation.')
+    if category == Conversation.Category.COFFEE_CHATS and not has_coffee_chat(sender, recipient):
+        raise MessagingNotAllowed('A mentor must accept the coffee chat request before messaging.')
+    conversation = Conversation.between(sender, recipient, category=category)
     message = Message.objects.create(
         conversation=conversation,
         sender=sender,
@@ -49,10 +56,10 @@ def send_message(sender, recipient, content, listing=None):
     return message
 
 
-def get_conversation(a, b):
+def get_conversation(a, b, category=Conversation.Category.CONNECTIONS):
     """The existing conversation between two students, or None (doesn't create one)."""
     low, high = sorted((a, b), key=lambda user: user.pk)
-    return Conversation.objects.filter(user_a=low, user_b=high).first()
+    return Conversation.objects.filter(user_a=low, user_b=high, category=category).first()
 
 
 def conversation_messages(conversation):
@@ -61,14 +68,17 @@ def conversation_messages(conversation):
     return conversation.messages.select_related('sender', 'listing').order_by('timestamp', 'pk')
 
 
-def conversations_for(user):
+def conversations_for(user, category=None):
     """The student's conversations, newest activity first.
 
     Each one has .other (the other student), .last_message and .unread
     (messages to `user` not read yet).
     """
+    queryset = Conversation.objects.filter(Q(user_a=user) | Q(user_b=user))
+    if category is not None:
+        queryset = queryset.filter(category=category)
     conversations = list(
-        Conversation.objects.filter(Q(user_a=user) | Q(user_b=user))
+        queryset
         .filter(messages__isnull=False)
         .distinct()
         .select_related('user_a', 'user_b')
@@ -93,3 +103,11 @@ def mark_conversation_read(conversation, user):
 def unread_count(user):
     """Total unread messages, for the notification badge (Role 6)."""
     return Message.objects.filter(recipient=user, is_read=False).count()
+
+
+def has_coffee_chat(a, b):
+    from coffeechats.models import CoffeeChatRequest
+    return CoffeeChatRequest.objects.filter(
+        Q(student=a, mentor__user=b) | Q(student=b, mentor__user=a),
+        status=CoffeeChatRequest.Status.ACCEPTED,
+    ).exists()

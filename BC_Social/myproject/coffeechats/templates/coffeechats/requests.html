@@ -1,0 +1,31 @@
+{% extends "landing/base_app.html" %}
+{% block title %}Coffee chat requests · Eagle Bridge{% endblock %}
+{% block content %}
+<a href="{% url 'coffeechats:mentor_list' %}">← Mentors</a>
+<h1 class="mt-3">Coffee chat requests</h1>
+<h2 class="h4 mt-4">Received</h2>
+{% for item in incoming %}
+<article class="card card-body mb-3">
+    <h3 class="h5">{{ item.student.get_full_name|default:item.student.username }}</h3>
+    <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ item.note }}</p>
+    <p class="text-muted">{{ item.get_status_display }} · {{ item.created_at|date:"M j, Y" }}</p>
+    {% if item.status == 'pending' %}
+    <div class="d-flex gap-2">
+        <form method="post" action="{% url 'coffeechats:respond' item.pk 'accept' %}">{% csrf_token %}<button class="btn btn-dark" type="submit">Accept and message</button></form>
+        <form method="post" action="{% url 'coffeechats:respond' item.pk 'decline' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Decline</button></form>
+    </div>
+    {% elif item.status == 'accepted' %}
+    <a href="{% url 'messaging_conversation' item.student_id %}?category=coffee_chats">Open conversation</a>
+    {% endif %}
+</article>
+{% empty %}<p class="eb-empty">No coffee chat requests received yet.</p>{% endfor %}
+<h2 class="h4 mt-4">Sent</h2>
+{% for item in outgoing %}
+<article class="card card-body mb-3">
+    <h3 class="h5">{{ item.mentor.display_name }}</h3>
+    <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ item.note }}</p>
+    <p class="text-muted">{{ item.get_status_display }} · {{ item.created_at|date:"M j, Y" }}</p>
+    {% if item.status == 'accepted' %}<a href="{% url 'messaging_conversation' item.mentor.user_id %}?category=coffee_chats">Message mentor</a>{% endif %}
+</article>
+{% empty %}<p class="eb-empty">No coffee chat requests sent yet.</p>{% endfor %}
+{% endblock %}
