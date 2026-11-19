@@ -130,3 +130,5 @@ MEDIA_ROOT = BASE_DIR / "media"
 MAILERS = {
     "default": {"BACKEND": "django.core.mail.backends.console.EmailBackend",},
 }
+
+LOGIN_URL = "home"

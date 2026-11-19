@@ -9,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from .models import UserProfile
+from .navigation import remember_destination, consume_destination
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from events.models import Event
@@ -48,11 +49,12 @@ def home_feed_url():
     return '/'
 
 
-def redirect_after_login(profile):
+def redirect_after_login(profile, request=None):
     """First-time (or unfinished) profiles go to the profile form; everyone else to the feed."""
     if profile is None or not profile.is_complete:
         return redirect('profile')
-    return redirect(home_feed_url())
+    target = consume_destination(request) if request is not None else None
+    return redirect(target or home_feed_url())
 
 
 def login_error(request, title, message, status=400):
@@ -65,6 +67,7 @@ def login_error(request, title, message, status=400):
 
 
 def google_login(request):
+    remember_destination(request)
     flow = Flow.from_client_secrets_file(
         CLIENT_SECRETS_FILE,
         scopes=SCOPES,
@@ -160,7 +163,7 @@ def google_callback(request):
     login(request, user)
 
     # Critical Requirement 2: unfinished profile -> profile form, otherwise -> home feed.
-    return redirect_after_login(profile)
+    return redirect_after_login(profile, request)
 
 
 def logout_view(request):
@@ -170,11 +173,13 @@ def logout_view(request):
 
 # Create your views here.
 def home(request):
+    remember_destination(request)
     return render(request, "landing/home.html")
 
 @login_required(login_url='home')
 def profile(request):
     profile = request.user.profile
+    remember_destination(request)
     from coffeechats.models import MentorProfile, current_senior_class_year
     mentor = MentorProfile.objects.filter(user=request.user).first()
     eligible = str(profile.class_year) in {str(current_senior_class_year()), str(current_senior_class_year() + 1)}
@@ -204,7 +209,7 @@ def profile(request):
                 mentor.save(update_fields=["class_year", "majors"])
             except (TypeError, ValueError):
                 pass
-        return redirect_after_login(profile)
+        return redirect_after_login(profile, request)
 
     return render(request, "landing/profile.html", context)
 
