@@ -1,0 +1,74 @@
+[
+  {
+    "journey": "Open a shared listing while signed out",
+    "redirect": "/accounts/login/?next=/marketplace/2/",
+    "destination_status": 404
+  },
+  {
+    "journey": "Unconnected buyer opens listing",
+    "contact_seller_button": true,
+    "contact_action": "connections",
+    "message_field_present": false
+  },
+  {
+    "journey": "Buyer contacts seller",
+    "connection_status": "pending",
+    "messages_created": 0,
+    "request_sent_state": true
+  },
+  {
+    "journey": "Seller accepts from Connections",
+    "redirect": "/connections/",
+    "messages_created": 0
+  },
+  {
+    "journey": "Connected buyer messages from listing",
+    "contact_link_with_listing": true,
+    "composer_status": 200,
+    "redirect": "/messaging/with/10/?category=marketplace",
+    "saved_category": "marketplace",
+    "listing_preserved": true,
+    "seller_sees_thread": true
+  },
+  {
+    "journey": "Seller views own listing",
+    "manage_listing": true,
+    "contact_self": false
+  },
+  {
+    "journey": "Buyer browses available listings",
+    "sold_item_still_in_grid": true,
+    "heading_says_available": true
+  },
+  {
+    "journey": "Student opens Home",
+    "stale_marketplace_placeholder_copy": true,
+    "individual_item_link": false
+  },
+  {
+    "journey": "Student looks for upcoming events",
+    "past_event_in_upcoming_queryset": true
+  },
+  {
+    "journey": "Student sets profile privacy to Only me",
+    "privacy_fields_in_model": false
+  },
+  {
+    "journey": "Student opens different clubs",
+    "both_show_computer_science_club": true
+  },
+  {
+    "journey": "Mentor receives coffee chat request",
+    "request_present_in_notifications": false
+  },
+  {
+    "journey": "Mentor accepts coffee chat",
+    "coffee_message_saved": true
+  },
+  {
+    "journey": "Accepted coffee chat after social connection removed",
+    "accept_again_instruction": true,
+    "reply_field": false,
+    "actual_request_status": "accepted"
+  }
+]
