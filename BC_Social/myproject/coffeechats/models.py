@@ -55,6 +55,7 @@ class MentorProfile(models.Model):
         blank=True,
         help_text="Topics this mentor is happy to chat about",
     )
+    availability = models.TextField(blank=True, max_length=500, help_text="When and how you prefer to meet")
     is_opted_in = models.BooleanField(
         default=True,
         help_text="Shown on the Coffee Chats page",

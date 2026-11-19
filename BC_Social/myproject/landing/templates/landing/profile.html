@@ -383,6 +383,18 @@
                         
                     </div>
                 </div>
+                <section class="card" style="margin-bottom: 20px;">
+                    <h2>Coffee chat mentoring</h2>
+                    {% if mentor %}
+                        <p>Share your experience and manage whether students can request a chat.</p>
+                        <a href="{% url 'coffeechats:mentor_settings' %}" class="submit-btn">Manage mentoring</a>
+                    {% elif mentor_eligible %}
+                        <p>Help other Eagles by sharing your internship, work, or research experience.</p>
+                        <a href="{% url 'coffeechats:mentor_settings' %}" class="submit-btn">Become a mentor</a>
+                    {% else %}
+                        <p>Juniors and seniors can become mentors. You can still <a href="{% url 'coffeechats:mentor_list' %}">find a mentor</a>.</p>
+                    {% endif %}
+                </section>
                 {% if error %}
                     <p role="alert" style="color: #981b1e;">
                         {{ error }}

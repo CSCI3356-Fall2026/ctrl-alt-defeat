@@ -200,3 +200,114 @@ class CoffeeChatWorkflowTests(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.status, "pending")
         self.assertFalse(Connection.objects.exists())
+
+
+class MentorSelfServiceTests(TestCase):
+    def setUp(self):
+        from landing.models import UserProfile
+        self.user = get_user_model().objects.create_user(username="self-mentor", first_name="Taylor")
+        self.account = UserProfile.objects.create(user=self.user, google_id="self-mentor", class_year=str(SENIOR), major="Computer Science", major2="Mathematics")
+        self.client.force_login(self.user)
+        self.url = reverse("coffeechats:mentor_settings")
+
+    def data(self):
+        return {
+            "happy_to_talk_about": "Technical interviews and research",
+            "availability": "Tuesdays after 3 PM",
+            "is_opted_in": "on", "accepting_requests": "on",
+            "experiences-TOTAL_FORMS": "1", "experiences-INITIAL_FORMS": "0",
+            "experiences-MIN_NUM_FORMS": "1", "experiences-MAX_NUM_FORMS": "10",
+            "experiences-0-company": "Campus Lab", "experiences-0-role": "Research assistant",
+            "experiences-0-industry": Industry.RESEARCH, "experiences-0-term": "Fall 2026",
+        }
+
+    def test_profile_exposes_become_mentor_and_saves_experience(self):
+        self.assertContains(self.client.get(reverse("profile")), "Become a mentor")
+        response = self.client.post(self.url, self.data())
+        self.assertRedirects(response, self.url)
+        mentor = MentorProfile.objects.get(user=self.user)
+        self.assertEqual(mentor.class_year, SENIOR)
+        self.assertEqual(mentor.majors, "Computer Science, Mathematics")
+        self.assertEqual(mentor.availability, "Tuesdays after 3 PM")
+        self.assertEqual(mentor.experiences.get().company, "Campus Lab")
+        response = self.client.get(reverse("coffeechats:mentor_list"))
+        self.assertContains(response, "Taylor")
+        self.assertContains(response, "Tuesdays after 3 PM")
+        self.assertContains(self.client.get(reverse("profile")), "Manage mentoring")
+
+    def test_editing_updates_existing_profile_and_experience(self):
+        self.client.post(self.url, self.data())
+        mentor = MentorProfile.objects.get(user=self.user)
+        experience = mentor.experiences.get()
+        data = self.data()
+        data.update({"experiences-INITIAL_FORMS": "1", "experiences-0-id": str(experience.pk), "experiences-0-role": "Lead researcher", "availability": "Fridays"})
+        self.assertRedirects(self.client.post(self.url, data), self.url)
+        self.assertEqual(MentorProfile.objects.filter(user=self.user).count(), 1)
+        experience.refresh_from_db()
+        self.assertEqual(experience.role, "Lead researcher")
+        self.assertEqual(mentor.experiences.count(), 1)
+
+    def test_can_pause_requests_and_hide_directory_profile(self):
+        data = self.data()
+        data.pop("accepting_requests")
+        self.client.post(self.url, data)
+        mentor = MentorProfile.objects.get(user=self.user)
+        self.assertFalse(mentor.accepting_requests)
+        self.client.logout()
+        self.assertContains(self.client.get(reverse("coffeechats:mentor_list")), "Not taking requests right now")
+        self.client.force_login(self.user)
+        experience = mentor.experiences.get()
+        data.update({"experiences-INITIAL_FORMS": "1", "experiences-0-id": str(experience.pk)})
+        data.pop("is_opted_in")
+        self.client.post(self.url, data)
+        mentor.refresh_from_db()
+        self.assertFalse(mentor.is_opted_in)
+        self.assertNotIn(mentor, self.client.get(reverse("coffeechats:mentor_list")).context["mentors"])
+
+    def test_invalid_experience_does_not_partially_create_profile(self):
+        data = self.data()
+        data["experiences-0-company"] = ""
+        response = self.client.post(self.url, data)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(MentorProfile.objects.filter(user=self.user).exists())
+        self.assertContains(response, "Your changes have not been saved")
+
+    def test_requires_login_and_current_junior_or_senior(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+        self.client.force_login(self.user)
+        for year in (SENIOR - 1, SENIOR + 2):
+            self.account.class_year = str(year)
+            self.account.save()
+            self.assertEqual(self.client.post(self.url, self.data()).status_code, 403)
+        self.assertFalse(MentorProfile.objects.filter(user=self.user).exists())
+
+    def test_submitted_identity_is_ignored_and_account_edits_sync(self):
+        other = get_user_model().objects.create_user(username="another-mentor")
+        data = self.data()
+        data.update({"user": other.pk, "class_year": SENIOR + 2, "majors": "Forged major"})
+        self.client.post(self.url, data)
+        mentor = MentorProfile.objects.get(user=self.user)
+        self.assertFalse(MentorProfile.objects.filter(user=other).exists())
+        self.assertEqual(mentor.class_year, SENIOR)
+        self.client.post(reverse("profile"), {"class_year": str(SENIOR + 1), "major": "Biology"})
+        mentor.refresh_from_db()
+        self.assertEqual(mentor.class_year, SENIOR + 1)
+        self.assertEqual(mentor.majors, "Biology")
+
+    def test_cannot_edit_another_mentors_experience(self):
+        other = make_mentor("other-mentor")
+        experience = other.experiences.get()
+        data = self.data()
+        data.update({"experiences-INITIAL_FORMS": "1", "experiences-0-id": str(experience.pk), "experiences-0-company": "Tampered"})
+        response = self.client.post(self.url, data)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(MentorProfile.objects.filter(user=self.user).exists())
+        experience.refresh_from_db()
+        self.assertEqual(experience.company, "Acme")
+        self.assertEqual(experience.mentor, other)
+
+    def test_junior_can_create_mentor_profile(self):
+        self.account.class_year = str(SENIOR + 1)
+        self.account.save()
+        self.assertRedirects(self.client.post(self.url, self.data()), self.url)

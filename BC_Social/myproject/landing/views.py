@@ -175,6 +175,10 @@ def home(request):
 @login_required(login_url='home')
 def profile(request):
     profile = request.user.profile
+    from coffeechats.models import MentorProfile, current_senior_class_year
+    mentor = MentorProfile.objects.filter(user=request.user).first()
+    eligible = str(profile.class_year) in {str(current_senior_class_year()), str(current_senior_class_year() + 1)}
+    context = {"profile": profile, "user": request.user, "mentor": mentor, "mentor_eligible": eligible}
 
     if request.method == 'POST':
         profile.class_year = request.POST.get('class_year')
@@ -190,13 +194,19 @@ def profile(request):
         if uploaded_picture:
             profile.profile_picture = uploaded_picture
         if not profile.is_complete:
-            return render(request, "landing/profile.html", {
-                "error": "Please select your class year and enter your major.",
-    })
+            context["error"] = "Please select your class year and enter your major."
+            return render(request, "landing/profile.html", context)
         profile.save()
+        if mentor:
+            try:
+                mentor.class_year = int(profile.class_year)
+                mentor.majors = ", ".join(value for value in (profile.major, profile.major2) if value)
+                mentor.save(update_fields=["class_year", "majors"])
+            except (TypeError, ValueError):
+                pass
         return redirect_after_login(profile)
 
-    return render(request, "landing/profile.html", {"profile": profile, "user": request.user})
+    return render(request, "landing/profile.html", context)
 
 @login_required(login_url='home')
 def test(request):

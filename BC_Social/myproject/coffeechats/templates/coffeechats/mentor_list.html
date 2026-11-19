@@ -42,6 +42,9 @@
     {% if user.is_authenticated %}
         <a class="btn btn-outline-secondary mb-4" href="{% url 'coffeechats:requests' %}">My coffee chat requests</a>
     {% endif %}
+    {% if user.is_authenticated %}
+        <a class="btn btn-outline-secondary mb-4" href="{% url 'coffeechats:mentor_settings' %}">Mentor settings</a>
+    {% endif %}
     <!-- Filters -->
     <form method="get" class="card filter-card shadow-sm mb-4">
         <div class="card-body row g-3 align-items-end">
@@ -83,7 +86,11 @@
                 <div class="card mentor-card shadow-sm h-100">
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex gap-3 align-items-start mb-3">
-                            <div class="avatar">{{ mentor.initials }}</div>
+                            {% if mentor.user.profile.profile_picture %}
+                                <img class="avatar" style="object-fit:cover" src="{{ mentor.user.profile.profile_picture.url }}" alt="{{ mentor.display_name }}">
+                            {% elif mentor.user.profile.picture %}
+                                <img class="avatar" style="object-fit:cover" src="{{ mentor.user.profile.picture }}" alt="{{ mentor.display_name }}">
+                            {% else %}<div class="avatar">{{ mentor.initials }}</div>{% endif %}
                             <div class="flex-fill">
                                 <h2 class="h5 mb-1">{{ mentor.display_name }}</h2>
                                 <span class="badge rounded-pill class-pill">Class of {{ mentor.class_year }}</span>
@@ -95,6 +102,7 @@
                             <p class="small mb-3"><span class="fw-semibold">Happy to talk about:</span> {{ mentor.happy_to_talk_about }}</p>
                         {% endif %}
 
+                        {% if mentor.availability %}<p class="small"><strong>Usually available:</strong> {{ mentor.availability }}</p>{% endif %}
                         <h3 class="h6 text-uppercase text-muted small fw-bold mb-2">Experience</h3>
                         <ul class="list-unstyled mb-3">
                             {% for exp in mentor.experiences.all %}
