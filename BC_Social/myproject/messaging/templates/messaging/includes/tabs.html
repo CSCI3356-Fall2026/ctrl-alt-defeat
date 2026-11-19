@@ -1,0 +1,5 @@
+<nav class="msg-tabs" aria-label="Messaging categories">
+{% for tab in tabs %}
+<a class="msg-tab{% if tab.active %} active{% endif %}" {% if tab.active %}aria-current="page"{% endif %} href="{% url 'messaging_inbox' %}?category={{ tab.value }}">{{ tab.label }}{% if tab.unread %} <span class="msg-count">{{ tab.unread }}</span>{% endif %}</a>
+{% endfor %}
+</nav>

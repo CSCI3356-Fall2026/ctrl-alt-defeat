@@ -179,3 +179,74 @@ class CancelAndLogoutTests(GoogleCallbackTestCase):
         response = self.client.get(reverse("logout"))
         self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class ReturnToListingTests(GoogleCallbackTestCase):
+    def setUp(self):
+        from marketplace.models import Category, Listing
+        self.seller = User.objects.create_user(username="return-seller")
+        self.listing = Listing.objects.create(
+            title="Shared desk", price=10, category=Category.objects.first(),
+            seller=self.seller, description="Shared listing",
+        )
+        self.destination = reverse("listing_detail", args=[self.listing.pk]) + "?source=shared"
+
+    def test_signed_out_listing_reaches_real_login_page(self):
+        response = self.client.get(self.destination, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Sign in with your BC Google account")
+        self.assertEqual(self.client.session["post_login_next"], self.destination)
+
+    def test_returning_student_signs_in_and_returns_to_exact_listing(self):
+        self.make_student(complete=True)
+        self.client.get(self.destination, follow=True)
+        response = self.sign_in_as(google_account("eagle@bc.edu"))
+        self.assertRedirects(response, self.destination)
+        self.assertNotIn("post_login_next", self.client.session)
+
+    def test_new_student_returns_after_profile_completion(self):
+        self.client.get(self.destination, follow=True)
+        response = self.sign_in_as(google_account("new@bc.edu", sub="new-student"))
+        self.assertRedirects(response, reverse("profile"))
+        response = self.client.post(reverse("profile"), {"class_year": "2028", "major": "Biology"})
+        self.assertRedirects(response, self.destination)
+        self.assertNotIn("post_login_next", self.client.session)
+
+    def test_invalid_profile_keeps_original_destination(self):
+        self.client.get(self.destination, follow=True)
+        self.sign_in_as(google_account("new@bc.edu", sub="new-student"))
+        response = self.client.post(reverse("profile"), {"class_year": "", "major": ""})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["post_login_next"], self.destination)
+
+    def test_already_signed_in_incomplete_student_keeps_original_task(self):
+        student, _ = self.make_student(complete=False)
+        self.client.force_login(student)
+        self.assertRedirects(self.client.get(self.destination), reverse("profile"))
+        self.client.get(reverse("feed"))
+        response = self.client.post(reverse("profile"), {"class_year": "2028", "major": "Biology"})
+        self.assertRedirects(response, self.destination)
+
+    def test_external_or_auth_loop_destinations_are_ignored(self):
+        self.make_student(complete=True)
+        for target in ["https://evil.example/", "//evil.example/", "/\\evil.example/", "/logout/", "/google/login/", "/profile/", "/"]:
+            with self.subTest(target=target):
+                self.client.get(reverse("home"), {"next": target})
+                response = self.sign_in_as(google_account("eagle@bc.edu"))
+                self.assertRedirects(response, reverse("feed"))
+                self.client.logout()
+
+    def test_session_destination_is_revalidated(self):
+        self.make_student(complete=True)
+        session = self.client.session
+        session["post_login_next"] = "https://evil.example/"
+        session.save()
+        self.assertRedirects(self.sign_in_as(google_account("eagle@bc.edu")), reverse("feed"))
+
+    def test_google_login_preserves_direct_next_parameter(self):
+        with patch("landing.views.Flow") as flow_cls:
+            flow = flow_cls.from_client_secrets_file.return_value
+            flow.authorization_url.return_value = ("https://accounts.google.com/", "fake-state")
+            flow.code_verifier = "fake-verifier"
+            self.client.get(reverse("google_login"), {"next": self.destination})
+        self.assertEqual(self.client.session["post_login_next"], self.destination)

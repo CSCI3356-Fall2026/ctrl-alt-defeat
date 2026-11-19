@@ -1,0 +1,55 @@
+{% extends "landing/base_app.html" %}
+{% load static %}
+{% block title %}Mentor settings · Eagle Bridge{% endblock %}
+{% block extra_head %}
+<style>
+.mentor-settings {max-width:850px}.mentor-settings .card {border:1px solid #e7dfd8;border-radius:16px;margin-bottom:20px;padding:24px}.mentor-settings label {display:block;font-weight:600;margin-bottom:6px}.mentor-settings input[type=checkbox] {margin-right:8px}.mentor-settings .helptext {display:block;color:#6c625b;font-size:.9rem}.mentor-settings .errorlist {color:#981b1e}.mentor-settings legend {font-size:1.1rem;font-weight:700}.mentor-settings fieldset {border-top:1px solid #e7dfd8;padding-top:18px;margin-top:18px}.mentor-settings .btn-mentor {background:#981b1e;color:white}
+</style>
+{% endblock %}
+{% block content %}
+<div class="mentor-settings">
+<a href="{% url 'profile' %}">← My Profile</a>
+{% if eligible %}
+<h1 class="mt-3">{% if mentor %}Manage mentoring{% else %}Become a mentor{% endif %}</h1>
+<p class="eb-intro">Share what you have learned with other Eagles. Students can request a coffee chat, and you choose which requests to accept.</p>
+<section class="card">
+    <h2 class="h5">Your account profile</h2>
+    <p class="mb-0">{{ user.get_full_name|default:user.username }} · Class of {{ account.class_year }} · {{ account.major }}{% if account.major2 %}, {{ account.major2 }}{% endif %}</p>
+    <p class="text-muted mt-2 mb-0">Your name, photo, major, and class year come from <a href="{% url 'profile' %}">My Profile</a>.</p>
+</section>
+<form method="post" id="mentor-settings-form">
+    {% csrf_token %}
+    {% if form.errors or experiences.errors or experiences.non_form_errors %}<div class="alert alert-danger" role="alert">Please fix the highlighted fields. Your changes have not been saved.</div>{% endif %}
+    <section class="card">
+        <h2 class="h5">Topics and availability</h2>
+        {{ form.as_p }}
+        <p class="text-muted small mb-0">Availability is a guide. You and the student will agree on a meeting time in your coffee chat conversation. Pausing requests does not remove existing conversations.</p>
+    </section>
+    <section class="card">
+        <h2 class="h5">Your experience</h2>
+        <p class="text-muted">Add at least one internship, job, research role, or other relevant experience. You can add up to 10.</p>
+        {{ experiences.management_form }}
+        {{ experiences.non_form_errors }}
+        <div id="experience-forms">
+        {% for experience in experiences %}
+            <fieldset><legend>Experience {{ forloop.counter }}</legend>{{ experience.as_p }}</fieldset>
+        {% endfor %}
+        </div>
+        <button class="btn btn-outline-secondary mt-2" type="button" id="add-experience">Add another experience</button>
+        <template id="empty-experience"><fieldset><legend>Additional experience</legend>{{ experiences.empty_form.as_p }}</fieldset></template>
+    </section>
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+        <button class="btn btn-mentor" type="submit">Save mentor profile</button>
+        <a href="{% url 'coffeechats:mentor_list' %}">View mentor directory</a>
+        <a href="{% url 'coffeechats:requests' %}">Manage coffee chat requests</a>
+    </div>
+</form>
+<script src="{% static 'coffeechats/mentor_settings.js' %}" defer></script>
+{% else %}
+<h1 class="mt-3">Coffee chat mentoring</h1>
+<p class="eb-intro">Mentoring is open to current juniors and seniors. Your class year is taken from My Profile.</p>
+<a class="btn btn-outline-secondary" href="{% url 'profile' %}">Review my profile</a>
+<a class="btn btn-dark" href="{% url 'coffeechats:mentor_list' %}">Find a mentor</a>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,44 +1,38 @@
 {% extends "landing/base_app.html" %}
-{% load connection_tags %}
-
+{% load connection_tags static %}
 {% block title %}{{ other.get_full_name|default:other.username }} · Messaging · Eagle Bridge{% endblock %}
-
+{% block extra_head %}{% include 'messaging/includes/styles.html' %}{% endblock %}
 {% block content %}
-<a href="{% url 'messaging_inbox' %}" class="eb-go mt-0 mb-3">← All messages</a>
-<h1>{{ other.get_full_name|default:other.username }}</h1>
-<p class="eb-intro">{{ other.email }}</p>
-
-<section class="card eb-panel" style="height: auto;">
-    <div class="card-body">
-        {% for message in chat_messages %}
-            <article class="eb-item">
-                <h3>{% if message.sender == user %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %}</h3>
-                <small class="text-muted">{{ message.timestamp|date:"M j, Y · g:i A" }}</small>
-                {% if message.listing %}
-                    <p class="small mb-1">About: <a href="{% url 'listing_detail' message.listing.pk %}">{{ message.listing.title }}</a></p>
-                {% endif %}
-                <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ message.content }}</p>
-            </article>
-        {% empty %}
-            <p class="eb-empty">No messages yet.</p>
-        {% endfor %}
-
-        <hr>
-        {% if connected %}
-            <form method="post" action="{% url 'messaging_conversation' other.pk %}">
-                {% csrf_token %}
-                {{ form.non_field_errors }}
-                {% if listing %}<p class="small text-muted mb-2">About: {{ listing.title }}</p>{% endif %}
-                {{ form.listing }}
-                {{ form.content }}
-                <div class="text-danger">{{ form.content.errors }}</div>
-                <button type="submit" class="btn btn-dark mt-2">Send</button>
-            </form>
-        {% else %}
-            <div class="text-danger">{{ form.non_field_errors }}</div>
-            <p class="eb-note">You can only message students you're connected with.</p>
-            {% message_button other listing=listing label="Send connection request" %}
-        {% endif %}
+<h1>Messaging</h1>
+<div id="messaging-tabs">{% include 'messaging/includes/tabs.html' %}</div>
+<div class="msg-shell">
+{% include 'messaging/includes/conversations.html' %}
+<section class="msg-panel">
+    <header class="msg-panel-heading d-flex align-items-center gap-3">
+        <span class="msg-avatar">{{ other.first_name|default:other.username|slice:':1'|upper }}{{ other.last_name|slice:':1'|upper }}</span>
+        <div><h2>{{ other.get_full_name|default:other.username }}</h2><p class="msg-preview">{{ category_label }} · {{ other.email }}</p></div>
+    </header>
+    <div class="msg-history" id="message-history" data-last-message-id="{% for message in chat_messages %}{% if forloop.last %}{{ message.pk }}{% endif %}{% empty %}0{% endfor %}" data-message-count="{{ chat_messages|length }}" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions">
+        {% include 'messaging/includes/history.html' %}
+    </div>
+    <div class="msg-composer">
+    <p class="msg-preview mb-2" id="chat-sync-status" role="status">Replies update automatically.</p>
+    {% if can_reply %}
+        <form id="reply-form" method="post" action="{% url 'messaging_conversation' other.pk %}?category={{ category }}">
+            {% csrf_token %}{{ form.non_field_errors }}{{ form.category }}{{ form.listing }}
+            {% if listing %}<p class="small text-muted">About: {{ listing.title }}</p>{% endif %}
+            <label for="{{ form.content.id_for_label }}" class="visually-hidden">Message {{ other.get_full_name|default:other.username }}</label>
+            {{ form.content }}<div class="text-danger">{{ form.content.errors }}</div>
+            <button type="submit" class="msg-send mt-2">Send</button>
+            <p class="msg-preview">⌘ / Ctrl + Enter to send. Only accepted connections can message each other.</p>
+        </form>
+    {% else %}
+        <div class="text-danger">{{ form.non_field_errors }}</div>
+        {% if category == 'coffee_chats' %}<p class="eb-note">Your mentor must accept the coffee chat request before you can message.</p><a href="{% url 'coffeechats:requests' %}">View coffee chat requests</a>
+        {% else %}<p class="eb-note">You can only message students you're connected with.</p>{% message_button other listing=listing label="Send connection request" %}{% endif %}
+    {% endif %}
     </div>
 </section>
+</div>
+<script src="{% static 'messaging/chat.js' %}" defer></script>
 {% endblock %}

@@ -1,0 +1,8 @@
+    {% for chat in conversations %}
+    <a class="msg-person{% if other.pk == chat.other.pk %} selected{% endif %}" href="{% url 'messaging_conversation' chat.other.pk %}?category={{ chat.category }}">
+        <span class="msg-avatar">{{ chat.other.first_name|default:chat.other.username|slice:':1'|upper }}{{ chat.other.last_name|slice:':1'|upper }}</span>
+        <div class="msg-person-body"><strong>{{ chat.other.get_full_name|default:chat.other.username }}</strong>{% if chat.unread %} <span class="msg-count">{{ chat.unread }}</span>{% endif %}
+        <p class="msg-preview">{% if chat.last_message.sender == user %}You: {% endif %}{{ chat.last_message.content|truncatechars:65 }}</p>
+        <span class="msg-time">{{ chat.last_message.timestamp|date:'M j · g:i A' }}</span></div>
+    </a>
+    {% empty %}<p class="msg-empty">{% if query %}No conversations match “{{ query }}”.{% else %}No {{ category_label|lower }} conversations yet.{% endif %}</p>{% endfor %}

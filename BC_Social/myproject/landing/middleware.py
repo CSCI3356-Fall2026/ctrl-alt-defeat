@@ -8,6 +8,8 @@ from django.conf import settings
 from django.shortcuts import redirect
 from django.urls import reverse
 
+from .navigation import remember_destination
+
 
 class ProfileCompletionMiddleware:
     def __init__(self, get_response):
@@ -15,6 +17,8 @@ class ProfileCompletionMiddleware:
 
     def __call__(self, request):
         if self._must_finish_profile(request):
+            if request.method == "GET":
+                remember_destination(request, request.get_full_path(), replace=False)
             return redirect('profile')
         return self.get_response(request)
 

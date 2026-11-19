@@ -1,0 +1,26 @@
+<style>
+.msg-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+.msg-tab { padding:10px 16px; border:1px solid #e5dcd5; border-radius:9px; color:#655b54; text-decoration:none; background:#fff; font-weight:600; }
+.msg-tab.active { color:#fff; background:#8f100b; border-color:#8f100b; }
+.msg-shell { display:grid; grid-template-columns:300px minmax(0,1fr); gap:20px; align-items:start; }
+.msg-panel { background:#fff; border:1px solid #e7dfd8; border-radius:16px; overflow:hidden; }
+.msg-panel-heading { padding:20px; border-bottom:1px solid #eee6e0; }
+.msg-panel-heading h2 { font-size:1.15rem; margin:0; font-weight:700; }
+.msg-person { display:flex; gap:12px; padding:16px 18px; color:#27211e; text-decoration:none; border-left:3px solid transparent; border-bottom:1px solid #f3efeb; }
+.msg-person:hover, .msg-person.selected { background:#f8eded; color:#27211e; border-left-color:#8f100b; }
+.msg-avatar { display:flex; align-items:center; justify-content:center; width:42px; height:42px; flex-shrink:0; background:#f7e8d8; color:#8f100b; border-radius:50%; font-weight:700; }
+.msg-person-body { min-width:0; flex:1; }
+.msg-preview { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#81766d; margin:5px 0 0; font-size:.82rem; }
+.msg-count { background:#8f100b; color:#fff; font-size:.7rem; padding:2px 6px; border-radius:20px; }
+.msg-history { background:#fcfaf8; min-height:340px; max-height:60vh; overflow:auto; padding:24px; display:flex; flex-direction:column; gap:15px; }
+.msg-line { max-width:80%; align-self:flex-start; }
+.msg-line.own { align-self:flex-end; }
+.msg-bubble { background:#fff; border:1px solid #ede5de; border-radius:16px 16px 16px 3px; padding:11px 14px; white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+.own .msg-bubble { background:#8f100b; color:#fff; border-color:#8f100b; border-radius:16px 16px 3px 16px; }
+.msg-time { display:block; color:#8b8077; font-size:.72rem; margin-top:5px; }
+.msg-composer { padding:18px 24px; border-top:1px solid #eee6e0; }
+.msg-send { background:#8f100b; border:0; border-radius:24px; color:#fff; padding:10px 24px; }
+.msg-send:hover { background:#710c08; color:#fff; }
+.msg-empty { color:#81766d; padding:24px; line-height:1.6; }
+@media(max-width:1000px) { .msg-shell { grid-template-columns:1fr; } .msg-history { max-height:65vh; } }
+</style>

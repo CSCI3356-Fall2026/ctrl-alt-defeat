@@ -1,0 +1,12 @@
+<aside class="msg-panel">
+    <div class="msg-panel-heading"><h2>{{ category_label }}</h2><p class="msg-preview">Your conversations</p></div>
+    <form method="get" action="{% url 'messaging_inbox' %}" class="p-3 border-bottom">
+        <input type="hidden" name="category" value="{{ category }}">
+        <label for="conversation-search" class="visually-hidden">Search conversations</label>
+        <div class="d-flex gap-2"><input type="search" id="conversation-search" name="q" value="{{ query }}" placeholder="Search conversations" class="form-control"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
+    </form>
+    <div id="conversation-list">
+        {% include 'messaging/includes/conversation_items.html' %}
+    </div>
+    {% if category == 'coffee_chats' %}<div class="p-3"><a href="{% url 'coffeechats:requests' %}">Manage coffee chat requests</a></div>{% endif %}
+</aside>
