@@ -70,6 +70,7 @@
     height: 150px;
     object-fit: cover;
     object-position: center;
+    background-color: #e8e1e1;
 }
 
 /* Card Content */
@@ -103,6 +104,32 @@
     color: #777;
 }
 
+/* Club Membership Role */
+
+.club-role-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.club-role {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.club-role-admin {
+    background-color: #7a1f2b;
+    color: white;
+}
+
+.club-role-member {
+    background-color: #f0f0f0;
+    color: #555;
+}
+
 /* Responsive Layout */
 
 @media (max-width: 1100px) {
@@ -131,45 +158,40 @@
 
 /* Search and Filter Section */
 
-.clubs-filter-section {
+.clubs-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     background-color: white;
     border: 1px solid #dedede;
     border-radius: 12px;
     padding: 24px;
-    margin-bottom: 35px;
+    margin-bottom: 24px;
 }
 
-.clubs-search {
-    margin-bottom: 20px;
-}
-
-.clubs-search input {
-    width: 100%;
+.clubs-filter-bar input {
+    flex: 1;
+    min-width: 0;
     padding: 12px 15px;
     border-radius: 8px;
 }
 
-/* Categories */
-
-.clubs-categories {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+.clubs-filter-bar select {
+    width: 200px;
+    padding: 12px 15px;
+    border-radius: 8px;
 }
 
-.category-tag {
-    padding: 8px 16px;
-    border: 1px solid #dedede;
-    border-radius: 20px;
+.clubs-filter-bar .btn {
+    white-space: nowrap;
+}
+
+/* Results Count */
+
+.clubs-results-count {
+    color: #777;
     font-size: 14px;
-    background-color: #f8f8f8;
-    color: #444;
-}
-
-.category-tag.selected {
-    background-color: #7a1f2b;
-    color: white;
-    border-color: #7a1f2b;
+    margin-bottom: 20px;
 }
 
 /* All Clubs */
@@ -184,10 +206,26 @@
 
 /* Club Information */
 
-.club-card-content .club-info {
+.club-card-content .club-card-category {
+    color: #981b1e;
     font-size: 13px;
-    color: #888;
-    margin-bottom: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    flex: 0 0 auto;
+}
+
+.club-card-content .club-card-description {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #666;
+    margin-bottom: 15px;
+    flex: 1;
+}
+
+.club-card-content .club-card-members {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 15px;
     flex: 0 0 auto;
 }
 
@@ -202,8 +240,48 @@
 
 .club-card-actions .btn {
     font-size: 14px;
+    white-space: nowrap;
 }
 
+.club-card-actions form {
+    margin: 0;
+    display: flex;
+}
+
+
+/* Empty State */
+
+.clubs-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    background-color: white;
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    padding: 50px 20px;
+}
+
+.clubs-empty h3 {
+    margin-bottom: 12px;
+}
+
+.clubs-empty p {
+    color: #777;
+    margin-bottom: 20px;
+}
+
+/* Explore Clubs Responsive Layout */
+
+@media (max-width: 700px) {
+    .clubs-filter-bar {
+        flex-wrap: wrap;
+    }
+
+    .clubs-filter-bar input,
+    .clubs-filter-bar select {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}
 
 /* ===================================
    Create a Club Page
@@ -266,6 +344,19 @@
     background-color: #faf8f8;
     padding: 25px;
     text-align: center;
+}
+
+/* Edit Club Image */
+
+.club-edit-image {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: 180px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 8px;
+    margin: 0 auto 20px;
 }
 
 .club-upload-icon {
@@ -366,11 +457,14 @@
 }
 
 .club-detail-banner {
+    display: block;
     width: 100%;
     height: 230px;
     background-color: #e8e1e1;
     border-radius: 12px;
     margin-bottom: 24px;
+    object-fit: cover;
+    object-position: center;
 }
 
 .club-detail-heading {
@@ -389,6 +483,24 @@
     font-size: 15px;
     margin-bottom: 0;
 }
+
+/* Club Detail Actions */
+
+.club-detail-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.club-detail-actions form {
+    margin: 0;
+}
+
+.club-detail-actions .btn {
+    white-space: nowrap;
+}
+
 
 /* Content Panels */
 
@@ -409,6 +521,10 @@
     color: #555;
     line-height: 1.7;
     margin-bottom: 0;
+}
+.club-detail-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 /* Members and Events Grid */
@@ -467,6 +583,14 @@
     justify-content: center;
     font-weight: 600;
     flex-shrink: 0;
+    object-fit: cover;
+    object-position: center;
+}
+
+.club-member-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .club-member-info h3 {
@@ -478,6 +602,18 @@
     color: #777;
     font-size: 13px;
     margin-bottom: 0;
+}
+
+/* Remove Member Button */
+
+.club-member-remove {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.club-member-remove .btn {
+    font-size: 12px;
+    white-space: nowrap;
 }
 
 /* Events */
@@ -526,6 +662,16 @@
     margin-bottom: 0;
 }
 
+/* Section Empty State */
+.club-section-empty {
+    color: #888;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    padding: 24px 10px;
+    margin: 0;
+}
+
 /* Responsive Layout */
 
 @media (max-width: 850px) {
@@ -547,4 +693,75 @@
     .club-detail-panel {
         padding: 20px;
     }
+}
+
+/* ===================================
+   Delete Club Page
+=================================== */
+
+.clubs-delete {
+    width: 100%;
+    max-width: 800px;
+}
+
+.club-delete-panel {
+    background-color: white;
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    padding: 32px;
+}
+
+.club-delete-panel h2 {
+    font-size: 26px;
+    margin-bottom: 18px;
+}
+
+.club-delete-panel > p {
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+/* Delete Warning */
+
+.club-delete-warning {
+    background-color: #fff5f5;
+    border: 1px solid #efc5c5;
+    border-left: 4px solid #dc3545;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.club-delete-warning strong {
+    color: #b02a37;
+}
+
+.club-delete-warning p {
+    color: #555;
+    margin: 12px 0;
+}
+
+.club-delete-warning ul {
+    color: #555;
+    padding-left: 20px;
+    margin-bottom: 0;
+}
+
+.club-delete-warning li {
+    margin-bottom: 8px;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 650px) {
+
+    .club-delete-panel {
+        padding: 20px;
+    }
+
+    .club-member {
+        flex-wrap: wrap;
+    }
+
 }

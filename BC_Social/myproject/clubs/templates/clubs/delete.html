@@ -1,0 +1,89 @@
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Delete Club · Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="clubs-delete">
+
+    <a href="{% url 'clubs_detail' club.id %}"
+       class="club-back-link">
+        &larr; Back to Club
+    </a>
+
+    <div class="clubs-header">
+
+        <h1>Delete Club</h1>
+
+        <p>
+            Permanently remove your club from Eagle Bridge.
+        </p>
+
+    </div>
+
+    <section class="club-delete-panel">
+
+        <h2>Are you sure?</h2>
+
+        <p>
+            You are about to permanently delete
+            <strong>{{ club.name }}</strong>.
+        </p>
+
+        <div class="club-delete-warning">
+
+            <strong>This action cannot be undone.</strong>
+
+            <p>
+                Deleting this club will:
+            </p>
+
+            <ul>
+                <li>
+                    Permanently remove the club information.
+                </li>
+
+                <li>
+                    Remove all {{ member_count }}
+                    membership records.
+                </li>
+
+                <li>
+                    Remove the club from Explore Clubs
+                    and My Clubs.
+                </li>
+            </ul>
+
+        </div>
+
+        <form method="post"
+              action="{% url 'clubs_delete' club.id %}">
+
+            {% csrf_token %}
+
+            <div class="club-form-actions">
+
+                <a href="{% url 'clubs_detail' club.id %}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Delete Club
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

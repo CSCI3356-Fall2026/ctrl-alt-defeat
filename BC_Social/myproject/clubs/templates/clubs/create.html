@@ -24,105 +24,114 @@
     <section class="club-form-panel">
 
         <h2>Club Information</h2>
+
         <p class="club-form-intro">
             Provide some basic information about your club.
             Fields marked with * are required.
         </p>
 
-        <form id="create-club-form">
+        <form
+            id="create-club-form"
+            method="post"
+            action="{% url 'clubs_create' %}"
+            enctype="multipart/form-data"
+        >
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
 
             <!-- Club Name -->
             <div class="mb-4">
-                <label for="club-name" class="form-label">
+
+                <label for="{{ form.name.id_for_label }}"
+                       class="form-label">
                     Club Name *
                 </label>
 
-                <input
-                    type="text"
-                    id="club-name"
-                    name="name"
-                    class="form-control"
-                    placeholder="Enter your club name"
-                    maxlength="100"
-                    required
-                >
+                {{ form.name }}
+
+                <div class="text-danger">
+                    {{ form.name.errors }}
+                </div>
+
             </div>
 
             <!-- Category -->
             <div class="mb-4">
-                <label for="club-category" class="form-label">
+
+                <label for="{{ form.category.id_for_label }}"
+                       class="form-label">
                     Category *
                 </label>
 
-                <select
-                    id="club-category"
-                    name="category"
-                    class="form-select"
-                    required
-                >
-                    <option value="">Select a category</option>
-                    <option value="academic">Academic</option>
-                    <option value="sports">Sports</option>
-                    <option value="arts">Arts</option>
-                    <option value="social">Social</option>
-                    <option value="other">Other</option>
-                </select>
+                {{ form.category }}
+
+                <div class="text-danger">
+                    {{ form.category.errors }}
+                </div>
+
             </div>
 
             <!-- Description -->
             <div class="mb-4">
-                <label for="club-description" class="form-label">
+
+                <label for="{{ form.description.id_for_label }}"
+                       class="form-label">
                     Short Description *
                 </label>
 
-                <textarea
-                    id="club-description"
-                    name="description"
-                    class="form-control"
-                    rows="5"
-                    maxlength="1000"
-                    placeholder="Describe your club, its purpose, and the activities members can participate in..."
-                    required
-                ></textarea>
+                {{ form.description }}
 
                 <small class="text-muted">
                     Tell students what your community is about.
                 </small>
+
+                <div class="text-danger">
+                    {{ form.description.errors }}
+                </div>
+
             </div>
 
             <!-- Club Image -->
             <div class="mb-4">
-                <label for="club-image" class="form-label">
+
+                <label for="{{ form.image.id_for_label }}"
+                       class="form-label">
                     Club Image (Optional)
                 </label>
 
                 <div class="club-image-upload">
+
                     <div class="club-upload-icon">+</div>
 
                     <p>Upload an image for your club</p>
 
-                    <input
-                        type="file"
-                        id="club-image"
-                        name="image"
-                        class="form-control"
-                        accept="image/*"
-                    >
+                    {{ form.image }}
 
                     <small class="text-muted">
                         JPG, PNG, or other supported image formats.
                     </small>
+
+                    <div class="text-danger">
+                        {{ form.image.errors }}
+                    </div>
+
                 </div>
+
             </div>
 
             <!-- Administrator Notice -->
             <div class="club-admin-notice">
+
                 <strong>Club Administrator</strong>
+
                 <p>
                     As the creator of this club, you will
                     automatically become its administrator.
                     You can manage club information and members.
                 </p>
+
             </div>
 
             <!-- Action Buttons -->
@@ -133,7 +142,7 @@
                     Cancel
                 </a>
 
-                <button type="button" class="btn btn-dark" disabled>
+                <button type="submit" class="btn btn-dark">
                     Create Club
                 </button>
 

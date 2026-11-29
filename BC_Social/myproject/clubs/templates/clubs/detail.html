@@ -1,7 +1,7 @@
 {% extends "landing/base_app.html" %}
 {% load static %}
 
-{% block title %}Club Details · Eagle Bridge{% endblock %}
+{% block title %}{{ club.name }} · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
@@ -12,122 +12,238 @@
 <div class="clubs-detail">
 
     <!-- Back Link -->
-    <a href="{% url 'clubs_explore' %}" class="club-back-link">
+
+    <a href="{% url 'clubs_explore' %}"
+       class="club-back-link">
         &larr; Back to Explore Clubs
     </a>
 
     <!-- Club Header -->
+
     <div class="club-detail-header">
 
         <!-- Club Banner -->
-        
-        <img src="{% static 'clubs/images/computer_clubs.jpg' %}" alt="Photography Club" class="club-detail-banner">
+
+        {% if club.image %}
+
+            <img
+                src="{{ club.image.url }}"
+                alt="{{ club.name }}"
+                class="club-detail-banner"
+            >
+
+        {% else %}
+
+            <div class="club-detail-banner"></div>
+
+        {% endif %}
+
+        <!-- Club Heading -->
 
         <div class="club-detail-heading">
+
             <div>
-                <h1>Computer Science Club</h1>
+
+                <h1>{{ club.name }}</h1>
+
                 <p class="club-detail-meta">
-                    Academic &middot; 125 members
+                    {{ club.get_category_display }}
+                    &middot;
+                    {{ member_count }}
+                    member{{ member_count|pluralize }}
                 </p>
+
             </div>
 
-            <button type="button" class="btn btn-dark" disabled>
-                Join Club
-            </button>
+            <!-- Membership Actions -->
+
+            <div class="club-detail-actions">
+
+                {% if is_admin %}
+
+                    <span class="club-role club-role-admin">
+                        Admin
+                    </span>
+
+                    <a href="{% url 'clubs_edit' club.id %}"
+                    class="btn btn-outline-dark">
+                        Edit Club
+                    </a>
+
+                    <a href="{% url 'clubs_delete' club.id %}"
+                    class="btn btn-outline-danger">
+                        Delete Club
+                    </a>
+
+                {% elif is_member %}
+
+                    <form method="post"
+                          action="{% url 'clubs_leave' club.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="source"
+                               value="detail">
+
+                        <button type="submit"
+                                class="btn btn-outline-danger">
+                            Leave Club
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <form method="post"
+                          action="{% url 'clubs_join' club.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="source"
+                               value="detail">
+
+                        <button type="submit"
+                                class="btn btn-dark">
+                            Join Club
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
         </div>
 
     </div>
 
-    <!-- About This Club -->
+    <!-- About Club -->
+
     <section class="club-detail-panel">
+
         <h2>About This Club</h2>
 
-        <p>
-            A community for students interested in programming,
-            software development, and technology.
-            We organize workshops, coding projects, and social
-            events to help members learn new skills and connect
-            with other students at Boston College.
+        <p class="club-detail-description">
+            {{ club.description }}
         </p>
+
     </section>
 
     <!-- Members and Events -->
+
     <div class="club-detail-grid">
 
-        <!-- Members -->
+        <!-- Members Section -->
+
         <section class="club-detail-panel">
 
             <div class="club-section-heading">
+
                 <h2>Members</h2>
-                <span class="club-section-count">125 members</span>
+
+                <span class="club-section-count">
+                    {{ member_count }}
+                    member{{ member_count|pluralize }}
+                </span>
+
             </div>
 
             <div class="club-member-list">
 
-                <div class="club-member">
-                    <div class="club-member-avatar">JS</div>
-                    <div class="club-member-info">
-                        <h3>John Smith</h3>
-                        <p>Admin</p>
-                    </div>
-                </div>
+                {% for membership in memberships %}
 
-                <div class="club-member">
-                    <div class="club-member-avatar">EJ</div>
-                    <div class="club-member-info">
-                        <h3>Emma Johnson</h3>
-                        <p>Member</p>
-                    </div>
-                </div>
+                    <div class="club-member">
 
-                <div class="club-member">
-                    <div class="club-member-avatar">AL</div>
-                    <div class="club-member-info">
-                        <h3>Alex Lee</h3>
-                        <p>Member</p>
+                        <!-- Member Avatar -->
+
+                        {% if membership.user.profile.profile_picture %}
+
+                            <img
+                                src="{{ membership.user.profile.profile_picture.url }}"
+                                alt="Profile Picture"
+                                class="club-member-avatar"
+                            >
+
+                        {% elif membership.user.profile.picture %}
+
+                            <img
+                                src="{{ membership.user.profile.picture }}"
+                                alt="Profile Picture"
+                                class="club-member-avatar"
+                            >
+
+                        {% else %}
+
+                            <div class="club-member-avatar">
+
+                                {% firstof membership.user.first_name|first membership.user.username|first membership.user.email|first %}
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- Member Information -->
+
+                        <div class="club-member-info">
+
+                            <h3>
+                                {{ membership.user.get_full_name|default:"BC Student" }}
+                            </h3>
+
+                            <p>
+                                {{ membership.get_role_display }}
+                            </p>
+
+                        </div>
+                        {% if is_admin and membership.role == "member" %}
+
+                            <form method="post"
+                                class="club-member-remove"
+                                action="{% url 'clubs_remove_member' club.id membership.id %}"
+                                onsubmit="return confirm('Are you sure you want to remove this member?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                    Remove
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
                     </div>
-                </div>
+
+                {% empty %}
+
+                    <p class="club-section-empty">
+                        No members yet.
+                    </p>
+
+                {% endfor %}
 
             </div>
 
         </section>
 
-        <!-- Upcoming Events -->
+        <!-- Upcoming Events Section -->
+
         <section class="club-detail-panel">
 
             <div class="club-section-heading">
+
                 <h2>Upcoming Events</h2>
+
             </div>
 
             <div class="club-event-list">
 
-                <div class="club-event">
-
-                    <div class="club-event-date">
-                        <span>NOV</span>
-                        <strong>18</strong>
-                    </div>
-
-                    <div class="club-event-info">
-                        <h3>Python Workshop</h3>
-                        <p>4:00 PM &middot; Campus Library</p>
-                    </div>
-
-                </div>
-
-                <div class="club-event">
-
-                    <div class="club-event-date">
-                        <span>NOV</span>
-                        <strong>22</strong>
-                    </div>
-
-                    <div class="club-event-info">
-                        <h3>Coding Meetup</h3>
-                        <p>6:30 PM &middot; Student Center</p>
-                    </div>
-
-                </div>
+                <p class="club-section-empty">
+                    Club events will be available here soon.
+                </p>
 
             </div>
 

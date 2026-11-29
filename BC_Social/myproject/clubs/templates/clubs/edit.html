@@ -1,0 +1,160 @@
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Edit Club · Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="clubs-create">
+
+    <a href="{% url 'clubs_detail' club.id %}"
+       class="club-back-link">
+        &larr; Back to Club
+    </a>
+
+    <!-- Page Header -->
+
+    <div class="clubs-header">
+
+        <h1>Edit Club</h1>
+
+        <p>
+            Update the information for {{ club.name }}.
+        </p>
+
+    </div>
+
+    <!-- Edit Form -->
+
+    <section class="club-form-panel">
+
+        <h2>Club Information</h2>
+
+        <p class="club-form-intro">
+            Manage your club's name, category,
+            description, and image.
+        </p>
+
+        <form method="post"
+              action="{% url 'clubs_edit' club.id %}"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <!-- Club Name -->
+
+            <div class="mb-4">
+
+                <label for="{{ form.name.id_for_label }}"
+                       class="form-label">
+                    Club Name *
+                </label>
+
+                {{ form.name }}
+
+                <div class="text-danger">
+                    {{ form.name.errors }}
+                </div>
+
+            </div>
+
+            <!-- Category -->
+
+            <div class="mb-4">
+
+                <label for="{{ form.category.id_for_label }}"
+                       class="form-label">
+                    Category *
+                </label>
+
+                {{ form.category }}
+
+                <div class="text-danger">
+                    {{ form.category.errors }}
+                </div>
+
+            </div>
+
+            <!-- Description -->
+
+            <div class="mb-4">
+
+                <label for="{{ form.description.id_for_label }}"
+                       class="form-label">
+                    Description *
+                </label>
+
+                {{ form.description }}
+
+                <div class="text-danger">
+                    {{ form.description.errors }}
+                </div>
+
+            </div>
+
+            <!-- Club Image -->
+
+            <div class="mb-4">
+
+                <label for="{{ form.image.id_for_label }}"
+                       class="form-label">
+                    Club Image
+                </label>
+
+                <div class="club-image-upload">
+
+                    {% if club.image %}
+
+                        <img
+                            src="{{ club.image.url }}"
+                            alt="{{ club.name }}"
+                            class="club-edit-image"
+                        >
+
+                    {% else %}
+
+                        <div class="club-upload-icon">+</div>
+
+                    {% endif %}
+
+                    <p>Update your club image</p>
+
+                    {{ form.image }}
+
+                    <div class="text-danger">
+                        {{ form.image.errors }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+
+            <div class="club-form-actions">
+
+                <a href="{% url 'clubs_detail' club.id %}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-dark">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
