@@ -1,20 +1,33 @@
-"""In-app notices for unread messages and incoming connection requests.
+"""In-app notices for unread messages, connection requests, and event RSVPs.
 
 Read state stays where it already lives: a message is unread until the
-conversation is opened, and a connection request stays until it is answered.
-This module only gathers those two lists for the notifications page and sidebar.
+conversation is opened, a connection request stays until it is answered, and
+an event RSVP stays until that student cancels. One RSVP row is one notice.
 """
 from connections.services import incoming_requests, pending_request_count
+from events.models import RSVP
 from messaging.services import conversations_for, mark_conversation_read, unread_count
+
+
+def rsvp_notices(user):
+    """RSVPs to this student's events, excluding an RSVP they made themselves."""
+    return (
+        RSVP.objects.filter(event__creator=user)
+        .exclude(student=user)
+        .select_related("event", "student")
+        .order_by("-created_at", "-pk")
+    )
 
 
 def counts_for(user):
     message_unread_count = unread_count(user)
     connection_request_count = pending_request_count(user)
+    rsvp_notice_count = rsvp_notices(user).count()
     return {
         "message_unread_count": message_unread_count,
         "connection_request_count": connection_request_count,
-        "notification_count": message_unread_count + connection_request_count,
+        "rsvp_notice_count": rsvp_notice_count,
+        "notification_count": message_unread_count + connection_request_count + rsvp_notice_count,
     }
 
 

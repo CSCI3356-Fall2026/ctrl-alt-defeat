@@ -62,7 +62,7 @@ class AuthenticatedHomeTests(TestCase):
         for url_name in (
             "feed",
             "profile",
-            "events:preview",
+            "events:list",
             "messaging_inbox",
             "marketplace_home",
             "coffeechats:mentor_list",

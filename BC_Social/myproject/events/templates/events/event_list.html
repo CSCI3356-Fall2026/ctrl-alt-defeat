@@ -1,0 +1,21 @@
+{% extends "landing/base_app.html" %}
+
+{% block title %}Events · Eagle Bridge{% endblock %}
+
+{% block content %}
+<h1>Events</h1>
+<p class="eb-intro">Campus events are listed by start time. Times are UTC.</p>
+<p><a class="btn btn-dark" href="{% url 'events:create' %}">Create event</a></p>
+
+{% for event in events %}
+    <article class="card eb-panel mb-3" style="height: auto;">
+        <div class="card-body">
+            <h2><a href="{% url 'events:detail' event.pk %}">{{ event.title }}</a></h2>
+            <p class="mb-1">{{ event.date_time|date:"N j, Y, P" }} UTC</p>
+            <p class="mb-0">{{ event.location }}</p>
+        </div>
+    </article>
+{% empty %}
+    <p class="eb-empty">No events have been posted yet.</p>
+{% endfor %}
+{% endblock %}

@@ -30,11 +30,11 @@
                             <p>{{ event.location }}</p>
                         </article>
                     {% endfor %}
-                    <p class="eb-note mt-3 mb-0">RSVP is not available. These titles are saved events, and the events page is still a sample preview.</p>
+                    <p class="eb-note mt-3 mb-0">RSVP is not available from this home page. Open an event to respond.</p>
                 {% else %}
-                    <p class="eb-empty mt-3 mb-0">No events have been posted yet. The events page is a sample preview, not a live list.</p>
+                    <p class="eb-empty mt-3 mb-0">No events have been posted yet.</p>
                 {% endif %}
-                <a class="eb-go" href="{% url 'events:preview' %}">Open events preview</a>
+                <a class="eb-go" href="{% url 'events:list' %}">Open events</a>
             </div>
         </div>
     </section>
