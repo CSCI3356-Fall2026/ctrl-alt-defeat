@@ -5,9 +5,10 @@
 {% block content %}
 <h1>Notifications</h1>
 <p class="eb-intro">
-    New messages and connection requests show up here.
+    New messages, connection requests, and event RSVPs show up here.
     Opening a conversation marks those messages as read.
     A connection request stays until you accept or decline it.
+    An event RSVP stays until that student cancels.
 </p>
 
 <div class="row g-4">
@@ -56,6 +57,23 @@
                     <p class="eb-empty">No connection requests waiting for you.</p>
                 {% endfor %}
                 <a class="eb-go" href="{% url 'connections:index' %}">Open connections</a>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card eb-panel" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">Event RSVPs</h2>
+                {% for notice in rsvp_notices %}
+                    <article class="eb-item">
+                        <h3>
+                            <a href="{% url 'events:detail' notice.event_id %}">{{ notice.student.get_full_name|default:"BC student" }} RSVP'd to {{ notice.event.title }}</a>
+                        </h3>
+                        <small class="text-muted">{{ notice.created_at|date:"M j, Y · g:i A" }} UTC</small>
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">No event RSVPs.</p>
+                {% endfor %}
             </div>
         </section>
     </div>

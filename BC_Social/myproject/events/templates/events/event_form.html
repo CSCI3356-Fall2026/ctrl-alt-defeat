@@ -1,0 +1,23 @@
+{% extends "landing/base_app.html" %}
+
+{% block title %}{% if editing %}Edit event{% else %}Create event{% endif %} · Eagle Bridge{% endblock %}
+
+{% block content %}
+<h1>{% if editing %}Edit event{% else %}Create event{% endif %}</h1>
+<p class="eb-intro">Title, start time, location, and description are required. Times are saved in UTC.</p>
+<form method="post" class="card eb-panel" style="height: auto; max-width: 40rem;">
+    <div class="card-body">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="mb-3">
+                {{ field.label_tag }}
+                {{ field }}
+                <div class="text-danger">{{ field.errors }}</div>
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-dark">{% if editing %}Save changes{% else %}Post event{% endif %}</button>
+        <a class="btn btn-link" href="{% if editing %}{% url 'events:detail' event.pk %}{% else %}{% url 'events:list' %}{% endif %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

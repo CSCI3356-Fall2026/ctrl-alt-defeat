@@ -14,7 +14,7 @@
                 <a href="{% url 'profile' %}" class="eb-link{% if match.url_name == 'profile' %} is-active{% endif %}"{% if match.url_name == 'profile' %} aria-current="page"{% endif %}>My Profile</a>
             </li>
             <li>
-                <a href="{% url 'events:preview' %}" class="eb-link{% if match.namespace == 'events' %} is-active{% endif %}"{% if match.namespace == 'events' %} aria-current="page"{% endif %}>Events</a>
+                <a href="{% url 'events:list' %}" class="eb-link{% if match.namespace == 'events' %} is-active{% endif %}"{% if match.namespace == 'events' %} aria-current="page"{% endif %}>Events</a>
             </li>
             <li>
                 <a href="{% url 'messaging_inbox' %}" class="eb-link{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} is-active{% endif %}"{% if match.url_name == 'messaging_inbox' or match.url_name == 'messaging_conversation' %} aria-current="page"{% endif %}>Messaging{% if notification_count %} <span class="eb-badge" title="Unread messages, coffee chat requests and connection requests">{{ notification_count }}</span>{% endif %}</a>

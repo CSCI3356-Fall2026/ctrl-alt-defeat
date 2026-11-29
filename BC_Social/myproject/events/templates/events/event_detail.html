@@ -1,0 +1,48 @@
+{% extends "landing/base_app.html" %}
+
+{% block title %}{{ event.title }} · Eagle Bridge{% endblock %}
+
+{% block content %}
+<p class="eb-kicker">Campus event</p>
+<h1>{{ event.title }}</h1>
+<p>{{ event.date_time|date:"N j, Y, P" }} UTC</p>
+<p>{{ event.location }}</p>
+<p>Organizer: {{ event.creator.get_full_name|default:"BC student" }}</p>
+<div class="eb-intro" style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ event.description }}</div>
+
+<section class="card eb-panel mb-4" style="height: auto;" aria-labelledby="connections-attending">
+    <div class="card-body">
+        <h2 id="connections-attending">Connections attending</h2>
+        {% for student in attending_connections %}
+            <p class="eb-item mb-0">{{ student.get_full_name|default:"BC student" }}</p>
+        {% empty %}
+            <p class="eb-empty mb-0">None of your accepted connections have RSVP'd.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if user_rsvp %}
+    <p>You are attending.</p>
+    <form method="post" action="{% url 'events:cancel_rsvp' event.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-dark">Cancel RSVP</button>
+    </form>
+{% elif rsvp_open %}
+    <form method="post" action="{% url 'events:rsvp' event.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-dark">RSVP</button>
+    </form>
+{% else %}
+    <p class="eb-note">RSVP is closed because this event has started.</p>
+{% endif %}
+
+{% if is_creator %}
+    <p class="mt-4">
+        <a class="btn btn-outline-dark" href="{% url 'events:edit' event.pk %}">Edit event</a>
+    </p>
+    <form method="post" action="{% url 'events:delete' event.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger">Delete event</button>
+    </form>
+{% endif %}
+{% endblock %}
