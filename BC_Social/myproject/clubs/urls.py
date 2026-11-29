@@ -6,4 +6,9 @@ urlpatterns = [
     path("explore/", views.explore, name="clubs_explore"),
     path("create/", views.create, name="clubs_create"),
     path("<int:club_id>/", views.detail, name="clubs_detail"),
+    path("<int:club_id>/join/", views.join_club, name="clubs_join"),
+    path("<int:club_id>/leave/", views.leave_club, name="clubs_leave"),
+    path("<int:club_id>/edit/", views.edit_club, name="clubs_edit"),
+    path("<int:club_id>/members/<int:membership_id>/remove/", views.remove_member, name="clubs_remove_member"),
+    path("<int:club_id>/delete/", views.delete_club, name="clubs_delete"),
 ]

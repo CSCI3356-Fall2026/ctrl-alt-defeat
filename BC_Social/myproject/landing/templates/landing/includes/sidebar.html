@@ -33,7 +33,7 @@
             </li>
             <li>
                 <a href="{% url 'clubs_home' %}"
-                   class="eb-link{% if match.url_name == 'clubs_home' or match.url_name == 'clubs_explore' or match.url_name == 'clubs_create' or match.url_name == 'clubs_detail' %} is-active{% endif %}"
+                   class="eb-link{% if match.url_name == 'clubs_home' or match.url_name == 'clubs_explore' or match.url_name == 'clubs_create' or match.url_name == 'clubs_detail' or match.url_name == 'clubs_edit' or match.url_name == 'clubs_delete'%} is-active{% endif %}"
                    {% if match.url_name == 'clubs_home' or match.url_name == 'clubs_explore' or match.url_name == 'clubs_create' or match.url_name == 'clubs_detail' %}aria-current="page"{% endif %}>
                     Clubs & Communities
                 </a>
