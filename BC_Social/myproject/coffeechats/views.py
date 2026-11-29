@@ -4,6 +4,7 @@ from django.http import Http404
 from django.db import transaction
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import CoffeeChatRequestForm, MentorSettingsForm, ExperienceFormSet
@@ -13,6 +14,15 @@ from .services import CoffeeChatRuleError, request_chat, respond_to_request
 from .models import Industry, MentorProfile, current_senior_class_year
 
 
+def _mentor_status(user):
+    """(is_mentor, can_become_mentor) for the signed-in student."""
+    account = getattr(user, "profile", None)
+    years = {str(current_senior_class_year()), str(current_senior_class_year() + 1)}
+    is_mentor = MentorProfile.objects.filter(user=user).exists()
+    return is_mentor, account is not None and str(account.class_year) in years
+
+
+@login_required(login_url="home")
 def mentor_list(request):
     """Coffee Chats home: opted-in upperclassmen, filterable by industry and major."""
     mentors = (
@@ -40,6 +50,7 @@ def mentor_list(request):
         mentors = mentors.filter(majors__icontains=major)
 
     mentors = list(mentors)
+    is_mentor, can_mentor = _mentor_status(request.user)
     if request.user.is_authenticated:
         requests = CoffeeChatRequest.objects.filter(student=request.user).order_by("-created_at", "-pk")
         latest = {}
@@ -58,6 +69,11 @@ def mentor_list(request):
             "selected_industry": industry,
             "selected_major": major,
             "is_filtered": bool(industry or major),
+            "is_mentor": is_mentor,
+            "can_mentor": can_mentor,
+            "pending_for_me": CoffeeChatRequest.objects.filter(
+                mentor__user=request.user, status=CoffeeChatRequest.Status.PENDING,
+            ).count(),
         },
     )
 
@@ -72,7 +88,7 @@ def create_request(request, mentor_id):
         except CoffeeChatRuleError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, "Coffee chat request sent. Messaging opens once the mentor accepts.")
+            messages.success(request, "Coffee chat request sent. It's in your Coffee Chats messages, marked pending until the mentor accepts.")
             return redirect("coffeechats:requests")
     return render(request, "coffeechats/request_form.html", {"mentor": mentor, "form": form})
 
@@ -102,6 +118,9 @@ def respond(request, pk, action):
             messages.success(request, "Coffee chat accepted. Message each other to arrange a time.")
             return redirect(reverse("messaging_conversation", args=[chat_request.student_id]) + "?category=coffee_chats")
         messages.success(request, "Coffee chat request declined.")
+    target = request.POST.get("next")
+    if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(target)
     return redirect("coffeechats:requests")
 
 

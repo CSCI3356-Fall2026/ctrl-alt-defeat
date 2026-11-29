@@ -34,7 +34,7 @@ class InboxTests(TestCase):
         self.assertEqual(Message.objects.count(), 1)
         self.client.force_login(self.bob)
         response = self.client.get(self.url)
-        self.assertEqual(list(response.context["received_messages"]), [message])
+        self.assertEqual(response.context["conversations"][0].last_message, message)
 
     def test_other_peoples_messages_are_private(self):
         Message.objects.create(sender=self.bob, recipient=self.carol, content="Private message")
@@ -64,14 +64,13 @@ class InboxTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Message.objects.count(), 0)
 
-    def test_pagination_keeps_older_messages_accessible(self):
+    def test_conversation_keeps_full_history(self):
         for i in range(21):
             Message.objects.create(sender=self.bob, recipient=self.alice, content=f"Message {i}")
         response = self.client.get(self.url)
-        self.assertEqual(len(response.context["received_messages"]), 20)
-        self.assertEqual(response.context["received_messages"][0].content, "Message 20")
-        response = self.client.get(self.url, {"received_page": 2})
-        self.assertEqual(response.context["received_messages"][0].content, "Message 0")
+        self.assertEqual(response.context["conversations"][0].last_message.content, "Message 20")
+        response = self.client.get(reverse("messaging_conversation", args=[self.bob.pk]))
+        self.assertEqual(len(response.context["chat_messages"]), 21)
 
 
 # ---- Delivery 4: conversations, connection rule, listing context, unread ----
@@ -244,7 +243,7 @@ class CategoryTests(TestCase):
         for message in [self.general, self.market, self.coffee]:
             response = self.client.get(reverse("messaging_inbox"), {"category": message.conversation.category})
             self.assertEqual([c.pk for c in response.context["conversations"]], [message.conversation_id])
-            self.assertEqual(list(response.context["received_messages"]), [message])
+            self.assertEqual(response.context["conversations"][0].last_message, message)
             for other in [self.general, self.market, self.coffee]:
                 if other != message:
                     self.assertNotContains(response, other.content)
@@ -399,3 +398,139 @@ class ConversationUpdatesTests(TestCase):
         response = self.client.get(reverse("messaging_inbox"), {"q": "Nobody"})
         self.assertEqual(response.context["conversations"], [])
         self.assertContains(response, "No conversations match")
+
+
+# ---- Delivery 5: delete for me, coffee chat request cards, picking a person ----
+from coffeechats.models import CoffeeChatRequest, Experience, Industry, MentorProfile, current_senior_class_year
+from coffeechats.services import request_chat
+
+
+class DeleteForMeTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.alice = User.objects.create_user(username="alice", first_name="Alice")
+        self.bob = User.objects.create_user(username="bob", first_name="Bob")
+        self.carol = User.objects.create_user(username="carol")
+        connect_users(self.alice, self.bob)
+        self.client.force_login(self.alice)
+        self.chat_url = reverse("messaging_conversation", args=[self.bob.pk])
+
+    def test_deleting_a_message_hides_it_only_for_you(self):
+        keep = services.send_message(self.bob, self.alice, "Keep me")
+        gone = services.send_message(self.alice, self.bob, "Delete me")
+        response = self.client.post(reverse("messaging_delete_message", args=[gone.pk]))
+        self.assertRedirects(response, self.chat_url)
+        self.assertEqual(list(self.client.get(self.chat_url).context["chat_messages"]), [keep])
+        self.client.force_login(self.bob)
+        self.assertEqual(len(self.client.get(self.chat_url.replace(str(self.bob.pk), str(self.alice.pk))).context["chat_messages"]), 2)
+        self.assertTrue(Message.objects.filter(pk=gone.pk).exists())
+
+    def test_deleting_an_unread_message_clears_its_badge(self):
+        unread = services.send_message(self.bob, self.alice, "Unread")
+        self.client.post(reverse("messaging_delete_message", args=[unread.pk]))
+        self.assertEqual(services.unread_count(self.alice), 0)
+
+    def test_cannot_delete_other_peoples_messages(self):
+        connect_users(self.bob, self.carol)
+        private = services.send_message(self.bob, self.carol, "Not yours")
+        self.assertEqual(self.client.post(reverse("messaging_delete_message", args=[private.pk])).status_code, 404)
+        self.assertFalse(private.hidden_for.exists())
+
+    def test_delete_requires_post(self):
+        message = services.send_message(self.alice, self.bob, "Hi")
+        self.assertEqual(self.client.get(reverse("messaging_delete_message", args=[message.pk])).status_code, 405)
+
+    def test_deleting_a_conversation_hides_it_only_for_you_until_a_new_message(self):
+        services.send_message(self.bob, self.alice, "Old news")
+        response = self.client.post(reverse("messaging_delete_conversation", args=[self.bob.pk]), {"category": "connections"})
+        self.assertRedirects(response, reverse("messaging_inbox") + "?category=connections")
+        self.assertEqual(services.conversations_for(self.alice), [])
+        self.assertEqual(services.unread_count(self.alice), 0)
+        self.assertEqual(len(services.conversations_for(self.bob)), 1)  # Bob still has it
+        services.send_message(self.bob, self.alice, "Fresh start")
+        chats = services.conversations_for(self.alice)
+        self.assertEqual(len(chats), 1)
+        history = self.client.get(self.chat_url).context["chat_messages"]
+        self.assertEqual([m.content for m in history], ["Fresh start"])
+
+    def test_deleting_a_conversation_only_affects_that_tab(self):
+        services.send_message(self.bob, self.alice, "General")
+        self.client.post(reverse("messaging_delete_conversation", args=[self.bob.pk]), {"category": "marketplace"})
+        self.assertEqual(len(services.conversations_for(self.alice)), 1)
+
+
+class CoffeeChatCardTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.student = User.objects.create_user(username="student", first_name="Sam")
+        mentor_user = User.objects.create_user(username="mentor", first_name="Maya")
+        self.mentor = MentorProfile.objects.create(user=mentor_user, class_year=current_senior_class_year(), majors="Biology")
+        Experience.objects.create(mentor=self.mentor, company="Lab", role="Assistant", industry=Industry.RESEARCH, term="2026")
+        self.item = request_chat(self.student, self.mentor, "Could we talk about research?")
+        self.student_view = reverse("messaging_conversation", args=[mentor_user.pk]) + "?category=coffee_chats"
+        self.mentor_view = reverse("messaging_conversation", args=[self.student.pk]) + "?category=coffee_chats"
+
+    def test_request_appears_in_both_coffee_chat_tabs_as_pending(self):
+        for user in (self.student, self.mentor.user):
+            chats = services.conversations_for(user, category="coffee_chats")
+            self.assertEqual(len(chats), 1)
+        self.assertEqual(services.unread_count(self.mentor.user), 1)  # counts toward the Messaging badge
+
+    def test_student_sees_pending_note_and_cannot_reply(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.student_view)
+        self.assertContains(response, "Coffee chat request")
+        self.assertContains(response, "Pending")
+        self.assertContains(response, "hasn't accepted yet")
+        self.assertNotContains(response, 'id="reply-form"')
+        response = self.client.post(self.student_view, {"content": "Hello?", "category": "coffee_chats"})
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Message.objects.count(), 1)
+
+    def test_mentor_can_accept_from_the_chat(self):
+        self.client.force_login(self.mentor.user)
+        response = self.client.get(self.mentor_view)
+        self.assertContains(response, reverse("coffeechats:respond", args=[self.item.pk, "accept"]))
+        self.client.post(reverse("coffeechats:respond", args=[self.item.pk, "accept"]))
+        response = self.client.get(self.mentor_view)
+        self.assertContains(response, "Accepted")
+        self.assertContains(response, 'id="reply-form"')
+        self.client.post(self.mentor_view, {"content": "Happy to!", "category": "coffee_chats"})
+        self.assertEqual(Message.objects.filter(conversation__category="coffee_chats").count(), 2)
+
+    def test_mentor_can_decline_from_the_chat_and_stays_there(self):
+        self.client.force_login(self.mentor.user)
+        response = self.client.post(
+            reverse("coffeechats:respond", args=[self.item.pk, "decline"]), {"next": self.mentor_view},
+        )
+        self.assertRedirects(response, self.mentor_view, fetch_redirect_response=False)
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(self.student_view), "declined this request")
+
+    def test_decline_ignores_offsite_next(self):
+        self.client.force_login(self.mentor.user)
+        response = self.client.post(
+            reverse("coffeechats:respond", args=[self.item.pk, "decline"]), {"next": "https://evil.example.com/"},
+        )
+        self.assertRedirects(response, reverse("coffeechats:requests"), fetch_redirect_response=False)
+
+    def test_strangers_cannot_see_the_card(self):
+        stranger = get_user_model().objects.create_user(username="stranger")
+        self.client.force_login(stranger)
+        response = self.client.get(reverse("messaging_conversation", args=[self.student.pk]) + "?category=coffee_chats")
+        self.assertNotContains(response, "Could we talk about research?")
+
+
+class PersonPickerTests(TestCase):
+    def test_new_message_lists_only_your_connections(self):
+        User = get_user_model()
+        me = User.objects.create_user(username="me", first_name="Me")
+        friend = User.objects.create_user(username="friend", first_name="Friend", email="friend@bc.edu")
+        User.objects.create_user(username="stranger", first_name="Stranger", email="stranger@bc.edu")
+        connect_users(me, friend)
+        self.client.force_login(me)
+        response = self.client.get(reverse("messaging_inbox"))
+        self.assertEqual(list(response.context["people"]), [friend])
+        self.assertContains(response, reverse("messaging_conversation", args=[friend.pk]))
+        self.assertNotContains(response, "stranger@bc.edu")
+        self.assertNotContains(response, "<select")

@@ -1,7 +1,25 @@
 {% for message in chat_messages %}
 <article class="msg-line{% if message.sender == user %} own{% endif %}" data-message-id="{{ message.pk }}">
-    {% if message.listing %}<p class="small mb-1">About: <a href="{% url 'listing_detail' message.listing.pk %}">{{ message.listing.title }}</a></p>{% endif %}
-    <p class="msg-bubble">{{ message.content }}</p>
-    <small class="msg-time">{% if message.sender == user %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %} · {{ message.timestamp|date:'M j · g:i A' }}</small>
+    {% if message.coffee_chat_request %}
+        {% with req=message.coffee_chat_request %}
+        <div class="msg-request msg-request-{{ req.status }}">
+            <div class="msg-request-head">
+                <span>☕ Coffee chat request</span>
+                <span class="msg-request-status">{% if req.status == 'pending' %}Pending{% elif req.status == 'accepted' %}Accepted{% else %}Declined{% endif %}</span>
+            </div>
+            <p class="msg-request-note">{{ message.content }}</p>
+        </div>
+        {% endwith %}
+    {% else %}
+        {% if message.listing %}<p class="small mb-1">About: <a href="{% url 'listing_detail' message.listing.pk %}">{{ message.listing.title }}</a></p>{% endif %}
+        <p class="msg-bubble">{{ message.content }}</p>
+    {% endif %}
+    <div class="msg-meta">
+        <small class="msg-time">{% if message.sender == user %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %} · {{ message.timestamp|date:'M j · g:i A' }}</small>
+        <form method="post" action="{% url 'messaging_delete_message' message.pk %}" class="msg-delete-form" data-confirm="Delete this message for you? The other person will still see it.">
+            {% csrf_token %}
+            <button type="submit" class="msg-delete" aria-label="Delete this message for you">Delete</button>
+        </form>
+    </div>
 </article>
-{% empty %}<p class="msg-empty">No messages yet. Start the conversation below.</p>{% endfor %}
+{% empty %}<p class="msg-empty">No messages yet.{% if can_reply %} Start the conversation below.{% endif %}</p>{% endfor %}

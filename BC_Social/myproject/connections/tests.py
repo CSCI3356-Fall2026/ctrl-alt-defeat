@@ -206,24 +206,49 @@ class SuggestionsAndDemoDataTests(TestCase):
         self.assertEqual(people, [new])
 
     def test_seed_demo_sets_up_a_demo_and_accepts(self):
+        import tempfile
         from django.core.management import call_command
+        from django.test import override_settings
+        from clubs.models import Club, ClubMembership
+        from coffeechats.models import CoffeeChatRequest, MentorProfile
         from landing.models import UserProfile
+        from marketplace.models import Listing
+        from messaging.services import conversations_for
         User = get_user_model()
         me = User.objects.create_user(username="me@bc.edu", email="me@bc.edu")
         UserProfile.objects.create(user=me, google_id="real", class_year="2027", major="CS")
+        my_mentor = MentorProfile.objects.create(user=me, class_year=2027, majors="CS")
+        quiet = open("/dev/null", "w")
 
-        call_command("seed_demo", email="me@bc.edu", stdout=open("/dev/null", "w"))
-        call_command("seed_demo", email="me@bc.edu", stdout=open("/dev/null", "w"))  # safe to repeat
-        self.assertEqual(services.connections_of(me).count(), 3)
-        self.assertEqual(services.pending_request_count(me), 2)
-        self.assertEqual(me.received_messages.count(), 3)
-        self.assertTrue(all(u.profile.is_complete for u in User.objects.exclude(pk=me.pk)))
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            call_command("seed_demo", email="me@bc.edu", stdout=quiet)
+            call_command("seed_demo", email="me@bc.edu", stdout=quiet)  # safe to repeat
 
-        stranger = User.objects.get(email="zoekim@bc.edu")
-        services.send_request(me, stranger)
-        call_command("seed_demo", email="me@bc.edu", accept=True, stdout=open("/dev/null", "w"))
-        self.assertTrue(services.are_connected(me, stranger))
-        self.assertTrue(me.received_messages.filter(sender=stranger).exists())
+            # Connections: 3 seeded + Lucas (accepted coffee chat); 2 requests waiting.
+            self.assertEqual(services.connections_of(me).count(), 4)
+            self.assertEqual(services.pending_request_count(me), 2)
+            # Messaging: something in every tab.
+            for category in ("connections", "marketplace", "coffee_chats"):
+                self.assertTrue(conversations_for(me, category=category), category)
+            # Marketplace and clubs, with photos.
+            others = Listing.objects.exclude(seller=me)
+            self.assertEqual(others.count(), 8)
+            self.assertTrue(all(listing.photos.exists() for listing in others))
+            self.assertEqual(Club.objects.count(), 6)
+            self.assertEqual(ClubMembership.objects.filter(user=me).count(), 2)
+            # Coffee chats: one pending and one accepted request from me, two waiting for me.
+            mine = CoffeeChatRequest.objects.filter(student=me)
+            self.assertEqual(sorted(mine.values_list("status", flat=True)), ["accepted", "pending"])
+            self.assertEqual(CoffeeChatRequest.objects.filter(mentor=my_mentor, status="pending").count(), 2)
+            self.assertTrue(all(u.profile.is_complete for u in User.objects.exclude(pk=me.pk)))
 
-        call_command("seed_demo", clear=True, stdout=open("/dev/null", "w"))
-        self.assertEqual(list(User.objects.all()), [me])
+            stranger = User.objects.get(email="zoekim@bc.edu")
+            services.send_request(me, stranger)
+            call_command("seed_demo", email="me@bc.edu", accept=True, stdout=quiet)
+            self.assertTrue(services.are_connected(me, stranger))
+            self.assertTrue(me.received_messages.filter(sender=stranger).exists())
+            self.assertFalse(mine.filter(status="pending").exists())  # Chloe accepted too
+
+            call_command("seed_demo", clear=True, stdout=quiet)
+            self.assertEqual(list(User.objects.all()), [me])
+            self.assertFalse(Club.objects.exists())

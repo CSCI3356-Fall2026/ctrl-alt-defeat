@@ -1,11 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.template.loader import render_to_string
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from connections import services as connection_services
 from marketplace.models import Listing
@@ -63,8 +62,6 @@ def inbox(request):
         else:
             return redirect(_chat_url(form.cleaned_data["recipient"].pk, category)) if category != "connections" else redirect("messaging_inbox")
 
-    received = Message.objects.filter(recipient=request.user, conversation__category=category).select_related("sender").order_by("-timestamp", "-pk")
-    sent = Message.objects.filter(sender=request.user, conversation__category=category).select_related("recipient").order_by("-timestamp", "-pk")
     return render(request, "messaging/inbox.html", {
         "form": form,
         "category": category,
@@ -72,8 +69,9 @@ def inbox(request):
         "tabs": _tabs(request.user, category),
         "conversations": _conversation_list(request.user, category, request.GET.get("q", "").strip()),
         "query": request.GET.get("q", "").strip(),
-        "received_messages": Paginator(received, 20).get_page(request.GET.get("received_page")),
-        "sent_messages": Paginator(sent, 20).get_page(request.GET.get("sent_page")),
+        # Start a conversation by picking a person (filtered as you type).
+        "people": connection_services.connections_of(request.user).order_by("first_name", "last_name", "username"),
+        "connection_requests": connection_services.pending_request_count(request.user),
     })
 
 
@@ -111,9 +109,15 @@ def conversation(request, user_id):
 
     chat = services.get_conversation(request.user, other, category=category)
     services.mark_conversation_read(chat, request.user)
+    coffee_request = None
+    if category == Conversation.Category.COFFEE_CHATS:
+        coffee_request = services.latest_coffee_chat_request(request.user, other)
     context = {
         "other": other,
-        "chat_messages": list(services.conversation_messages(chat)),
+        "chat_messages": list(services.conversation_messages(chat, request.user)),
+        "chat": chat,
+        "coffee_request": coffee_request,
+        "is_mentor": coffee_request is not None and coffee_request.mentor.user_id == request.user.pk,
         "connected": connected,
         "can_reply": allowed,
         "listing": listing,
@@ -136,3 +140,28 @@ def conversation(request, user_id):
         response["Cache-Control"] = "no-store"
         return response
     return render(request, "messaging/conversation.html", context, status=status)
+
+
+@login_required(login_url="home")
+@require_POST
+def delete_message(request, message_id):
+    """Delete one message for yourself only; the other student keeps their copy."""
+    message = get_object_or_404(Message.objects.select_related("conversation"), pk=message_id)
+    try:
+        services.hide_message(message, request.user)
+    except services.NotAParticipant:
+        raise Http404
+    other = message.conversation.other_participant(request.user)
+    return redirect(_chat_url(other.pk, message.conversation.category))
+
+
+@login_required(login_url="home")
+@require_POST
+def delete_conversation(request, user_id):
+    """Delete a whole conversation for yourself only."""
+    other = get_object_or_404(get_user_model(), pk=user_id)
+    category = _category(request)
+    chat = services.get_conversation(request.user, other, category=category)
+    if chat is not None:
+        services.clear_conversation(chat, request.user)
+    return redirect(f"{reverse('messaging_inbox')}?category={category}")

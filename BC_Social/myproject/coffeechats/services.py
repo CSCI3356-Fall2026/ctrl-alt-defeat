@@ -1,9 +1,9 @@
-"""Coffee chat requests become shared conversations only after mentor approval."""
+"""Coffee chat requests appear in Messaging as pending cards; replies open only after the mentor accepts."""
 from django.db import transaction
 from django.utils import timezone
 
 from connections.services import connect_users
-from messaging.services import send_message
+from messaging.services import post_coffee_chat_request
 
 from .models import CoffeeChatRequest, MentorProfile
 
@@ -28,7 +28,10 @@ def request_chat(student, mentor, note):
     ).first()
     if existing:
         raise CoffeeChatRuleError("You already have a pending or accepted request with this mentor.")
-    return CoffeeChatRequest.objects.create(student=student, mentor=mentor, note=note)
+    chat_request = CoffeeChatRequest.objects.create(student=student, mentor=mentor, note=note)
+    # Show it straight away in both students' Coffee Chats messages, marked pending.
+    post_coffee_chat_request(chat_request)
+    return chat_request
 
 
 @transaction.atomic
@@ -49,9 +52,6 @@ def respond_to_request(chat_request, mentor_user, *, accept):
     )
     chat_request.responded_at = timezone.now()
     chat_request.save(update_fields=["status", "responded_at"])
-    if accept:
-        send_message(
-            chat_request.student, mentor_user,
-            "Coffee chat request: " + chat_request.note, category="coffee_chats",
-        )
+    # The request card in Messaging already holds the note; it now shows as
+    # accepted (replies open) or declined.
     return chat_request

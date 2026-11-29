@@ -10,7 +10,13 @@
 <section class="msg-panel">
     <header class="msg-panel-heading d-flex align-items-center gap-3">
         <span class="msg-avatar">{{ other.first_name|default:other.username|slice:':1'|upper }}{{ other.last_name|slice:':1'|upper }}</span>
-        <div><h2>{{ other.get_full_name|default:other.username }}</h2><p class="msg-preview">{{ category_label }} · {{ other.email }}</p></div>
+        <div class="flex-fill"><h2>{{ other.get_full_name|default:other.username }}</h2><p class="msg-preview">{{ category_label }} · {{ other.email }}</p></div>
+        {% if chat_messages %}
+        <form method="post" action="{% url 'messaging_delete_conversation' other.pk %}" class="msg-delete-form" data-confirm="Delete this conversation for you? {{ other.first_name|default:'They' }} will still see it.">
+            {% csrf_token %}<input type="hidden" name="category" value="{{ category }}">
+            <button type="submit" class="msg-delete-chat">Delete conversation</button>
+        </form>
+        {% endif %}
     </header>
     <div class="msg-history" id="message-history" data-last-message-id="{% for message in chat_messages %}{% if forloop.last %}{{ message.pk }}{% endif %}{% empty %}0{% endfor %}" data-message-count="{{ chat_messages|length }}" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions">
         {% include 'messaging/includes/history.html' %}
@@ -28,7 +34,22 @@
         </form>
     {% else %}
         <div class="text-danger">{{ form.non_field_errors }}</div>
-        {% if category == 'coffee_chats' %}<p class="eb-note">Your mentor must accept the coffee chat request before you can message.</p><a href="{% url 'coffeechats:requests' %}">View coffee chat requests</a>
+        {% if category == 'coffee_chats' %}
+            {% if coffee_request.status == 'pending' and is_mentor %}
+                <p class="eb-note mb-2"><strong>{{ other.first_name|default:other.username }}</strong> would like a coffee chat. Accepting connects you and opens messaging.</p>
+                <div class="d-flex gap-2">
+                    <form method="post" action="{% url 'coffeechats:respond' coffee_request.pk 'accept' %}">{% csrf_token %}<button class="msg-send" type="submit">Accept</button></form>
+                    <form method="post" action="{% url 'coffeechats:respond' coffee_request.pk 'decline' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline-secondary rounded-pill px-4" type="submit">Decline</button></form>
+                </div>
+            {% elif coffee_request.status == 'pending' %}
+                <p class="eb-note">Your request is pending. {{ other.first_name|default:other.username }} hasn't accepted yet, so messaging opens once they do.</p>
+            {% elif coffee_request.status == 'declined' and is_mentor %}
+                <p class="eb-note">You declined this coffee chat request.</p>
+            {% elif coffee_request.status == 'declined' %}
+                <p class="eb-note">{{ other.first_name|default:other.username }} declined this request. You can send a new request later from <a href="{% url 'coffeechats:mentor_list' %}">Coffee Chats</a>.</p>
+            {% else %}
+                <p class="eb-note">Messaging opens once a mentor accepts a coffee chat request.</p><a href="{% url 'coffeechats:mentor_list' %}">Find a mentor</a>
+            {% endif %}
         {% else %}<p class="eb-note">You can only message students you're connected with.</p>{% message_button other listing=listing label="Send connection request" %}{% endif %}
     {% endif %}
     </div>

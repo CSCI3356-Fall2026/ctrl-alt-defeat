@@ -1,4 +1,28 @@
 (() => {
+    // Ask before deleting a message or conversation (works for history that refreshes live too).
+    document.addEventListener("submit", event => {
+        const form = event.target.closest(".msg-delete-form");
+        if (form && !window.confirm(form.dataset.confirm || "Delete?")) event.preventDefault();
+    });
+    // New message: filter the connections list as you type.
+    const filter = document.getElementById("people-filter");
+    if (filter) {
+        const rows = [...document.querySelectorAll("#people-list li[data-name]")];
+        const none = document.getElementById("people-none");
+        filter.addEventListener("input", () => {
+            const query = filter.value.trim().toLowerCase();
+            let shown = 0;
+            for (const row of rows) {
+                const match = !query || row.dataset.name.includes(query);
+                row.hidden = !match;
+                if (match) shown++;
+            }
+            if (none) none.hidden = shown > 0 || rows.length === 0;
+        });
+    }
+})();
+
+(() => {
     const history = document.getElementById("message-history");
     const status = document.getElementById("chat-sync-status");
     if (!history || !status) return;

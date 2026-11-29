@@ -22,5 +22,23 @@
 .msg-send { background:#8f100b; border:0; border-radius:24px; color:#fff; padding:10px 24px; }
 .msg-send:hover { background:#710c08; color:#fff; }
 .msg-empty { color:#81766d; padding:24px; line-height:1.6; }
+.msg-banner { display:block; margin:0 0 16px; padding:12px 16px; background:#fdf3e7; border:1px solid #f1dcc0; border-radius:12px; color:#6b4a1f; text-decoration:none; }
+.msg-banner:hover { background:#fbebd6; color:#6b4a1f; }
+.msg-people { list-style:none; margin:0; padding:0; max-height:55vh; overflow:auto; }
+.msg-start { align-self:center; color:#8f100b; font-weight:600; font-size:.85rem; }
+.msg-meta { display:flex; align-items:center; gap:10px; }
+.msg-line.own .msg-meta { justify-content:flex-end; }
+.msg-delete-form { margin:0; display:inline; }
+.msg-delete { background:none; border:0; padding:0; margin-top:5px; color:#a99e95; font-size:.72rem; opacity:0; transition:opacity .15s; }
+.msg-line:hover .msg-delete, .msg-delete:focus { opacity:1; }
+.msg-delete:hover { color:#8f100b; text-decoration:underline; }
+.msg-delete-chat { background:none; border:1px solid #e5dcd5; border-radius:20px; padding:6px 14px; color:#81766d; font-size:.8rem; white-space:nowrap; }
+.msg-delete-chat:hover { border-color:#8f100b; color:#8f100b; }
+.msg-request { background:#fff; border:1px solid #ead9c4; border-left:4px solid #b29d6c; border-radius:12px; padding:12px 14px; min-width:260px; }
+.msg-request-head { display:flex; justify-content:space-between; gap:12px; font-weight:700; font-size:.85rem; color:#6b5a3a; margin-bottom:6px; }
+.msg-request-status { font-size:.72rem; padding:2px 8px; border-radius:20px; background:#f6efe2; }
+.msg-request-accepted { border-left-color:#2f7a4a; } .msg-request-accepted .msg-request-status { background:#e5f3ea; color:#2f7a4a; }
+.msg-request-declined { border-left-color:#aaa; opacity:.8; } .msg-request-declined .msg-request-status { background:#eee; color:#666; }
+.msg-request-note { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; color:#333; }
 @media(max-width:1000px) { .msg-shell { grid-template-columns:1fr; } .msg-history { max-height:65vh; } }
 </style>

@@ -1,34 +1,51 @@
 {% extends "landing/base_app.html" %}
+{% load static %}
 {% block title %}Messaging · Eagle Bridge{% endblock %}
 {% block extra_head %}{% include 'messaging/includes/styles.html' %}{% endblock %}
 {% block content %}
 <h1>Messaging</h1>
 <p class="eb-intro">Keep your connections, marketplace conversations, and coffee chats organized. Open a conversation to see replies update automatically.</p>
+{% if connection_requests %}
+<a class="msg-banner" href="{% url 'connections:index' %}">
+    You have {{ connection_requests }} connection request{{ connection_requests|pluralize }} waiting. <strong>Review →</strong>
+</a>
+{% endif %}
 {% include 'messaging/includes/tabs.html' %}
 <div class="msg-shell">
     {% include 'messaging/includes/conversations.html' %}
     <section class="msg-panel">
-        <div class="msg-panel-heading"><h2>{% if category == 'connections' %}Send a message{% elif category == 'marketplace' %}Start a marketplace conversation{% else %}{{ category_label }} messages{% endif %}</h2></div>
-        {% if category == 'connections' or category == 'marketplace' %}
-        <form method="post" action="{% url 'messaging_inbox' %}?category={{ category }}" class="msg-composer">
-            {% csrf_token %}
-            <input type="hidden" name="category" value="{{ category }}">
-            {% if category == 'marketplace' %}<p class="text-muted">Choose a connection and a listing owned by either of you. Your first message starts the conversation.</p>{% endif %}
-            {{ form.non_field_errors }}
-            {% for field in form %}<div class="mb-3">{{ field.label_tag }}{{ field }}<div class="text-danger">{{ field.errors }}</div></div>{% endfor %}
-            <button type="submit" class="msg-send">Send message</button>
-            <p class="msg-preview">Only accepted connections can message each other. <a href="{% url 'connections:index' %}">Find people</a></p>
-            {% if category == 'marketplace' %}<p class="msg-preview"><a href="{% url 'marketplace_home' %}">Browse marketplace listings</a></p>{% endif %}
-        </form>
-        {% else %}
-        <div class="msg-empty">Select a conversation on the left, or <a href="{% url 'coffeechats:mentor_list' %}">find a mentor</a>. Messaging opens after the mentor accepts your request.<p><a href="{% url 'coffeechats:requests' %}">View sent and received requests</a></p><div class="text-danger">{{ form.errors }}</div></div>
-        {% endif %}
-        {% if received_messages %}
-        <div class="msg-composer"><h2 class="h5">Recent received messages</h2>
-        {% for message in received_messages %}<div class="eb-item"><strong>{{ message.sender.get_full_name|default:message.sender.username }}</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere;">{{ message.content }}</p></div>{% endfor %}
-        <nav aria-label="Received message pages">{% if received_messages.has_previous %}<a href="?category={{ category }}&amp;received_page={{ received_messages.previous_page_number }}">Newer</a>{% endif %} {% if received_messages.has_next %}<a href="?category={{ category }}&amp;received_page={{ received_messages.next_page_number }}">Older</a>{% endif %}</nav>
+        {% if category == 'coffee_chats' %}
+        <div class="msg-panel-heading"><h2>Coffee chats</h2></div>
+        <div class="msg-empty">
+            <p>Requests you send or receive show up on the left as soon as they're sent, marked <strong>Pending</strong>. Messaging opens once the mentor accepts.</p>
+            <p><a href="{% url 'coffeechats:mentor_list' %}">Find a mentor</a> · <a href="{% url 'coffeechats:requests' %}">All coffee chat requests</a></p>
         </div>
+        {% else %}
+        <div class="msg-panel-heading">
+            <h2>New message</h2>
+            <p class="msg-preview">{% if category == 'marketplace' %}Pick a connection to talk about a listing, or use <a href="{% url 'marketplace_home' %}">Contact Seller</a> on any listing.{% else %}Pick one of your connections to start a conversation.{% endif %}</p>
+        </div>
+        <div class="p-3 border-bottom">
+            <label for="people-filter" class="visually-hidden">Find a connection</label>
+            <input type="search" id="people-filter" class="form-control" placeholder="Search your connections" autocomplete="off">
+        </div>
+        <ul class="msg-people" id="people-list">
+            {% for person in people %}
+            <li data-name="{{ person.get_full_name|lower }} {{ person.email|lower }}">
+                <a class="msg-person" href="{% url 'messaging_conversation' person.pk %}{% if category != 'connections' %}?category={{ category }}{% endif %}">
+                    <span class="msg-avatar">{{ person.first_name|default:person.username|slice:':1'|upper }}{{ person.last_name|slice:':1'|upper }}</span>
+                    <div class="msg-person-body"><strong>{{ person.get_full_name|default:person.username }}</strong><p class="msg-preview">{{ person.email }}</p></div>
+                    <span class="msg-start">Message</span>
+                </a>
+            </li>
+            {% empty %}
+            <li class="msg-empty">You aren't connected with anyone yet. <a href="{% url 'connections:index' %}">Find people to connect with</a>.</li>
+            {% endfor %}
+        </ul>
+        <p class="msg-empty" id="people-none" hidden>No connections match your search.</p>
+        <p class="msg-preview px-3 pb-3">Only accepted connections can message each other. <a href="{% url 'connections:index' %}">Find people</a></p>
         {% endif %}
     </section>
 </div>
+<script src="{% static 'messaging/chat.js' %}" defer></script>
 {% endblock %}

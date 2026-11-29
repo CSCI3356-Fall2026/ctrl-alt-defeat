@@ -28,6 +28,13 @@ class MentorListTests(TestCase):
         self.finance = make_mentor("fin", majors="Finance, Economics", industry=Industry.FINANCE)
         self.tech = make_mentor("tech", year=SENIOR + 1, majors="Computer Science", industry=Industry.TECH)
         self.url = reverse("coffeechats:mentor_list")
+        self.client.force_login(get_user_model().objects.create(username="viewer"))
+
+    def test_mentor_list_requires_sign_in(self):
+        self.client.logout()
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("home")))
 
     def names(self, response):
         return [m.user.username for m in response.context["mentors"]]
@@ -101,7 +108,10 @@ class CoffeeChatWorkflowTests(TestCase):
         self.assertRedirects(response, reverse("coffeechats:requests"))
         self.assertEqual(CoffeeChatRequest.objects.get().status, "pending")
         self.assertFalse(can_message(self.student, self.mentor.user))
-        self.assertFalse(Message.objects.exists())
+        # The note shows straight away as a pending request card, not a normal message.
+        card = Message.objects.get()
+        self.assertEqual(card.coffee_chat_request, CoffeeChatRequest.objects.get())
+        self.assertEqual(card.conversation.category, "coffee_chats")
         self.assertContains(self.client.get(reverse("coffeechats:mentor_list")), "Request pending")
 
     def test_acceptance_connects_students_and_starts_shared_chat(self):
@@ -134,7 +144,8 @@ class CoffeeChatWorkflowTests(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.status, "declined")
         self.assertFalse(are_connected(self.student, self.mentor.user))
-        self.assertFalse(Message.objects.exists())
+        # Only the original request card exists; declining sends nothing new.
+        self.assertEqual(list(Message.objects.values_list("coffee_chat_request", flat=True)), [item.pk])
 
     def test_only_requested_mentor_can_answer(self):
         item = self.send_request()
@@ -189,17 +200,13 @@ class CoffeeChatWorkflowTests(TestCase):
         self.assertEqual(self.client.get(reverse("coffeechats:requests")).status_code, 302)
         self.assertEqual(self.client.post(self.create_url, {"note": "Hello"}).status_code, 302)
 
-    def test_acceptance_rolls_back_if_message_fails(self):
+    def test_request_rolls_back_if_card_cannot_be_posted(self):
         from unittest.mock import patch
-        from connections.models import Connection
-        from .services import respond_to_request
-        item = self.send_request()
-        with patch("coffeechats.services.send_message", side_effect=RuntimeError("failed")):
+        from .services import CoffeeChatRuleError  # noqa: F401
+        with patch("coffeechats.services.post_coffee_chat_request", side_effect=RuntimeError("failed")):
             with self.assertRaises(RuntimeError):
-                respond_to_request(item, self.mentor.user, accept=True)
-        item.refresh_from_db()
-        self.assertEqual(item.status, "pending")
-        self.assertFalse(Connection.objects.exists())
+                self.send_request()
+        self.assertFalse(CoffeeChatRequest.objects.exists())
 
 
 class MentorSelfServiceTests(TestCase):
@@ -221,8 +228,9 @@ class MentorSelfServiceTests(TestCase):
             "experiences-0-industry": Industry.RESEARCH, "experiences-0-term": "Fall 2026",
         }
 
-    def test_profile_exposes_become_mentor_and_saves_experience(self):
-        self.assertContains(self.client.get(reverse("profile")), "Become a mentor")
+    def test_coffee_chats_page_offers_become_mentor_and_saves_experience(self):
+        self.assertContains(self.client.get(reverse("coffeechats:mentor_list")), "Become a mentor")
+        self.assertNotContains(self.client.get(reverse("profile")), "Become a mentor")
         response = self.client.post(self.url, self.data())
         self.assertRedirects(response, self.url)
         mentor = MentorProfile.objects.get(user=self.user)
@@ -233,7 +241,7 @@ class MentorSelfServiceTests(TestCase):
         response = self.client.get(reverse("coffeechats:mentor_list"))
         self.assertContains(response, "Taylor")
         self.assertContains(response, "Tuesdays after 3 PM")
-        self.assertContains(self.client.get(reverse("profile")), "Manage mentoring")
+        self.assertContains(self.client.get(reverse("coffeechats:mentor_list")), "Manage mentoring")
 
     def test_editing_updates_existing_profile_and_experience(self):
         self.client.post(self.url, self.data())
@@ -253,7 +261,7 @@ class MentorSelfServiceTests(TestCase):
         self.client.post(self.url, data)
         mentor = MentorProfile.objects.get(user=self.user)
         self.assertFalse(mentor.accepting_requests)
-        self.client.logout()
+        self.client.force_login(get_user_model().objects.create(username="another-student"))
         self.assertContains(self.client.get(reverse("coffeechats:mentor_list")), "Not taking requests right now")
         self.client.force_login(self.user)
         experience = mentor.experiences.get()

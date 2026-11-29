@@ -29,6 +29,10 @@ class Conversation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     # Updated whenever a message is sent, so the inbox can sort by latest activity.
     updated_at = models.DateTimeField(auto_now_add=True)
+    # "Delete conversation" is per person: each side hides everything sent
+    # before the moment they deleted it. New messages after that still show.
+    a_cleared_at = models.DateTimeField(null=True, blank=True)
+    b_cleared_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ['-updated_at', '-pk']
@@ -52,6 +56,9 @@ class Conversation(models.Model):
 
     def other_participant(self, user):
         return self.user_b if user.pk == self.user_a_id else self.user_a
+
+    def cleared_at_for(self, user):
+        return self.a_cleared_at if user.pk == self.user_a_id else self.b_cleared_at
 
 
 class Message(models.Model):
@@ -80,6 +87,21 @@ class Message(models.Model):
         null=True,
         blank=True,
         related_name='messages',
+    )
+    # Set on the note a student sends with a coffee chat request. The message
+    # shows as a request card (pending / accepted / declined) in Coffee Chats.
+    coffee_chat_request = models.OneToOneField(
+        'coffeechats.CoffeeChatRequest',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='card',
+    )
+    # "Delete message" is per person: it hides the message only for these users.
+    hidden_for = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name='hidden_messages',
     )
 
     class Meta:

@@ -31,13 +31,26 @@
 {% block content %}
 <div class="container px-0 pb-5">
 
-    <header class="mb-4">
-        <h1 class="page-title h2 mb-1">☕ Coffee chat with an upperclassman</h1>
-        <p class="text-muted mb-0">
-            Juniors and seniors who have opted in to share their internship and job experience.
-            Find someone in the field you're curious about and request a quick chat.
-        </p>
+    <header class="mb-4 d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h1 class="page-title h2 mb-1">☕ Coffee chat with an upperclassman</h1>
+            <p class="text-muted mb-0">
+                Juniors and seniors who have opted in to share their internship and job experience.
+                Find someone in the field you're curious about and request a quick chat.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'coffeechats:requests' %}" class="btn btn-outline-secondary">My requests{% if pending_for_me %} <span class="badge rounded-pill text-bg-danger">{{ pending_for_me }}</span>{% endif %}</a>
+            {% if is_mentor %}
+                <a href="{% url 'coffeechats:mentor_settings' %}" class="btn btn-eb">Manage mentoring</a>
+            {% elif can_mentor %}
+                <a href="{% url 'coffeechats:mentor_settings' %}" class="btn btn-eb">Become a mentor</a>
+            {% endif %}
+        </div>
     </header>
+    {% if not is_mentor and not can_mentor %}
+        <p class="small text-muted mb-4">Juniors and seniors can sign up as mentors here. Until then, you can request chats with anyone below.</p>
+    {% endif %}
 
     {% if user.is_authenticated %}
         <a class="btn btn-outline-secondary mb-4" href="{% url 'coffeechats:requests' %}">My coffee chat requests</a>
