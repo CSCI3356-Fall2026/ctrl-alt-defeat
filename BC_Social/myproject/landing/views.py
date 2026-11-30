@@ -13,8 +13,10 @@ from .navigation import remember_destination, consume_destination
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from events.models import Event
-from marketplace.models import Listing
 from clubs.models import Club
+from marketplace.models import Listing
+from django.utils import timezone
+from messaging.services import conversations_for, visible_messages
 
 CLIENT_SECRETS_FILE = os.path.join(settings.BASE_DIR, 'credentials.json')
 SCOPES = [
@@ -219,16 +221,25 @@ def profile(request):
 
 @login_required(login_url='home')
 def test(request):
-    """Authenticated home: navigation plus campus sections, not a live feed."""
-    upcoming_events = Event.objects.all()[:3]
+    """Show upcoming events and available marketplace items."""
+    upcoming_events = Event.objects.filter(date_time__gt=timezone.now())[:3]
     marketplace_highlights = (
-        Listing.objects.filter(is_sold=False).select_related("category")[:3]
+        Listing.objects.filter(is_sold=False).select_related("category").prefetch_related("photos")[:3]
     )
+    chats = conversations_for(request.user)
+    recent_messages = [chat for chat in chats if chat.category != "coffee_chats"][:3]
+    coffee_messages = [chat for chat in chats if chat.category == "coffee_chats"][:3]
+    for chat in recent_messages + coffee_messages:
+        chat.unread = visible_messages(chat, request.user).filter(recipient=request.user, is_read=False).count()
     return render(
         request,
         "landing/test.html",
         {
+            "recent_messages": recent_messages,
+            "coffee_messages": coffee_messages,
+            "attending_events": set(request.user.event_rsvps.values_list("event_id", flat=True)),
             "upcoming_events": upcoming_events,
+            "recent_clubs": Club.objects.order_by("-created_at", "-pk")[:3],
             "marketplace_highlights": marketplace_highlights,
         },
     )
