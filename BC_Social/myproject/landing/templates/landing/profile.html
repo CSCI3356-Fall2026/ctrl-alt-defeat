@@ -686,13 +686,15 @@
                 </form>
                 <dialog id="group-picker" class="group-picker" aria-labelledby="group-picker-title" aria-describedby="group-picker-description">
                     <h2 id="group-picker-title">Choose clubs</h2>
-                    <p id="group-picker-description">Sample options. Select any that interest you.</p>
+                    <p id="group-picker-description">Select any created clubs or teams that interest you.</p>
                     <div id="group-options" class="group-options"></div>
                     <button type="button" id="close-group-picker" class="submit-btn">Done</button>
                 </dialog>
             </section>
         </div>
     </div>
+{{ club_options|json_script:"club-options" }}
+{{ sport_options|json_script:"sport-options" }}
 <script>
     const interestsInput = document.getElementById('interests');
     const interestButtons = document.querySelectorAll('[data-interest]');
@@ -730,20 +732,22 @@
     const groupPicker = document.getElementById('group-picker');
     const groupOptions = document.getElementById('group-options');
     const groupPickerTitle = document.getElementById('group-picker-title');
-    const sampleGroups = [
+    const groups = [
         {
             button: 'add-club', list: 'club-list', input: 'clubs-input',
             title: 'Choose clubs',
-            options: ['Coding Club', 'Art Club', 'Debate Club', 'Music Club', 'Volunteer Club'],
+            options: JSON.parse(document.getElementById('club-options').textContent),
+            emptyMessage: 'No clubs have been created yet.',
         },
         {
             button: 'add-sport', list: 'sports-list', input: 'sports-input',
             title: 'Choose sports teams',
-            options: ['Basketball', 'Soccer', 'Football', 'Volleyball', 'Hockey'],
+            options: JSON.parse(document.getElementById('sport-options').textContent),
+            emptyMessage: 'No sports teams have been created yet.',
         },
     ];
 
-    sampleGroups.forEach(group => {
+    groups.forEach(group => {
         const input = document.getElementById(group.input);
         const list = document.getElementById(group.list);
         const selected = new Set(input.value.split(',').filter(Boolean));
@@ -769,6 +773,11 @@
         document.getElementById(group.button).addEventListener('click', () => {
             groupPickerTitle.textContent = group.title;
             groupOptions.replaceChildren();
+            if (!group.options.length) {
+                const message = document.createElement('p');
+                message.textContent = group.emptyMessage;
+                groupOptions.append(message);
+            }
             group.options.forEach(name => {
                 const label = document.createElement('label');
                 label.className = 'group-option';
