@@ -14,6 +14,7 @@
         }
 
         .eb-shell {
+            position: relative;
             display: flex;
             align-items: stretch;
             min-height: 100vh;
@@ -108,7 +109,35 @@
         .eb-main {
             flex: 1 1 auto;
             min-width: 0;
-            padding: 40px 36px 56px;
+            padding: 88px 36px 56px;
+        }
+
+        .eb-profile-link {
+            position: absolute;
+            top: 24px;
+            right: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid #e6e1dc;
+            border-radius: 50%;
+            background: #fff;
+            color: #981b1e;
+            text-decoration: none;
+        }
+
+        .eb-profile-link:hover,
+        .eb-profile-link[aria-current="page"] {
+            background: #f3e3e3;
+            color: #7a1518;
+            border-color: #981b1e;
+        }
+
+        .eb-profile-link:focus-visible {
+            outline: 3px solid #981b1e;
+            outline-offset: 3px;
         }
 
         .eb-kicker {
@@ -185,6 +214,16 @@
         }
 
         @media (max-width: 760px) {
+            .eb-profile-link {
+                top: 16px;
+                right: 16px;
+            }
+
+            .eb-brand,
+            .eb-signed-in {
+                padding-right: 60px;
+            }
+
             .eb-shell {
                 flex-direction: column;
             }
@@ -224,6 +263,14 @@
 </head>
 <body class="eb-app">
     <div class="eb-shell">
+        {% if user.is_authenticated %}
+            <a class="eb-profile-link" href="{% url 'profile' %}" aria-label="My Profile" title="My Profile"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+                </svg>
+            </a>
+        {% endif %}
         {% include "landing/includes/sidebar.html" %}
         <main class="eb-main">
             {% if messages %}

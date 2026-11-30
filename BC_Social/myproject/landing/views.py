@@ -14,6 +14,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from events.models import Event
 from marketplace.models import Listing
+from clubs.models import Club
 
 CLIENT_SECRETS_FILE = os.path.join(settings.BASE_DIR, 'credentials.json')
 SCOPES = [
@@ -184,6 +185,9 @@ def profile(request):
     mentor = MentorProfile.objects.filter(user=request.user).first()
     eligible = str(profile.class_year) in {str(current_senior_class_year()), str(current_senior_class_year() + 1)}
     context = {"profile": profile, "user": request.user, "mentor": mentor, "mentor_eligible": eligible}
+    groups = list(Club.objects.order_by('name').values('name', 'category'))
+    context['club_options'] = [group['name'] for group in groups if group['category'] != 'sports']
+    context['sport_options'] = [group['name'] for group in groups if group['category'] == 'sports']
 
     if request.method == 'POST':
         profile.class_year = request.POST.get('class_year')

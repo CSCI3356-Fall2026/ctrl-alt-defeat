@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
+from clubs.models import Club
 
 from .models import UserProfile
 from .views import is_bc_email
@@ -21,6 +22,28 @@ class ProfileGroupsTests(TestCase):
             class_year='2027', major='Computer Science',
         )
         self.client.force_login(self.user)
+
+    def test_picker_options_only_include_created_clubs_in_their_category(self):
+        other_user = User.objects.create_user(username='club-creator@bc.edu')
+        for name, category in [('Robotics Society', 'academic'), ('Running Team', 'sports')]:
+            Club.objects.create(name=name, category=category, creator=other_user)
+
+        response = self.client.get(reverse('profile'))
+        self.assertEqual(response.context['club_options'], ['Robotics Society'])
+        self.assertEqual(response.context['sport_options'], ['Running Team'])
+        self.assertContains(response, 'Robotics Society')
+        self.assertContains(response, 'Running Team')
+        self.assertNotContains(response, 'Coding Club')
+        self.assertNotContains(response, 'Basketball')
+
+        Club.objects.filter(name='Running Team').delete()
+        response = self.client.get(reverse('profile'))
+        self.assertEqual(response.context['sport_options'], [])
+
+    def test_picker_options_are_empty_when_no_clubs_exist(self):
+        response = self.client.get(reverse('profile'))
+        self.assertEqual(response.context['club_options'], [])
+        self.assertEqual(response.context['sport_options'], [])
 
     def test_groups_survive_save_and_reopen_and_can_be_cleared(self):
         response = self.client.post(reverse('profile'), {
