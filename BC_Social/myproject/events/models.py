@@ -1,3 +1,4 @@
+
 from django.conf import settings
 from django.db import models
 
@@ -7,12 +8,21 @@ class Event(models.Model):
     date_time = models.DateTimeField()
     location = models.CharField(max_length=255)
     description = models.TextField()
+
+    image = models.ImageField(
+        upload_to="events/photos/",
+        blank=True,
+    )
+
     creator = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="created_events",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     class Meta:
         ordering = ["date_time"]
@@ -27,12 +37,16 @@ class RSVP(models.Model):
         on_delete=models.CASCADE,
         related_name="rsvps",
     )
+
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="event_rsvps",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     class Meta:
         constraints = [

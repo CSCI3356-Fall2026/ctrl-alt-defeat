@@ -1,23 +1,162 @@
-{% extends "landing/base_app.html" %}
 
-{% block title %}{% if editing %}Edit event{% else %}Create event{% endif %} · Eagle Bridge{% endblock %}
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}
+{% if editing %}Edit Event{% else %}Create Event{% endif %}
+| Eagle Bridge
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet"
+      href="{% static 'events/style.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>{% if editing %}Edit event{% else %}Create event{% endif %}</h1>
-<p class="eb-intro">Title, start time, location, and description are required. Times are saved in UTC.</p>
-<form method="post" class="card eb-panel" style="height: auto; max-width: 40rem;">
-    <div class="card-body">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        {% for field in form %}
-            <div class="mb-3">
-                {{ field.label_tag }}
-                {{ field }}
-                <div class="text-danger">{{ field.errors }}</div>
-            </div>
-        {% endfor %}
-        <button type="submit" class="btn btn-dark">{% if editing %}Save changes{% else %}Post event{% endif %}</button>
-        <a class="btn btn-link" href="{% if editing %}{% url 'events:detail' event.pk %}{% else %}{% url 'events:list' %}{% endif %}">Cancel</a>
+<div class="events-page">
+
+    {% if editing %}
+        <a href="{% url 'events:detail' event.pk %}"
+           class="events-back">
+            ← Back to Event
+        </a>
+    {% else %}
+        <a href="{% url 'events:list' %}"
+           class="events-back">
+            ← Back to Events
+        </a>
+    {% endif %}
+
+    <div class="events-header">
+        <div>
+            <p class="eb-kicker">Campus Life</p>
+
+            <h1>
+                {% if editing %}
+                    Edit Event
+                {% else %}
+                    Create an Event
+                {% endif %}
+            </h1>
+
+            <p class="events-subtitle">
+                {% if editing %}
+                    Update your event details.
+                {% else %}
+                    Share an event with other
+                    Boston College students.
+                {% endif %}
+            </p>
+        </div>
     </div>
-</form>
+
+    <div class="events-form-panel">
+
+        <form method="post"
+              enctype="multipart/form-data"
+              class="events-form">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="events-form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="events-field">
+                <label for="{{ form.title.id_for_label }}">
+                    Event Title *
+                </label>
+
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="events-field">
+                <label for="{{ form.date_time.id_for_label }}">
+                    Date and Time *
+                </label>
+
+                {{ form.date_time }}
+                {{ form.date_time.errors }}
+
+                <p class="events-help">
+                    Enter the event's Boston local time.
+                    Eastern Time (EST/EDT) is handled
+                    automatically.
+                </p>
+            </div>
+
+            <div class="events-field">
+                <label for="{{ form.location.id_for_label }}">
+                    Location *
+                </label>
+
+                {{ form.location }}
+                {{ form.location.errors }}
+            </div>
+
+            <div class="events-field">
+                <label for="{{ form.description.id_for_label }}">
+                    Description *
+                </label>
+
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            {% if editing and event.image %}
+                <div class="events-field">
+                    <label>Current Event Photo</label>
+
+                    <img
+                        src="{{ event.image.url }}"
+                        alt="{{ event.title }} poster"
+                        class="events-form-preview"
+                    >
+                </div>
+            {% endif %}
+
+            <div class="events-field">
+                <label for="{{ form.image.id_for_label }}">
+                    Event Photo (Optional)
+                </label>
+
+                {{ form.image }}
+                {{ form.image.errors }}
+
+                <p class="events-help">
+                    Upload an event poster or photo.
+                    JPEG, PNG, or WebP. Maximum 5 MB.
+                </p>
+            </div>
+
+            <div class="events-form-actions">
+
+                {% if editing %}
+                    <a href="{% url 'events:detail' event.pk %}"
+                       class="events-btn events-btn-outline">
+                        Cancel
+                    </a>
+                {% else %}
+                    <a href="{% url 'events:list' %}"
+                       class="events-btn events-btn-outline">
+                        Cancel
+                    </a>
+                {% endif %}
+
+                <button type="submit"
+                        class="events-btn events-btn-primary">
+                    {% if editing %}
+                        Save Changes
+                    {% else %}
+                        Create Event
+                    {% endif %}
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
 {% endblock %}
