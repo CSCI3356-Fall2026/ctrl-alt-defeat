@@ -1,20 +1,98 @@
-{% if status == "connected" %}
-    <a class="btn btn-dark eb-msg-btn" href="{% url 'messaging_conversation' other.pk %}{% if listing %}?listing={{ listing.pk }}{% endif %}">{{ label }}</a>
+
+{% if listing %}
+
+    {% if other and request.user.is_authenticated and request.user.pk != other.pk %}
+
+        {% if listing.seller_id == other.pk and not listing.is_sold %}
+
+            <a
+                class="btn btn-dark eb-msg-btn"
+                href="{% url 'messaging_conversation' other.pk %}?category=marketplace&amp;listing={{ listing.pk }}"
+            >
+                {{ label }}
+            </a>
+
+            <p class="small text-muted mt-1 mb-0">
+                You can contact the seller directly.
+                A connection request is not required.
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+{% elif status == "connected" %}
+
+    <a
+        class="btn btn-dark eb-msg-btn"
+        href="{% url 'messaging_conversation' other.pk %}"
+    >
+        {{ label }}
+    </a>
+
 {% elif status == "request_sent" %}
-    <button type="button" class="btn btn-outline-secondary eb-msg-btn" disabled>Request sent</button>
-    <p class="small text-muted mt-1 mb-0">You can message once they accept.</p>
+
+    <button
+        type="button"
+        class="btn btn-outline-secondary eb-msg-btn"
+        disabled
+    >
+        Request sent
+    </button>
+
+    <p class="small text-muted mt-1 mb-0">
+        You can message once they accept.
+    </p>
+
 {% elif status == "request_received" %}
-    <form method="post" action="{% url 'connections:accept' connection.pk %}" class="d-inline">
+
+    <form
+        method="post"
+        action="{% url 'connections:accept' connection.pk %}"
+        class="d-inline"
+    >
         {% csrf_token %}
-        <input type="hidden" name="next" value="{{ next }}">
-        <button type="submit" class="btn btn-dark eb-msg-btn">Accept request</button>
+
+        <input
+            type="hidden"
+            name="next"
+            value="{{ next }}"
+        >
+
+        <button
+            type="submit"
+            class="btn btn-dark eb-msg-btn"
+        >
+            Accept request
+        </button>
     </form>
+
 {% elif status == "not_connected" %}
-    <form method="post" action="{% url 'connections:send_request' other.pk %}" class="d-inline">
+
+    <form
+        method="post"
+        action="{% url 'connections:send_request' other.pk %}"
+        class="d-inline"
+    >
         {% csrf_token %}
-        <input type="hidden" name="next" value="{{ next }}">
-        {% if listing %}<input type="hidden" name="listing" value="{{ listing.pk }}">{% endif %}
-        <button type="submit" class="btn btn-dark eb-msg-btn">{{ label }}</button>
+
+        <input
+            type="hidden"
+            name="next"
+            value="{{ next }}"
+        >
+
+        <button
+            type="submit"
+            class="btn btn-dark eb-msg-btn"
+        >
+            Connect
+        </button>
     </form>
-    <p class="small text-muted mt-1 mb-0">Sends a connection request. You can message once they accept.</p>
+
+    <p class="small text-muted mt-1 mb-0">
+        Send a connection request to enable
+        personal messaging.
+    </p>
+
 {% endif %}
