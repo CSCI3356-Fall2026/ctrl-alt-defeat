@@ -1,21 +1,124 @@
-{% extends "landing/base_app.html" %}
 
-{% block title %}Events · Eagle Bridge{% endblock %}
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}Events | Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet"
+      href="{% static 'events/style.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>Events</h1>
-<p class="eb-intro">Campus events are listed by start time. Times are UTC.</p>
-<p><a class="btn btn-dark" href="{% url 'events:create' %}">Create event</a></p>
+<div class="events-page">
 
-{% for event in events %}
-    <article class="card eb-panel mb-3" style="height: auto;">
-        <div class="card-body">
-            <h2><a href="{% url 'events:detail' event.pk %}">{{ event.title }}</a></h2>
-            <p class="mb-1">{{ event.date_time|date:"N j, Y, P" }} UTC</p>
-            <p class="mb-0">{{ event.location }}</p>
+    <div class="events-header">
+        <div>
+            <p class="eb-kicker">Campus Life</p>
+            <h1>Campus Events</h1>
+            <p class="events-subtitle">
+                Discover events, meet other students,
+                and get involved at Boston College.
+            </p>
         </div>
-    </article>
-{% empty %}
-    <p class="eb-empty">No events have been posted yet.</p>
-{% endfor %}
+
+        <a href="{% url 'events:create' %}"
+           class="events-btn events-btn-primary">
+            + Create Event
+        </a>
+    </div>
+
+    <div class="events-section-heading">
+        <div>
+            <h2>Explore Events</h2>
+            <p>Find something happening around campus.</p>
+        </div>
+    </div>
+
+    <div class="events-grid">
+
+        {% for event in events %}
+
+            <article class="events-card">
+
+                {% if event.image %}
+                    <a href="{% url 'events:detail' event.pk %}">
+                        <img
+                            src="{{ event.image.url }}"
+                            alt="Poster for {{ event.title }}"
+                            class="events-card-image"
+                        >
+                    </a>
+                {% endif %}
+
+                <div class="events-card-top">
+                    <span class="events-tag">
+                        Campus Event
+                    </span>
+
+                    <span class="events-date-badge">
+                        {{ event.date_time|date:"M d" }}
+                    </span>
+                </div>
+
+                <h3 class="events-card-title">
+                    <a href="{% url 'events:detail' event.pk %}">
+                        {{ event.title }}
+                    </a>
+                </h3>
+
+                <div class="events-card-info">
+                    <p>
+                        <span class="events-info-icon">📅</span>
+                        {{ event.date_time|date:"F j, Y" }}
+                    </p>
+
+                    <p>
+                        <span class="events-info-icon">🕒</span>
+                        {{ event.date_time|date:"g:i A" }}
+                        ET
+                    </p>
+
+                    <p>
+                        <span class="events-info-icon">📍</span>
+                        {{ event.location }}
+                    </p>
+                </div>
+
+                <p class="events-description">
+                    {{ event.description|truncatewords:24 }}
+                </p>
+
+                <div class="events-card-footer">
+                    <span class="events-organizer">
+                        By {{ event.creator.get_full_name|default:event.creator.username }}
+                    </span>
+
+                    <a href="{% url 'events:detail' event.pk %}"
+                       class="events-card-link">
+                        View Details →
+                    </a>
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="events-empty">
+                <div class="events-empty-icon">📅</div>
+                <h2>No events yet</h2>
+                <p>
+                    Be the first to create a campus event.
+                </p>
+
+                <a href="{% url 'events:create' %}"
+                   class="events-btn events-btn-primary">
+                    Create Event
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
 {% endblock %}

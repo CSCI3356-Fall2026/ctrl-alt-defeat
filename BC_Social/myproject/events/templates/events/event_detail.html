@@ -1,48 +1,216 @@
-{% extends "landing/base_app.html" %}
 
-{% block title %}{{ event.title }} · Eagle Bridge{% endblock %}
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} | Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet"
+      href="{% static 'events/style.css' %}">
+{% endblock %}
 
 {% block content %}
-<p class="eb-kicker">Campus event</p>
-<h1>{{ event.title }}</h1>
-<p>{{ event.date_time|date:"N j, Y, P" }} UTC</p>
-<p>{{ event.location }}</p>
-<p>Organizer: {{ event.creator.get_full_name|default:"BC student" }}</p>
-<div class="eb-intro" style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ event.description }}</div>
+<div class="events-page">
 
-<section class="card eb-panel mb-4" style="height: auto;" aria-labelledby="connections-attending">
-    <div class="card-body">
-        <h2 id="connections-attending">Connections attending</h2>
-        {% for student in attending_connections %}
-            <p class="eb-item mb-0">{{ student.get_full_name|default:"BC student" }}</p>
-        {% empty %}
-            <p class="eb-empty mb-0">None of your accepted connections have RSVP'd.</p>
-        {% endfor %}
+    <a href="{% url 'events:list' %}"
+       class="events-back">
+        ← Back to Events
+    </a>
+
+    <div class="events-detail-header">
+        <span class="events-tag">Campus Event</span>
+
+        <h1>{{ event.title }}</h1>
+
+        <p class="events-subtitle">
+            Organized by
+            {{ event.creator.get_full_name|default:event.creator.username }}
+        </p>
     </div>
-</section>
 
-{% if user_rsvp %}
-    <p>You are attending.</p>
-    <form method="post" action="{% url 'events:cancel_rsvp' event.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline-dark">Cancel RSVP</button>
-    </form>
-{% elif rsvp_open %}
-    <form method="post" action="{% url 'events:rsvp' event.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-dark">RSVP</button>
-    </form>
-{% else %}
-    <p class="eb-note">RSVP is closed because this event has started.</p>
-{% endif %}
+    {% if event.image %}
+        <div class="events-detail-photo">
+            <img
+                src="{{ event.image.url }}"
+                alt="{{ event.title }} event poster"
+            >
+        </div>
+    {% endif %}
 
-{% if is_creator %}
-    <p class="mt-4">
-        <a class="btn btn-outline-dark" href="{% url 'events:edit' event.pk %}">Edit event</a>
-    </p>
-    <form method="post" action="{% url 'events:delete' event.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline-danger">Delete event</button>
-    </form>
-{% endif %}
+    <div class="events-detail-layout">
+
+        <div class="events-detail-main">
+
+            <section class="events-panel">
+                <h2>About This Event</h2>
+
+                <p class="events-full-description">
+                    {{ event.description|linebreaksbr }}
+                </p>
+            </section>
+
+            <section class="events-panel">
+                <h2>Connections Attending</h2>
+
+                <p class="events-help">
+                    See which of your accepted connections
+                    have RSVP'd to this event.
+                </p>
+
+                <div class="events-attendees">
+
+                    {% for student in attending_connections %}
+                        <div class="events-attendee">
+
+                            <div class="events-avatar">
+                                {{ student.first_name|first|default:"B"|upper }}
+                            </div>
+
+                            <span>
+                                {{ student.get_full_name|default:student.username }}
+                            </span>
+
+                            <span class="events-attending-label">
+                                Attending
+                            </span>
+                        </div>
+
+                    {% empty %}
+                        <div class="events-no-connections">
+                            <p>
+                                None of your accepted connections
+                                have RSVP'd yet.
+                            </p>
+                        </div>
+                    {% endfor %}
+
+                </div>
+            </section>
+        </div>
+
+        <aside class="events-detail-sidebar">
+
+            <div class="events-panel">
+                <h2>Event Details</h2>
+
+                <div class="events-detail-item">
+                    <span class="events-detail-icon">📅</span>
+
+                    <div>
+                        <strong>Date</strong>
+                        <p>{{ event.date_time|date:"F j, Y" }}</p>
+                    </div>
+                </div>
+
+                <div class="events-detail-item">
+                    <span class="events-detail-icon">🕒</span>
+
+                    <div>
+                        <strong>Time</strong>
+                        <p>
+                            {{ event.date_time|date:"g:i A" }} ET
+                        </p>
+                    </div>
+                </div>
+
+                <div class="events-detail-item">
+                    <span class="events-detail-icon">📍</span>
+
+                    <div>
+                        <strong>Location</strong>
+                        <p>{{ event.location }}</p>
+                    </div>
+                </div>
+
+                <div class="events-detail-item">
+                    <span class="events-detail-icon">👤</span>
+
+                    <div>
+                        <strong>Organizer</strong>
+                        <p>
+                            {{ event.creator.get_full_name|default:event.creator.username }}
+                        </p>
+                    </div>
+                </div>
+
+                <hr class="events-divider">
+
+                <div class="events-rsvp-section">
+
+                    {% if user_rsvp %}
+
+                        <div class="events-rsvp-success">
+                            ✓ You are attending this event.
+                        </div>
+
+                        <form method="post"
+                              action="{% url 'events:cancel_rsvp' event.pk %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="events-btn events-btn-outline events-btn-full">
+                                Cancel RSVP
+                            </button>
+                        </form>
+
+                    {% elif rsvp_open %}
+
+                        <p class="events-help">
+                            Interested in attending?
+                            RSVP to save your spot.
+                        </p>
+
+                        <form method="post"
+                              action="{% url 'events:rsvp' event.pk %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="events-btn events-btn-primary events-btn-full">
+                                RSVP to Event
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <div class="events-rsvp-closed">
+                            RSVP is closed because
+                            this event has already started.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+            {% if is_creator %}
+                <div class="events-panel events-management">
+                    <h2>Manage Your Event</h2>
+
+                    <p class="events-help">
+                        As the organizer, you can edit
+                        or delete this event.
+                    </p>
+
+                    <a href="{% url 'events:edit' event.pk %}"
+                       class="events-btn events-btn-outline events-btn-full">
+                        Edit Event
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'events:delete' event.pk %}"
+                          onsubmit="return confirm('Are you sure you want to delete this event?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="events-btn events-btn-danger events-btn-full">
+                            Delete Event
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+        </aside>
+    </div>
+</div>
 {% endblock %}

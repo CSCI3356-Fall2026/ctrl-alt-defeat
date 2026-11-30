@@ -1,51 +1,225 @@
+
 {% extends "landing/base_app.html" %}
 {% load static %}
-{% block title %}Messaging · Eagle Bridge{% endblock %}
-{% block extra_head %}{% include 'messaging/includes/styles.html' %}{% endblock %}
+
+{% block title %}
+Messaging · Eagle Bridge
+{% endblock %}
+
+{% block extra_head %}
+{% include 'messaging/includes/styles.html' %}
+{% endblock %}
+
 {% block content %}
+
 <h1>Messaging</h1>
-<p class="eb-intro">Keep your connections, marketplace conversations, and coffee chats organized. Open a conversation to see replies update automatically.</p>
+
+<p class="eb-intro">
+    Keep your connections, Marketplace conversations,
+    and Coffee Chats organized. Open a conversation
+    to see replies update automatically.
+</p>
+
 {% if connection_requests %}
-<a class="msg-banner" href="{% url 'connections:index' %}">
-    You have {{ connection_requests }} connection request{{ connection_requests|pluralize }} waiting. <strong>Review →</strong>
-</a>
+
+    <a
+        class="msg-banner"
+        href="{% url 'connections:index' %}"
+    >
+        You have {{ connection_requests }}
+        connection request{{ connection_requests|pluralize }}
+        waiting.
+
+        <strong>Review →</strong>
+    </a>
+
 {% endif %}
+
 {% include 'messaging/includes/tabs.html' %}
+
 <div class="msg-shell">
+
     {% include 'messaging/includes/conversations.html' %}
+
     <section class="msg-panel">
-        {% if category == 'coffee_chats' %}
-        <div class="msg-panel-heading"><h2>Coffee chats</h2></div>
-        <div class="msg-empty">
-            <p>Requests you send or receive show up on the left as soon as they're sent, marked <strong>Pending</strong>. Messaging opens once the mentor accepts.</p>
-            <p><a href="{% url 'coffeechats:mentor_list' %}">Find a mentor</a> · <a href="{% url 'coffeechats:requests' %}">All coffee chat requests</a></p>
-        </div>
-        {% else %}
-        <div class="msg-panel-heading">
-            <h2>New message</h2>
-            <p class="msg-preview">{% if category == 'marketplace' %}Pick a connection to talk about a listing, or use <a href="{% url 'marketplace_home' %}">Contact Seller</a> on any listing.{% else %}Pick one of your connections to start a conversation.{% endif %}</p>
-        </div>
-        <div class="p-3 border-bottom">
-            <label for="people-filter" class="visually-hidden">Find a connection</label>
-            <input type="search" id="people-filter" class="form-control" placeholder="Search your connections" autocomplete="off">
-        </div>
-        <ul class="msg-people" id="people-list">
-            {% for person in people %}
-            <li data-name="{{ person.get_full_name|lower }} {{ person.email|lower }}">
-                <a class="msg-person" href="{% url 'messaging_conversation' person.pk %}{% if category != 'connections' %}?category={{ category }}{% endif %}">
-                    <span class="msg-avatar">{{ person.first_name|default:person.username|slice:':1'|upper }}{{ person.last_name|slice:':1'|upper }}</span>
-                    <div class="msg-person-body"><strong>{{ person.get_full_name|default:person.username }}</strong><p class="msg-preview">{{ person.email }}</p></div>
-                    <span class="msg-start">Message</span>
+
+        {% if category == "coffee_chats" %}
+
+            <div class="msg-panel-heading">
+                <h2>Coffee Chats</h2>
+            </div>
+
+            <div class="msg-empty">
+
+                <p>
+                    Coffee Chat requests appear in this tab.
+                    Messaging becomes available when the
+                    request is accepted and connection
+                    permissions are satisfied.
+                </p>
+
+                <p>
+                    <a href="{% url 'coffeechats:mentor_list' %}">
+                        Find a mentor
+                    </a>
+
+                    ·
+
+                    <a href="{% url 'coffeechats:requests' %}">
+                        All Coffee Chat requests
+                    </a>
+                </p>
+
+            </div>
+
+        {% elif category == "marketplace" %}
+
+            <div class="msg-panel-heading">
+                <h2>Marketplace Messages</h2>
+
+                <p class="msg-preview">
+                    Conversations about buying and selling
+                    items appear in this tab.
+                </p>
+            </div>
+
+            <div class="msg-empty">
+
+                <p>
+                    To contact a seller, open an available
+                    Marketplace listing and click
+                    <strong>Contact Seller</strong>.
+                </p>
+
+                <p>
+                    You do not need to be connected with
+                    the seller to send a Marketplace message.
+                </p>
+
+                <p>
+                    Once you've sent a message, your
+                    conversation will appear in the list
+                    on the left.
+                </p>
+
+                <a
+                    href="{% url 'marketplace_home' %}"
+                    class="btn btn-dark"
+                >
+                    Browse Marketplace
                 </a>
-            </li>
-            {% empty %}
-            <li class="msg-empty">You aren't connected with anyone yet. <a href="{% url 'connections:index' %}">Find people to connect with</a>.</li>
-            {% endfor %}
-        </ul>
-        <p class="msg-empty" id="people-none" hidden>No connections match your search.</p>
-        <p class="msg-preview px-3 pb-3">Only accepted connections can message each other. <a href="{% url 'connections:index' %}">Find people</a></p>
+
+            </div>
+
+        {% else %}
+
+            <div class="msg-panel-heading">
+                <h2>New Personal Message</h2>
+
+                <p class="msg-preview">
+                    Choose one of your accepted connections
+                    to start a conversation.
+                </p>
+            </div>
+
+            <div class="p-3 border-bottom">
+
+                <label
+                    for="people-filter"
+                    class="visually-hidden"
+                >
+                    Find a connection
+                </label>
+
+                <input
+                    type="search"
+                    id="people-filter"
+                    class="form-control"
+                    placeholder="Search your connections"
+                    autocomplete="off"
+                >
+
+            </div>
+
+            <ul
+                class="msg-people"
+                id="people-list"
+            >
+
+                {% for person in people %}
+
+                    <li
+                        data-name="{{ person.get_full_name|lower }} {{ person.email|lower }}"
+                    >
+
+                        <a
+                            class="msg-person"
+                            href="{% url 'messaging_conversation' person.pk %}"
+                        >
+
+                            <span class="msg-avatar">
+                                {{ person.first_name|default:person.username|slice:':1'|upper }}{{ person.last_name|slice:':1'|upper }}
+                            </span>
+
+                            <div class="msg-person-body">
+                                <strong>
+                                    {{ person.get_full_name|default:person.username }}
+                                </strong>
+
+                                <p class="msg-preview">
+                                    {{ person.email }}
+                                </p>
+                            </div>
+
+                            <span class="msg-start">
+                                Message
+                            </span>
+
+                        </a>
+
+                    </li>
+
+                {% empty %}
+
+                    <li class="msg-empty">
+                        You aren't connected with
+                        anyone yet.
+
+                        <a href="{% url 'connections:index' %}">
+                            Find people to connect with
+                        </a>.
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+            <p
+                class="msg-empty"
+                id="people-none"
+                hidden
+            >
+                No connections match your search.
+            </p>
+
+            <p class="msg-preview px-3 pb-3">
+                Only accepted connections can
+                send personal messages.
+
+                <a href="{% url 'connections:index' %}">
+                    Find people
+                </a>
+            </p>
+
         {% endif %}
+
     </section>
+
 </div>
-<script src="{% static 'messaging/chat.js' %}" defer></script>
+
+<script
+    src="{% static 'messaging/chat.js' %}"
+    defer
+></script>
+
 {% endblock %}

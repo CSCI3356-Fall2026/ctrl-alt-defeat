@@ -1,0 +1,618 @@
+
+/* Eagle Bridge - Events Page */
+
+.events-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #282323;
+}
+
+/* Header */
+
+.events-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 34px;
+}
+
+.events-header h1,
+.events-detail-header h1 {
+    margin: 0 0 10px;
+    color: #252020;
+    font-weight: 700;
+}
+
+.events-subtitle {
+    margin: 0;
+    max-width: 650px;
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Buttons */
+
+.events-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.events-btn-primary {
+    background: #981b1e;
+    color: white;
+    border-color: #981b1e;
+}
+
+.events-btn-primary:hover {
+    background: #781518;
+    color: white;
+}
+
+.events-btn-outline {
+    background: white;
+    color: #981b1e;
+    border-color: #d5b7b7;
+}
+
+.events-btn-outline:hover {
+    background: #fbf0f0;
+    color: #781518;
+}
+
+.events-btn-danger {
+    color: #b4232c;
+    background: white;
+    border-color: #e6b4b8;
+}
+
+.events-btn-danger:hover {
+    background: #fff0f0;
+    color: #9a1922;
+}
+
+.events-btn-full {
+    width: 100%;
+}
+
+.events-page .events-btn:focus-visible,
+.events-page a:focus-visible,
+.events-page input:focus-visible,
+.events-page textarea:focus-visible {
+    outline: 3px solid #b65b5e;
+    outline-offset: 2px;
+}
+
+/* Section Heading */
+
+.events-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.events-section-heading h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.events-section-heading p {
+    color: #777;
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Event Cards */
+
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.events-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #eae4df;
+    border-radius: 15px;
+    padding: 24px;
+    min-width: 0;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.035);
+    transition: box-shadow 0.15s ease;
+}
+
+.events-card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+}
+
+.events-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.events-tag {
+    display: inline-flex;
+    align-items: center;
+    background: #f8eaea;
+    color: #981b1e;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.events-date-badge {
+    font-size: 12px;
+    color: #777;
+    background: #f7f5f2;
+    padding: 6px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.events-card-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0 0 16px;
+}
+
+.events-card-title a {
+    color: #282323;
+    text-decoration: none;
+}
+
+.events-card-title a:hover {
+    color: #981b1e;
+}
+
+.events-card-info {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 18px;
+}
+
+.events-card-info p {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 0;
+    color: #555;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.events-info-icon {
+    flex: 0 0 22px;
+    text-align: center;
+}
+
+.events-description {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 22px;
+    overflow-wrap: anywhere;
+}
+
+.events-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 17px;
+    margin-top: auto;
+    border-top: 1px solid #eee;
+}
+
+.events-organizer {
+    color: #777;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.events-card-link {
+    color: #981b1e;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.events-card-link:hover {
+    text-decoration: underline;
+}
+
+/* Empty State */
+
+.events-empty {
+    grid-column: 1 / -1;
+    background: white;
+    border: 1px solid #eae4df;
+    border-radius: 15px;
+    padding: 55px 25px;
+    text-align: center;
+}
+
+.events-empty-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.events-empty h2 {
+    margin-bottom: 10px;
+    font-size: 21px;
+}
+
+.events-empty p {
+    color: #666;
+    margin-bottom: 22px;
+}
+
+/* Back Link */
+
+.events-back {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: #981b1e;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.events-back:hover {
+    color: #781518;
+    text-decoration: underline;
+}
+
+/* Detail Page */
+
+.events-detail-header {
+    margin-bottom: 28px;
+}
+
+.events-detail-header .events-tag {
+    margin-bottom: 14px;
+}
+
+.events-detail-header h1 {
+    overflow-wrap: anywhere;
+}
+
+.events-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.events-detail-main,
+.events-detail-sidebar {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.events-panel {
+    background: white;
+    border: 1px solid #eae4df;
+    border-radius: 15px;
+    padding: 26px;
+    min-width: 0;
+}
+
+.events-panel h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 18px;
+}
+
+.events-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.events-full-description {
+    color: #555;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.events-help {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.55;
+    margin-bottom: 17px;
+}
+
+.events-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.events-detail-icon {
+    font-size: 19px;
+    line-height: 1.4;
+}
+
+.events-detail-item strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #333;
+}
+
+.events-detail-item p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.events-divider {
+    border: 0;
+    border-top: 1px solid #e7e2dd;
+    margin: 24px 0;
+}
+
+/* RSVP */
+
+.events-rsvp-section form {
+    margin: 0;
+}
+
+.events-rsvp-success {
+    color: #216b42;
+    background: #eaf6ed;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.events-rsvp-closed {
+    color: #777;
+    background: #f5f3f1;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Attending Connections */
+
+.events-attendees {
+    display: grid;
+    gap: 12px;
+}
+
+.events-attendee {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid #f0edeb;
+}
+
+.events-avatar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 50%;
+    background: #f2e2e3;
+    color: #981b1e;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.events-attendee > span:nth-child(2) {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.events-attending-label {
+    color: #257246;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.events-no-connections {
+    background: #f8f7f5;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+.events-no-connections p {
+    color: #777;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Creator Management */
+
+.events-management .events-btn {
+    margin-top: 9px;
+}
+
+.events-management form {
+    margin: 0;
+}
+
+/* Create/Edit Event Form */
+
+.events-form-panel {
+    max-width: 750px;
+    background: white;
+    border: 1px solid #eae4df;
+    border-radius: 15px;
+    padding: 30px;
+}
+
+.events-form {
+    display: grid;
+    gap: 22px;
+}
+
+.events-field label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    color: #333;
+    font-weight: 700;
+}
+
+.events-field .form-control {
+    display: block;
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #d7d1cd;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    color: #282323;
+}
+
+.events-field .form-control:focus {
+    border-color: #981b1e;
+    box-shadow: 0 0 0 3px rgba(152, 27, 30, 0.1);
+}
+
+.events-field textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.events-field .events-help {
+    margin: 8px 0 0;
+}
+
+.events-field-error,
+.events-form-errors {
+    color: #a52129;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.events-form-errors {
+    background: #fff0f1;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.events-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid #eee;
+    padding-top: 22px;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 1050px) {
+    .events-detail-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 850px) {
+    .events-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .events-header {
+        align-items: stretch;
+    }
+
+    .events-header > .events-btn {
+        width: 100%;
+    }
+
+    .events-card,
+    .events-panel,
+    .events-form-panel {
+        padding: 20px;
+    }
+
+    .events-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .events-form-actions .events-btn {
+        width: 100%;
+    }
+}
+
+/* Event Photos */
+
+.events-card-image {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.events-detail-photo {
+    margin-bottom: 26px;
+    border: 1px solid #eae4df;
+    border-radius: 15px;
+    background: white;
+    padding: 12px;
+    text-align: center;
+}
+
+.events-detail-photo img {
+    display: block;
+    max-width: 100%;
+    max-height: 440px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    object-fit: contain;
+    border-radius: 9px;
+}
+
+.events-form-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 220px;
+    width: auto;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
