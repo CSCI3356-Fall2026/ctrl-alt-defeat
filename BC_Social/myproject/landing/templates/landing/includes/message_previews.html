@@ -1,0 +1,9 @@
+{% load tz %}
+{% for chat in chats %}
+<article class="eb-item">
+    <h3><a href="{% url 'messaging_conversation' chat.other.pk %}?category={{ chat.category }}" style="color:inherit">{{ chat.other.get_full_name|default:chat.other.username }}</a>{% if chat.unread %} <span class="badge text-bg-danger">{{ chat.unread }} new</span>{% endif %}</h3>
+    <small class="text-muted">{{ chat.get_category_display }} · {{ chat.last_message.timestamp|timezone:"America/New_York"|date:"M j, g:i A" }}</small>
+    {% if chat.last_message.coffee_chat_request %}<p><strong>{{ chat.last_message.coffee_chat_request.get_status_display }} request</strong></p>{% endif %}
+    <p style="overflow-wrap:anywhere">{% if chat.last_message.sender_id == user.pk %}You: {% endif %}{{ chat.last_message.content|truncatechars:85 }}</p>
+</article>
+{% empty %}<p class="eb-empty mt-3 mb-0">{{ empty_text }}</p>{% endfor %}

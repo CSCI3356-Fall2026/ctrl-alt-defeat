@@ -1,4 +1,5 @@
 {% extends "landing/base_app.html" %}
+{% load tz %}
 
 {% block title %}Home · Eagle Bridge{% endblock %}
 
@@ -7,9 +8,7 @@
     <p class="eb-kicker">Campus activity</p>
     <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
     <p class="eb-intro">
-        This is a simple home page for finding the rest of Eagle Bridge.
-        It does not personalize recommendations or save RSVPs.
-        New messages and connection requests are listed in Notifications.
+        Catch up on messages, plan a coffee chat, and see what’s happening on campus.
     </p>
     {% if notification_count %}
         <p class="eb-note">You have {{ notification_count }} new notification{{ notification_count|pluralize }}.</p>
@@ -17,53 +16,95 @@
     {% endif %}
 </header>
 
-<div class="row g-4">
+<div class="row g-4 mb-4" aria-label="Your dashboard">
+    <section class="col-12 col-lg-4" aria-labelledby="messages-heading">
+        <div class="card eb-panel"><div class="card-body">
+            <h2 id="messages-heading">Recent messages</h2>
+            <p class="text-muted small mt-2">Connections and marketplace</p>
+            {% include "landing/includes/message_previews.html" with chats=recent_messages empty_text="No messages yet. Connect with another Eagle or contact a seller from a listing." %}
+            <div class="d-flex flex-wrap gap-3">
+                <a class="eb-go" href="{% url 'messaging_inbox' %}">Open messages →</a>
+                <a class="eb-go" href="{% url 'connections:index' %}">Find people</a>
+            </div>
+        </div></div>
+    </section>
+    <section class="col-12 col-lg-4" aria-labelledby="coffee-heading">
+        <div class="card eb-panel"><div class="card-body">
+            <h2 id="coffee-heading">Coffee chats</h2>
+            <p class="text-muted small mt-2">Requests and conversations</p>
+            {% include "landing/includes/message_previews.html" with chats=coffee_messages empty_text="No coffee chats yet. Find a mentor and send a request to get started." %}
+            <div class="d-flex flex-wrap gap-3">
+                <a class="eb-go" href="{% url 'messaging_inbox' %}?category=coffee_chats">Open coffee chats →</a>
+                <a class="eb-go" href="{% url 'coffeechats:mentor_list' %}">Find a mentor</a>
+            </div>
+        </div></div>
+    </section>
     <section class="col-12 col-lg-4" aria-labelledby="events-heading">
         <div class="card eb-panel">
             <div class="card-body">
-                <h2 id="events-heading">Events</h2>
+                <h2 id="events-heading">Upcoming events</h2>
                 {% if upcoming_events %}
                     {% for event in upcoming_events %}
                         <article class="eb-item">
-                            <h3>{{ event.title }}</h3>
-                            <p>{{ event.date_time|date:"N j, Y, P" }} UTC</p>
-                            <p>{{ event.location }}</p>
+                            <h3><a href="{% url 'events:detail' event.pk %}" style="color:inherit">{{ event.title }}</a></h3>
+                            <p>{{ event.date_time|timezone:"America/New_York"|date:"M j · g:i A T" }}</p>
+                            <p>{{ event.location }}{% if event.pk in attending_events %} · <strong>Going</strong>{% elif event.creator_id == user.pk %} · Your event{% endif %}</p>
                         </article>
                     {% endfor %}
-                    <p class="eb-note mt-3 mb-0">RSVP is not available from this home page. Open an event to respond.</p>
+                    <p class="eb-note mt-3 mb-0">Open an event for details and RSVP.</p>
                 {% else %}
-                    <p class="eb-empty mt-3 mb-0">No events have been posted yet.</p>
+                    <p class="eb-empty mt-3 mb-0">No upcoming events yet. Plan something for your campus community.</p>
                 {% endif %}
-                <a class="eb-go" href="{% url 'events:list' %}">Open events</a>
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="eb-go" href="{% url 'events:list' %}">All events →</a>
+                    <a class="eb-go" href="{% url 'events:create' %}">Create event</a>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="col-12 col-lg-4" aria-labelledby="posts-heading">
+</div>
+<div class="row g-4" aria-label="Explore campus">
+    <section class="col-12 col-lg-6" aria-labelledby="clubs-heading">
         <div class="card eb-panel">
             <div class="card-body">
-                <h2 id="posts-heading">Club and community posts</h2>
-                <p class="eb-empty mt-3 mb-0">Club and community posts are not part of Eagle Bridge yet.</p>
+                <h2 id="clubs-heading">Clubs &amp; communities</h2>
+                {% for club in recent_clubs %}
+                    <article class="eb-item">
+                        <h3><a href="{% url 'clubs_detail' club.pk %}" style="color:inherit">{{ club.name }}</a></h3>
+                        <p>{{ club.get_category_display }} · {{ club.description|truncatewords:12 }}</p>
+                    </article>
+                {% empty %}
+                    <p class="eb-empty mt-3 mb-0">No clubs yet. Start a community around something you enjoy.</p>
+                {% endfor %}
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="eb-go" href="{% url 'clubs_explore' %}">Explore clubs →</a>
+                    <a class="eb-go" href="{% url 'clubs_create' %}">Create club</a>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="col-12 col-lg-4" aria-labelledby="market-heading">
+    <section class="col-12 col-lg-6" aria-labelledby="market-heading">
         <div class="card eb-panel">
             <div class="card-body">
                 <h2 id="market-heading">Marketplace</h2>
                 {% if marketplace_highlights %}
                     {% for listing in marketplace_highlights %}
                         <article class="eb-item">
-                            <h3>{{ listing.title }}</h3>
+                            {% with photo=listing.photos.all.0 %}{% if photo %}<a href="{% url 'listing_detail' listing.pk %}"><img src="{{ photo.image.url }}" alt="{{ listing.title }}" width="64" height="64" style="object-fit:cover;border-radius:8px;float:right;margin-left:12px"></a>{% endif %}{% endwith %}
+                            <h3><a href="{% url 'listing_detail' listing.pk %}" style="color:inherit">{{ listing.title }}</a></h3>
                             <p>${{ listing.price }} · {{ listing.category.name }}</p>
                         </article>
                     {% endfor %}
-                    <p class="eb-note mt-3 mb-0">These are saved listings. The marketplace page is still a placeholder and does not open each item.</p>
+                    <p class="eb-note mt-3 mb-0">Open a listing to see details and contact its seller.</p>
                 {% else %}
-                    <p class="eb-empty mt-3 mb-0">No listings yet.</p>
+                    <p class="eb-empty mt-3 mb-0">No items for sale yet. Have something you no longer need?</p>
                 {% endif %}
-                <a class="eb-go" href="{% url 'marketplace_home' %}">Open marketplace</a>
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="eb-go" href="{% url 'marketplace_home' %}">Browse marketplace →</a>
+                    <a class="eb-go" href="{% url 'create_listing' %}">Sell an item</a>
+                </div>
             </div>
         </div>
     </section>
