@@ -3,6 +3,8 @@ from .services import counts_for
 _EMPTY = {
     "message_unread_count": 0,
     "connection_request_count": 0,
+    "rsvp_notice_count": 0,
+    "admin_invite_count": 0,
     "notification_count": 0,
 }
 

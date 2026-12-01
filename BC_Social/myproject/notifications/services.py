@@ -5,7 +5,7 @@ conversation is opened, a connection request stays until it is answered, and
 an event RSVP stays until that student cancels. One RSVP row is one notice.
 """
 from connections.services import incoming_requests, pending_request_count
-from events.models import RSVP
+from events.models import EventAdminInvite, RSVP
 from messaging.services import conversations_for, mark_conversation_read, unread_count
 
 
@@ -19,15 +19,28 @@ def rsvp_notices(user):
     )
 
 
+def admin_invite_notices(user):
+    """Pending event-admin invites for this student. Accepted ones are not notices."""
+    return (
+        EventAdminInvite.objects.filter(student=user, status=EventAdminInvite.Status.PENDING)
+        .select_related("event", "event__creator")
+        .order_by("-created_at", "-pk")
+    )
+
+
 def counts_for(user):
     message_unread_count = unread_count(user)
     connection_request_count = pending_request_count(user)
     rsvp_notice_count = rsvp_notices(user).count()
+    admin_invite_count = admin_invite_notices(user).count()
     return {
         "message_unread_count": message_unread_count,
         "connection_request_count": connection_request_count,
         "rsvp_notice_count": rsvp_notice_count,
-        "notification_count": message_unread_count + connection_request_count + rsvp_notice_count,
+        "admin_invite_count": admin_invite_count,
+        "notification_count": (
+            message_unread_count + connection_request_count + rsvp_notice_count + admin_invite_count
+        ),
     }
 
 

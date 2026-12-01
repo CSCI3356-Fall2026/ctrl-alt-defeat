@@ -2,7 +2,13 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .services import connection_request_notices, mark_messages_read, rsvp_notices, unread_conversations
+from .services import (
+    admin_invite_notices,
+    connection_request_notices,
+    mark_messages_read,
+    rsvp_notices,
+    unread_conversations,
+)
 
 
 @login_required(login_url="home")
@@ -12,6 +18,7 @@ def index(request):
         "unread_conversations": unread_conversations(request.user),
         "connection_requests": connection_request_notices(request.user),
         "rsvp_notices": rsvp_notices(request.user),
+        "admin_invites": admin_invite_notices(request.user),
     })
 
 

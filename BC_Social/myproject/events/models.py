@@ -58,3 +58,46 @@ class RSVP(models.Model):
 
     def __str__(self):
         return f"{self.student} — {self.event.title}"
+
+
+class EventAdminInvite(models.Model):
+    """A creator's invitation for one student to help manage one event.
+
+    Admin access exists only while the status is accepted. The event's
+    creator stays the owner and is never stored as an invite.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        DECLINED = "declined", "Declined"
+
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        related_name="admin_invites",
+    )
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="event_admin_invites",
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "student"],
+                name="unique_event_admin_invite",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.student} → {self.event.title} ({self.status})"

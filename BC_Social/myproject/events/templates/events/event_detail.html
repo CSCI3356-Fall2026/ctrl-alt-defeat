@@ -26,6 +26,8 @@
             Organized by
             {{ event.creator.get_full_name|default:event.creator.username }}
         </p>
+
+        <p class="events-going">{{ event.going_count }} going</p>
     </div>
 
     {% if event.image %}
@@ -49,43 +51,33 @@
                 </p>
             </section>
 
-            <section class="events-panel">
-                <h2>Connections Attending</h2>
+            {% if is_creator %}
+                <section class="events-panel">
+                    <h2>Attendees</h2>
 
-                <p class="events-help">
-                    See which of your accepted connections
-                    have RSVP'd to this event.
-                </p>
+                    <p class="events-help">
+                        Only you can see who is going.
+                        This list is hidden from other students and event admins.
+                    </p>
 
-                <div class="events-attendees">
-
-                    {% for student in attending_connections %}
-                        <div class="events-attendee">
-
-                            <div class="events-avatar">
-                                {{ student.first_name|first|default:"B"|upper }}
+                    <div class="events-attendees">
+                        {% for student in attendees %}
+                            <div class="events-attendee">
+                                <div class="events-avatar">
+                                    {{ student.first_name|first|default:"B"|upper }}
+                                </div>
+                                <span>
+                                    {{ student.get_full_name|default:"BC student" }}
+                                </span>
                             </div>
-
-                            <span>
-                                {{ student.get_full_name|default:student.username }}
-                            </span>
-
-                            <span class="events-attending-label">
-                                Attending
-                            </span>
-                        </div>
-
-                    {% empty %}
-                        <div class="events-no-connections">
-                            <p>
-                                None of your accepted connections
-                                have RSVP'd yet.
-                            </p>
-                        </div>
-                    {% endfor %}
-
-                </div>
-            </section>
+                        {% empty %}
+                            <div class="events-no-connections">
+                                <p>No one has RSVP'd yet.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
         </div>
 
         <aside class="events-detail-sidebar">
@@ -182,13 +174,12 @@
                 </div>
             </div>
 
-            {% if is_creator %}
+            {% if can_manage %}
                 <div class="events-panel events-management">
-                    <h2>Manage Your Event</h2>
+                    <h2>Manage This Event</h2>
 
                     <p class="events-help">
-                        As the organizer, you can edit
-                        or delete this event.
+                        Edit the details or delete this event.
                     </p>
 
                     <a href="{% url 'events:edit' event.pk %}"
@@ -207,6 +198,89 @@
                             Delete Event
                         </button>
                     </form>
+                </div>
+            {% endif %}
+
+            {% if is_creator %}
+                <div class="events-panel events-management">
+                    <h2>Manage Event Admins</h2>
+
+                    <p class="events-help">
+                        Find a student and send an invite.
+                        They can edit or delete this event only after they accept.
+                    </p>
+
+                    <form method="get" class="events-admin-search" action="">
+                        <label for="admin-q">Find a student</label>
+                        <input id="admin-q"
+                               type="search"
+                               name="admin_q"
+                               value="{{ admin_query }}"
+                               placeholder="Search by name or email"
+                               class="form-control">
+                        <button type="submit" class="events-btn events-btn-outline events-btn-full">
+                            Search
+                        </button>
+                    </form>
+
+                    {% if admin_query %}
+                        <div class="events-attendees">
+                            {% for result in admin_results %}
+                                <div class="events-attendee">
+                                    <span>{{ result.person.get_full_name|default:"BC student" }}</span>
+                                    {% if result.invite and result.invite.status == "accepted" %}
+                                        <span class="events-attending-label">Admin</span>
+                                    {% elif result.invite and result.invite.status == "pending" %}
+                                        <span class="events-attending-label">Invite pending</span>
+                                    {% else %}
+                                        <form method="post" action="{% url 'events:invite_admin' event.pk %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="student" value="{{ result.person.pk }}">
+                                            <button type="submit" class="events-btn events-btn-primary">
+                                                Invite
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% empty %}
+                                <p class="events-help">No students match that search.</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <h3 class="events-admin-heading">Pending invites</h3>
+                    <div class="events-attendees">
+                        {% for invite in pending_invites %}
+                            <div class="events-attendee">
+                                <span>{{ invite.student.get_full_name|default:"BC student" }}</span>
+                                <form method="post" action="{% url 'events:cancel_admin' invite.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="events-btn events-btn-outline">
+                                        Cancel invite
+                                    </button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <p class="events-help">No pending invites.</p>
+                        {% endfor %}
+                    </div>
+
+                    <h3 class="events-admin-heading">Admins</h3>
+                    <div class="events-attendees">
+                        {% for invite in accepted_admins %}
+                            <div class="events-attendee">
+                                <span>{{ invite.student.get_full_name|default:"BC student" }}</span>
+                                <form method="post" action="{% url 'events:remove_admin' invite.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="events-btn events-btn-danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <p class="events-help">No admins yet.</p>
+                        {% endfor %}
+                    </div>
                 </div>
             {% endif %}
 
