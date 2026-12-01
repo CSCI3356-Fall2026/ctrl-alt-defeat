@@ -5,10 +5,11 @@
 {% block content %}
 <h1>Notifications</h1>
 <p class="eb-intro">
-    New messages, connection requests, and event RSVPs show up here.
+    New messages, connection requests, event RSVPs, and event admin invites show up here.
     Opening a conversation marks those messages as read.
     A connection request stays until you accept or decline it.
     An event RSVP stays until that student cancels.
+    An admin invite stays until you accept or decline it.
 </p>
 
 <div class="row g-4">
@@ -73,6 +74,35 @@
                     </article>
                 {% empty %}
                     <p class="eb-empty">No event RSVPs.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card eb-panel" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">Event admin invites</h2>
+                {% for invite in admin_invites %}
+                    <article class="eb-item d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <h3>
+                                <a href="{% url 'events:detail' invite.event_id %}">{{ invite.event.creator.get_full_name|default:"BC student" }} invited you to manage {{ invite.event.title }}</a>
+                            </h3>
+                            <small class="text-muted">{{ invite.created_at|date:"M j, Y · g:i A" }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form method="post" action="{% url 'events:accept_admin' invite.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-dark">Accept</button>
+                            </form>
+                            <form method="post" action="{% url 'events:decline_admin' invite.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Decline</button>
+                            </form>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">No event admin invites.</p>
                 {% endfor %}
             </div>
         </section>

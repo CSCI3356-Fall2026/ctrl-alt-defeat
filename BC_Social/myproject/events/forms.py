@@ -1,5 +1,6 @@
 
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
 from django.utils import timezone
 
 from .models import Event
@@ -100,19 +101,20 @@ class EventForm(forms.ModelForm):
 
     def clean_image(self):
         image = self.cleaned_data.get("image")
+        # An unchanged photo is the saved file, not a new upload.
+        if not isinstance(image, UploadedFile):
+            return image
 
-        if image and image is not False:
-            if image.size > 5 * 1024 * 1024:
-                raise forms.ValidationError(
-                    "The event photo must be 5 MB or smaller."
-                )
+        if image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                "The event photo must be 5 MB or smaller."
+            )
 
-            if image.image.format not in {
-                "JPEG", "PNG", "WEBP"
-            }:
-                raise forms.ValidationError(
-                    "Please upload a JPEG, PNG, or WebP image."
-                )
+        image_format = getattr(getattr(image, "image", None), "format", None)
+        if image_format not in {"JPEG", "PNG", "WEBP"}:
+            raise forms.ValidationError(
+                "Please upload a JPEG, PNG, or WebP image."
+            )
 
         return image
 

@@ -2,6 +2,7 @@
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.shortcuts import (
@@ -16,16 +17,29 @@ from django.views.decorators.http import (
 )
 
 from .forms import EventForm
-from .models import Event, RSVP
+from .models import Event, EventAdminInvite, RSVP
 from .services import (
+    EventAdminError,
     RSVPNotOpen,
-    attending_connections,
+    accept_invite,
+    can_manage_event,
+    cancel_invite,
     cancel_rsvp,
+    decline_invite,
+    event_attendees,
+    invite_admin,
+    remove_admin,
     rsvp_to_event,
+    search_students,
+    with_going_counts,
 )
 
 
 EVENT_TIME_ZONE = ZoneInfo("America/New_York")
+
+
+def _display_name(user):
+    return (user.get_full_name() or "").strip() or "BC student"
 
 
 @login_required(login_url="home")
@@ -35,8 +49,8 @@ def event_list(request):
             request,
             "events/event_list.html",
             {
-                "events": Event.objects.select_related(
-                    "creator"
+                "events": with_going_counts(
+                    Event.objects.select_related("creator")
                 ),
             }
         )
@@ -45,15 +59,17 @@ def event_list(request):
 @login_required(login_url="home")
 def event_detail(request, pk):
     event = get_object_or_404(
-        Event.objects.select_related("creator"),
+        with_going_counts(
+            Event.objects.select_related("creator")
+        ),
         pk=pk
     )
+    is_creator = event.creator_id == request.user.pk
 
     context = {
         "event": event,
-        "is_creator": (
-            event.creator_id == request.user.pk
-        ),
+        "is_creator": is_creator,
+        "can_manage": can_manage_event(request.user, event),
         "user_rsvp": RSVP.objects.filter(
             event=event,
             student=request.user
@@ -61,11 +77,28 @@ def event_detail(request, pk):
         "rsvp_open": (
             event.date_time > timezone.now()
         ),
-        "attending_connections": attending_connections(
-            request.user,
-            event
-        ),
     }
+    if is_creator:
+        query = request.GET.get("admin_q", "").strip()
+        invites = {
+            invite.student_id: invite
+            for invite in event.admin_invites.all()
+        }
+        context.update({
+            "attendees": event_attendees(event),
+            "admin_query": query,
+            "admin_results": [
+                {"person": person, "invite": invites.get(person.pk)}
+                for person in search_students(request.user, query)[:20]
+                if person.pk != event.creator_id
+            ],
+            "pending_invites": event.admin_invites.filter(
+                status=EventAdminInvite.Status.PENDING
+            ).select_related("student"),
+            "accepted_admins": event.admin_invites.filter(
+                status=EventAdminInvite.Status.ACCEPTED
+            ).select_related("student"),
+        })
 
     with timezone.override(EVENT_TIME_ZONE):
         return render(
@@ -117,9 +150,9 @@ def event_edit(request, pk):
         pk=pk
     )
 
-    if event.creator_id != request.user.pk:
+    if not can_manage_event(request.user, event):
         return HttpResponseForbidden(
-            "You can only edit events you created."
+            "You can only edit events you created or were invited to manage."
         )
 
     with timezone.override(EVENT_TIME_ZONE):
@@ -162,9 +195,9 @@ def event_delete(request, pk):
         pk=pk
     )
 
-    if event.creator_id != request.user.pk:
+    if not can_manage_event(request.user, event):
         return HttpResponseForbidden(
-            "You can only delete events you created."
+            "You can only delete events you created or were invited to manage."
         )
 
     event.delete()
@@ -247,3 +280,114 @@ def event_cancel_rsvp(request, pk):
         "events:detail",
         pk=event.pk
     )
+
+
+def _creator_event(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    if event.creator_id != request.user.pk:
+        return event, HttpResponseForbidden(
+            "Only the event creator can manage admins for this event."
+        )
+    return event, None
+
+
+@login_required(login_url="home")
+@require_POST
+def event_invite_admin(request, pk):
+    event, denied = _creator_event(request, pk)
+    if denied is not None:
+        return denied
+    student = get_object_or_404(
+        get_user_model(),
+        pk=request.POST.get("student") or 0,
+    )
+    try:
+        invite_admin(request.user, event, student)
+    except EventAdminError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(
+            request,
+            f"Invite sent to {_display_name(student)}."
+        )
+    return redirect("events:detail", pk=event.pk)
+
+
+@login_required(login_url="home")
+@require_POST
+def event_accept_admin(request, invite_id):
+    invite = get_object_or_404(EventAdminInvite, pk=invite_id)
+    if invite.student_id != request.user.pk:
+        return HttpResponseForbidden(
+            "Only the invited student can accept this invite."
+        )
+    try:
+        accept_invite(invite, request.user)
+    except EventAdminError as error:
+        messages.error(request, str(error))
+        return redirect("notifications:index")
+    messages.success(
+        request,
+        "You can now edit this event."
+    )
+    return redirect("events:detail", pk=invite.event_id)
+
+
+@login_required(login_url="home")
+@require_POST
+def event_decline_admin(request, invite_id):
+    invite = get_object_or_404(EventAdminInvite, pk=invite_id)
+    if invite.student_id != request.user.pk:
+        return HttpResponseForbidden(
+            "Only the invited student can decline this invite."
+        )
+    try:
+        decline_invite(invite, request.user)
+    except EventAdminError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Event admin invite declined.")
+    return redirect("notifications:index")
+
+
+@login_required(login_url="home")
+@require_POST
+def event_cancel_admin(request, invite_id):
+    invite = get_object_or_404(
+        EventAdminInvite.objects.select_related("event"),
+        pk=invite_id,
+    )
+    if invite.event.creator_id != request.user.pk:
+        return HttpResponseForbidden(
+            "Only the event creator can cancel an invite."
+        )
+    event_id = invite.event_id
+    try:
+        cancel_invite(request.user, invite)
+    except EventAdminError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "The invite was canceled.")
+    return redirect("events:detail", pk=event_id)
+
+
+@login_required(login_url="home")
+@require_POST
+def event_remove_admin(request, invite_id):
+    invite = get_object_or_404(
+        EventAdminInvite.objects.select_related("event", "student"),
+        pk=invite_id,
+    )
+    if invite.event.creator_id != request.user.pk:
+        return HttpResponseForbidden(
+            "Only the event creator can remove an admin."
+        )
+    event_id = invite.event_id
+    name = _display_name(invite.student)
+    try:
+        remove_admin(request.user, invite)
+    except EventAdminError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f"{name} is no longer an admin.")
+    return redirect("events:detail", pk=event_id)

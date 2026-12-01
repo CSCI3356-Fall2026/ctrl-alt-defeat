@@ -298,6 +298,31 @@
     overflow-wrap: anywhere;
 }
 
+.events-going {
+    display: inline-block;
+    margin: 8px 0 0;
+    color: #981b1e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.events-admin-search {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.events-admin-search label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.events-admin-heading {
+    margin: 18px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
 .events-detail-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr);

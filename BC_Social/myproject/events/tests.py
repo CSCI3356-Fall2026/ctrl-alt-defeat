@@ -1,20 +1,28 @@
+import io
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
+from PIL import Image
 from django.urls import reverse
 from django.utils import timezone
 
-from connections.services import connect_users
 from landing.models import UserProfile
 from notifications.services import counts_for, rsvp_notices
 
-from .models import Event, RSVP
+from .models import Event, EventAdminInvite, RSVP
 from .services import RSVPNotOpen, rsvp_to_event
 
 
 def stamp(when):
     return when.strftime("%Y-%m-%dT%H:%M")
+
+
+def tiny_image(fmt):
+    buffer = io.BytesIO()
+    Image.new("RGB", (1, 1), (128, 0, 0)).save(buffer, format=fmt)
+    return SimpleUploadedFile(f"poster.{fmt.lower()}", buffer.getvalue(), content_type=f"image/{fmt.lower()}")
 
 
 class EventBackendTests(TestCase):
@@ -116,6 +124,32 @@ class EventBackendTests(TestCase):
         self.assertRedirects(response, reverse("events:list"))
         self.assertFalse(Event.objects.filter(pk=self.event.pk).exists())
 
+    def test_saving_an_edit_keeps_the_existing_photo(self):
+        self.event.image.save("poster.png", tiny_image("PNG"), save=True)
+        self.client.force_login(self.ada)
+        url = reverse("events:edit", args=[self.event.pk])
+        response = self.client.post(url, {
+            "title": "Library Hours Talk",
+            "date_time": stamp(self.future),
+            "location": "O'Neill Library",
+            "description": "Updated without a new photo.",
+        })
+        self.assertRedirects(response, reverse("events:detail", args=[self.event.pk]))
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.description, "Updated without a new photo.")
+        self.assertTrue(self.event.image.name)
+
+        gif = tiny_image("GIF")
+        rejected = self.client.post(url, {
+            "title": "Library Hours Talk",
+            "date_time": stamp(self.future),
+            "location": "O'Neill Library",
+            "description": "Updated without a new photo.",
+            "image": gif,
+        })
+        self.assertEqual(rejected.status_code, 200)
+        self.assertIn("image", rejected.context["form"].errors)
+
     def test_rsvp_once_cancel_own_and_block_past_events(self):
         self.client.force_login(self.grace)
         url = reverse("events:rsvp", args=[self.event.pk])
@@ -140,19 +174,51 @@ class EventBackendTests(TestCase):
         self.client.post(url)
         self.assertFalse(RSVP.objects.filter(event=self.event).exists())
         closed = self.client.get(reverse("events:detail", args=[self.event.pk]))
-        self.assertContains(closed, "RSVP is closed because this event has started.")
+        self.assertContains(closed, "this event has already started.")
         with self.assertRaises(RSVPNotOpen):
             rsvp_to_event(self.grace, self.event)
 
-    def test_detail_lists_only_accepted_connections_who_are_attending(self):
-        connect_users(self.grace, self.linus)
-        RSVP.objects.create(event=self.event, student=self.linus)
-        RSVP.objects.create(event=self.event, student=self.ada)
+    def test_going_count_is_visible_and_follows_real_rsvps(self):
+        self.client.force_login(self.linus)
+        detail = reverse("events:detail", args=[self.event.pk])
+        listing = self.client.get(reverse("events:list"))
+        self.assertContains(listing, "0 going")
+        self.assertContains(self.client.get(detail), "0 going")
+
         self.client.force_login(self.grace)
-        response = self.client.get(reverse("events:detail", args=[self.event.pk]))
-        self.assertContains(response, "Linus Torvalds")
-        self.assertContains(response, "Organizer: Ada Lovelace")
-        self.assertEqual(list(response.context["attending_connections"]), [self.linus])
+        self.client.post(reverse("events:rsvp", args=[self.event.pk]))
+        self.client.post(reverse("events:rsvp", args=[self.event.pk]))
+        self.assertEqual(RSVP.objects.filter(event=self.event).count(), 1)
+        page = self.client.get(detail)
+        self.assertContains(page, "1 going")
+        self.assertNotContains(page, "Connections Attending")
+        self.assertNotIn("attendees", page.context)
+
+        self.client.post(reverse("events:cancel_rsvp", args=[self.event.pk]))
+        self.assertContains(self.client.get(detail), "0 going")
+        self.assertContains(self.client.get(reverse("events:list")), "0 going")
+
+    def test_only_the_creator_sees_attendee_names(self):
+        quiet = get_user_model().objects.create_user(username="hidden@bc.edu", email="hidden@bc.edu")
+        RSVP.objects.create(event=self.event, student=self.linus)
+        RSVP.objects.create(event=self.event, student=quiet)
+        detail = reverse("events:detail", args=[self.event.pk])
+
+        self.client.force_login(self.grace)
+        hidden = self.client.get(detail)
+        self.assertContains(hidden, "2 going")
+        self.assertNotContains(hidden, "Linus Torvalds")
+        self.assertNotContains(hidden, "hidden@bc.edu")
+        self.assertNotContains(hidden, "Attendees")
+        self.assertNotIn("attendees", hidden.context)
+
+        self.client.force_login(self.ada)
+        visible = self.client.get(detail)
+        self.assertContains(visible, "Attendees")
+        self.assertContains(visible, "Linus Torvalds")
+        self.assertContains(visible, "BC student")
+        self.assertNotContains(visible, "hidden@bc.edu")
+        self.assertEqual(list(visible.context["attendees"]), [quiet, self.linus])
 
     def test_new_rsvp_notifies_the_creator_once_and_links_to_the_event(self):
         self.client.force_login(self.grace)
@@ -179,3 +245,135 @@ class EventBackendTests(TestCase):
         self.client.force_login(self.grace)
         self.client.post(reverse("events:cancel_rsvp", args=[self.event.pk]))
         self.assertEqual(rsvp_notices(self.ada).count(), 0)
+
+
+class EventAdminTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.ada = User.objects.create_user(username="ada@bc.edu", first_name="Ada", last_name="Lovelace")
+        self.grace = User.objects.create_user(username="grace@bc.edu", email="grace@bc.edu", first_name="Grace", last_name="Hopper")
+        self.linus = User.objects.create_user(username="linus@bc.edu", first_name="Linus", last_name="Torvalds")
+        self.event = Event.objects.create(
+            title="Library Hours Talk",
+            date_time=timezone.now() + timedelta(days=3),
+            location="O'Neill Library",
+            description="A short campus talk.",
+            creator=self.ada,
+        )
+        self.other = Event.objects.create(
+            title="Other Night",
+            date_time=timezone.now() + timedelta(days=4),
+            location="Stokes",
+            description="A different event.",
+            creator=self.ada,
+        )
+        self.detail = reverse("events:detail", args=[self.event.pk])
+        self.invite_url = reverse("events:invite_admin", args=[self.event.pk])
+
+    def invite(self, student):
+        self.client.force_login(self.ada)
+        return self.client.post(self.invite_url, {"student": student.pk})
+
+    def test_invite_starts_pending_and_admin_access_waits_for_acceptance(self):
+        self.client.force_login(self.linus)
+        self.assertNotContains(self.client.get(self.detail + "?admin_q=Grace"), "Grace Hopper")
+        self.assertNotIn("admin_results", self.client.get(self.detail).context)
+
+        self.client.force_login(self.ada)
+        found = self.client.get(self.detail + "?admin_q=Grace")
+        self.assertContains(found, "Grace Hopper")
+        self.assertContains(found, "Invite")
+
+        self.assertEqual(self.client.get(self.invite_url).status_code, 405)
+        self.invite(self.grace)
+        self.assertEqual(EventAdminInvite.objects.filter(event=self.event, student=self.grace).count(), 1)
+        again = self.invite(self.grace)
+        self.assertEqual(again.status_code, 302)
+        self.assertEqual(
+            EventAdminInvite.objects.filter(event=self.event, student=self.grace, status=EventAdminInvite.Status.PENDING).count(),
+            1,
+        )
+
+        self.client.force_login(self.grace)
+        self.assertEqual(self.client.get(reverse("events:edit", args=[self.event.pk])).status_code, 403)
+        notes = self.client.get(reverse("notifications:index"))
+        self.assertContains(notes, "invited you to manage Library Hours Talk")
+        self.assertContains(notes, "Accept")
+        self.assertEqual(counts_for(self.grace)["admin_invite_count"], 1)
+        self.assertEqual(counts_for(self.ada)["admin_invite_count"], 0)
+        self.assertEqual(counts_for(self.linus)["admin_invite_count"], 0)
+
+        invite = EventAdminInvite.objects.get(event=self.event, student=self.grace)
+        self.client.post(reverse("events:accept_admin", args=[invite.pk]))
+        self.assertEqual(invite.__class__.objects.get(pk=invite.pk).status, EventAdminInvite.Status.ACCEPTED)
+        edit = self.client.get(reverse("events:edit", args=[self.event.pk]))
+        self.assertEqual(edit.status_code, 200)
+        self.client.post(reverse("events:edit", args=[self.event.pk]), {
+            "title": "Updated by Grace",
+            "date_time": stamp(self.event.date_time),
+            "location": "O'Neill Library",
+            "description": "Grace edited this.",
+        })
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.title, "Updated by Grace")
+        self.assertEqual(self.event.creator, self.ada)
+
+        RSVP.objects.create(event=self.event, student=self.linus)
+        managed = self.client.get(self.detail)
+        self.assertContains(managed, "1 going")
+        self.assertContains(managed, "Edit Event")
+        self.assertContains(managed, "Delete Event")
+        self.assertNotContains(managed, "Linus Torvalds")
+        self.assertNotContains(managed, "Manage Event Admins")
+        self.assertNotContains(managed, "Attendees")
+        self.assertNotIn("attendees", managed.context)
+
+        self.assertEqual(self.client.get(reverse("events:edit", args=[self.other.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("events:delete", args=[self.other.pk])).status_code, 403)
+        self.assertTrue(Event.objects.filter(pk=self.other.pk).exists())
+
+        self.client.force_login(self.ada)
+        self.client.post(reverse("events:remove_admin", args=[invite.pk]))
+        self.assertFalse(EventAdminInvite.objects.filter(pk=invite.pk).exists())
+        self.client.force_login(self.grace)
+        self.assertEqual(self.client.get(reverse("events:edit", args=[self.event.pk])).status_code, 403)
+
+    def test_creator_can_cancel_and_students_cannot_invite_themselves_or_duplicates(self):
+        self.client.force_login(self.ada)
+        self.assertEqual(self.client.post(self.invite_url, {"student": self.ada.pk}).status_code, 302)
+        self.assertFalse(EventAdminInvite.objects.exists())
+
+        staff = get_user_model().objects.create_user(username="staff@bc.edu", is_staff=True)
+        self.client.post(self.invite_url, {"student": staff.pk})
+        self.assertFalse(EventAdminInvite.objects.filter(student=staff).exists())
+
+        self.invite(self.grace)
+        invite = EventAdminInvite.objects.get(student=self.grace)
+        self.client.force_login(self.linus)
+        self.assertEqual(self.client.post(reverse("events:accept_admin", args=[invite.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("events:cancel_admin", args=[invite.pk])).status_code, 403)
+        self.assertEqual(invite.__class__.objects.get(pk=invite.pk).status, EventAdminInvite.Status.PENDING)
+
+        self.client.force_login(self.ada)
+        self.client.post(reverse("events:cancel_admin", args=[invite.pk]))
+        self.assertFalse(EventAdminInvite.objects.filter(pk=invite.pk).exists())
+        self.client.force_login(self.grace)
+        self.assertEqual(self.client.post(reverse("events:accept_admin", args=[invite.pk])).status_code, 404)
+        self.assertEqual(counts_for(self.grace)["admin_invite_count"], 0)
+
+        self.invite(self.grace)
+        invite = EventAdminInvite.objects.get(student=self.grace)
+        self.client.force_login(self.grace)
+        self.client.post(reverse("events:decline_admin", args=[invite.pk]))
+        invite.refresh_from_db()
+        self.assertEqual(invite.status, EventAdminInvite.Status.DECLINED)
+        self.assertEqual(self.client.get(reverse("events:edit", args=[self.event.pk])).status_code, 403)
+
+        self.invite(self.grace)
+        invite.refresh_from_db()
+        self.assertEqual(invite.status, EventAdminInvite.Status.PENDING)
+        self.assertEqual(EventAdminInvite.objects.filter(event=self.event, student=self.grace).count(), 1)
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.ada)
+        self.assertEqual(client.post(self.invite_url, {"student": self.linus.pk}).status_code, 403)
