@@ -8,7 +8,11 @@ class UserProfile(models.Model):
   )
   google_id = models.CharField(max_length=255, unique=True)
   picture = models.URLField(blank=True, null=True)
-  profile_picture = models.FileField(upload_to='profile_pictures/', blank=True, null=True)
+  profile_picture = models.FileField(
+    upload_to='profile_pictures/',
+    blank=True,
+    null=True
+)
   class_year = models.CharField(max_length=10, blank=True, null=True)
   major = models.CharField(max_length=100, blank=True, null=True)
   major2 = models.CharField(max_length=100, blank=True, null=True)
