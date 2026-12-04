@@ -54,7 +54,7 @@ class AuthenticatedHomeTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Welcome, Ada")
-        self.assertContains(response, "Campus activity")
+        self.assertContains(response, "Your campus, at a glance")
         self.assertContains(response, "Clubs &amp; communities")
         self.assertContains(response, "No upcoming events yet")
         self.assertContains(response, "No items for sale yet")
