@@ -1,24 +1,51 @@
 {% extends "landing/base_app.html" %}
-{% load tz %}
+{% load tz static %}
 
 {% block title %}Home · Eagle Bridge{% endblock %}
 
-{% block content %}
-<header>
-    <p class="eb-kicker">Campus activity</p>
-    <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
-    <p class="eb-intro">
-        Catch up on messages, plan a coffee chat, and see what’s happening on campus.
-    </p>
-    {% if notification_count %}
-        <p class="eb-note">You have {{ notification_count }} new notification{{ notification_count|pluralize }}.</p>
-        <a class="eb-go" href="{% url 'notifications:index' %}">Open notifications</a>
-    {% endif %}
-</header>
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'landing/home.css' %}">
+{% endblock %}
 
-<div class="row g-4 mb-4" aria-label="Your dashboard">
-    <section class="col-12 col-lg-4" aria-labelledby="messages-heading">
+{% block content %}
+<div class="home-dashboard">
+<header class="home-hero">
+    <div class="home-hero-copy">
+        <p class="eb-kicker">Your campus. Your people.</p>
+        <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}.<br><em>Make a connection.</em></h1>
+        <p class="eb-intro">A conversation, a new community, a plan for tonight. Find your next step at Eagle Bridge.</p>
+        <div class="home-actions">
+            <a class="home-button" href="{% url 'events:list' %}">Explore events <span aria-hidden="true">↗</span></a>
+            <a class="home-button home-button-light" href="{% url 'coffeechats:mentor_list' %}">Find a mentor <span aria-hidden="true">↗</span></a>
+        </div>
+    </div>
+    <div class="home-art" aria-hidden="true">
+        <span class="home-art-label">MEET IN THE MIDDLE</span>
+        <svg viewBox="0 0 320 210" fill="none">
+            <circle cx="160" cy="92" r="72" fill="#e8cfa1"/>
+            <path d="M24 155H296M56 155V70M264 155V70M56 84Q160 226 264 84" stroke="currentColor" stroke-width="7"/>
+            <path d="M88 119V155M120 141V155M200 141V155M232 119V155" stroke="currentColor" stroke-width="4"/>
+            <path d="M20 180Q70 167 120 180T220 180T310 180" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span class="home-art-caption">A little closer to your campus.</span>
+    </div>
+</header>
+<div class="home-section-heading">
+    <div><p class="eb-kicker">Pick up where you left off</p><h2>Your campus, at a glance</h2></div>
+    <a class="home-notifications" href="{% url 'notifications:index' %}"{% if notification_count %} aria-label="Open notifications, {{ notification_count }} new notification{{ notification_count|pluralize }}"{% endif %}>Notifications{% if notification_count %} <span class="eb-badge">{{ notification_count }}</span>{% endif %} <span aria-hidden="true">↗</span></a>
+</div>
+
+<div class="home-filters" role="group" aria-label="Filter dashboard" hidden>
+    <button type="button" aria-pressed="true" data-filter="all">All activity</button>
+    <button type="button" aria-pressed="false" data-filter="messages">Messages</button>
+    <button type="button" aria-pressed="false" data-filter="coffee">Coffee chats</button>
+    <button type="button" aria-pressed="false" data-filter="events">Events</button>
+</div>
+<div class="row g-4 mb-4 home-activity" aria-label="Your dashboard">
+    <section class="col-12 col-lg-4" aria-labelledby="messages-heading" data-activity="messages">
         <div class="card eb-panel"><div class="card-body">
+            <p class="home-card-label">01 / Keep in touch</p>
+            {% include "landing/includes/home_icon.html" with kind="messages" %}
             <h2 id="messages-heading">Recent messages</h2>
             <p class="text-muted small mt-2">Connections and marketplace</p>
             {% include "landing/includes/message_previews.html" with chats=recent_messages empty_text="No messages yet. Connect with another Eagle or contact a seller from a listing." %}
@@ -28,8 +55,10 @@
             </div>
         </div></div>
     </section>
-    <section class="col-12 col-lg-4" aria-labelledby="coffee-heading">
+    <section class="col-12 col-lg-4" aria-labelledby="coffee-heading" data-activity="coffee">
         <div class="card eb-panel"><div class="card-body">
+            <p class="home-card-label">02 / Share a little advice</p>
+            {% include "landing/includes/home_icon.html" with kind="coffee" %}
             <h2 id="coffee-heading">Coffee chats</h2>
             <p class="text-muted small mt-2">Requests and conversations</p>
             {% include "landing/includes/message_previews.html" with chats=coffee_messages empty_text="No coffee chats yet. Find a mentor and send a request to get started." %}
@@ -39,10 +68,12 @@
             </div>
         </div></div>
     </section>
-    <section class="col-12 col-lg-4" aria-labelledby="events-heading">
+    <section class="col-12 col-lg-4" aria-labelledby="events-heading" data-activity="events">
         <div class="card eb-panel">
             <div class="card-body">
-                <h2 id="events-heading">Upcoming events</h2>
+                <p class="home-card-label">03 / Make a plan</p>
+                {% include "landing/includes/home_icon.html" with kind="events" %}
+            <h2 id="events-heading">Upcoming events</h2>
                 {% if upcoming_events %}
                     {% for event in upcoming_events %}
                         <article class="eb-item">
@@ -64,11 +95,13 @@
     </section>
 
 </div>
+<div class="home-section-heading"><div><p class="eb-kicker">There’s more to campus</p><h2>Find your next thing</h2></div></div>
 <div class="row g-4" aria-label="Explore campus">
-    <section class="col-12 col-lg-6" aria-labelledby="clubs-heading">
+    <section class="col-12 col-lg-6" aria-labelledby="clubs-heading" data-activity="clubs">
         <div class="card eb-panel">
             <div class="card-body">
-                <h2 id="clubs-heading">Clubs &amp; communities</h2>
+                {% include "landing/includes/home_icon.html" with kind="clubs" %}
+            <h2 id="clubs-heading">Clubs &amp; communities</h2>
                 {% for club in recent_clubs %}
                     <article class="eb-item">
                         <h3><a href="{% url 'clubs_detail' club.pk %}" style="color:inherit">{{ club.name }}</a></h3>
@@ -85,10 +118,11 @@
         </div>
     </section>
 
-    <section class="col-12 col-lg-6" aria-labelledby="market-heading">
+    <section class="col-12 col-lg-6" aria-labelledby="market-heading" data-activity="market">
         <div class="card eb-panel">
             <div class="card-body">
-                <h2 id="market-heading">Marketplace</h2>
+                {% include "landing/includes/home_icon.html" with kind="market" %}
+            <h2 id="market-heading">Marketplace</h2>
                 {% if marketplace_highlights %}
                     {% for listing in marketplace_highlights %}
                         <article class="eb-item">
@@ -109,4 +143,6 @@
         </div>
     </section>
 </div>
+</div>
+<script src="{% static 'landing/home.js' %}" defer></script>
 {% endblock %}

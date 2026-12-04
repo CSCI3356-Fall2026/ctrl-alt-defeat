@@ -1,0 +1,21 @@
+<div class="home-icon home-icon-{{ kind }}" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        {% if kind == "messages" %}
+        <rect x="10" y="13" width="39" height="29" rx="8" fill="var(--icon-paper)"/>
+        <path d="M18 42v9l12-9M20 24h19M20 31h12M49 25h5v26l-9-6H35"/>
+        {% elif kind == "coffee" %}
+        <path d="M14 25h31v14a13 13 0 0 1-26 0V25Z" fill="var(--icon-paper)"/>
+        <path d="M45 27h4a7 7 0 0 1 0 14h-5M13 54h38M24 17c-5-5 5-7 0-12M36 17c-5-5 5-7 0-12"/>
+        {% elif kind == "events" %}
+        <rect x="12" y="15" width="40" height="39" rx="6" fill="var(--icon-paper)"/>
+        <path d="M12 27h40M23 10v11M41 10v11M24 39l6 6 12-12"/>
+        {% elif kind == "clubs" %}
+        <circle cx="32" cy="21" r="8" fill="var(--icon-paper)"/>
+        <path d="M17 52v-5a15 15 0 0 1 30 0v5ZM13 18a7 7 0 0 0 0 14M51 18a7 7 0 0 1 0 14M8 49v-5a11 11 0 0 1 8-10M56 49v-5a11 11 0 0 0-8-10"/>
+        {% else %}
+        <path d="M14 22h36l4 32H10l4-32Z" fill="var(--icon-paper)"/>
+        <path d="M24 27V18a8 8 0 0 1 16 0v9M27 39l4 4 8-8"/>
+        {% endif %}
+    </svg>
+    <span class="home-spark">✦</span>
+</div>
