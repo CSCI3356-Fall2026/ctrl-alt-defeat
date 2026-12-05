@@ -11,4 +11,7 @@ urlpatterns = [
     path("<int:club_id>/edit/", views.edit_club, name="clubs_edit"),
     path("<int:club_id>/members/<int:membership_id>/remove/", views.remove_member, name="clubs_remove_member"),
     path("<int:club_id>/delete/", views.delete_club, name="clubs_delete"),
+
+    path("<int:club_id>/members/<int:membership_id>/make-admin/", views.make_admin, name="clubs_make_admin"),
+    path("<int:club_id>/members/<int:membership_id>/transfer-admin/", views.transfer_admin, name="clubs_transfer_admin"),
 ]

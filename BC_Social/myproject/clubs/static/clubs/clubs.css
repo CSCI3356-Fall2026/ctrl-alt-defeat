@@ -604,16 +604,28 @@
     margin-bottom: 0;
 }
 
-/* Remove Member Button */
+/* Club Member Actions */
 
-.club-member-remove {
-    margin: 0;
+.club-member-actions {
     flex-shrink: 0;
+    margin-left: auto;
 }
 
-.club-member-remove .btn {
+.club-member-actions .btn {
     font-size: 12px;
     white-space: nowrap;
+}
+
+.club-member-actions form {
+    margin: 0;
+}
+
+.club-member-actions .dropdown-menu {
+    font-size: 14px;
+}
+
+.club-member-actions .dropdown-item {
+    padding: 8px 16px;
 }
 
 /* Events */

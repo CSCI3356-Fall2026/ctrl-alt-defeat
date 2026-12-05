@@ -199,19 +199,68 @@
                         </div>
                         {% if is_admin and membership.role == "member" %}
 
-                            <form method="post"
-                                class="club-member-remove"
-                                action="{% url 'clubs_remove_member' club.id membership.id %}"
-                                onsubmit="return confirm('Are you sure you want to remove this member?');">
+                            <div class="dropdown club-member-actions">
 
-                                {% csrf_token %}
-
-                                <button type="submit"
-                                        class="btn btn-outline-danger btn-sm">
-                                    Remove
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    Actions
                                 </button>
 
-                            </form>
+                                <ul class="dropdown-menu dropdown-menu-end">
+
+                                    <!-- Make Admin -->
+                                    <li>
+                                        <form method="post"
+                                            action="{% url 'clubs_make_admin' club.id membership.id %}"
+                                            onsubmit="return confirm('Make this member an administrator?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="dropdown-item">
+                                                Make Admin
+                                            </button>
+
+                                        </form>
+                                    </li>
+
+                                    <!-- Transfer Admin -->
+                                    <li>
+                                        <form method="post"
+                                            action="{% url 'clubs_transfer_admin' club.id membership.id %}"
+                                            onsubmit="return confirm('Transfer your admin permissions to this member? You will become a regular member.');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="dropdown-item">
+                                                Transfer Admin
+                                            </button>
+
+                                        </form>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <!-- Remove Member -->
+                                    <li>
+                                        <form method="post"
+                                            action="{% url 'clubs_remove_member' club.id membership.id %}"
+                                            onsubmit="return confirm('Are you sure you want to remove this member?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="dropdown-item text-danger">
+                                                Remove
+                                            </button>
+
+                                        </form>
+                                    </li>
+
+                                </ul>
+
+                            </div>
 
                         {% endif %}
 

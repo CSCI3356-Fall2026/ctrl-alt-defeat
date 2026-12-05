@@ -271,3 +271,68 @@ def delete_club(request, club_id):
         "club": club,
         "member_count": club.memberships.count(),
     })
+
+
+@login_required(login_url="home")
+@require_POST
+def make_admin(request, club_id, membership_id):
+
+    with transaction.atomic():
+
+        club = get_object_or_404(
+            Club.objects.select_for_update(),
+            id=club_id
+        )
+
+        check_club_admin(request.user, club)
+
+        membership = get_object_or_404(
+            ClubMembership,
+            id=membership_id,
+            club=club,
+            role="member"
+        )
+
+        membership.role = "admin"
+        membership.save(update_fields=["role"])
+
+    return redirect("clubs_detail", club_id=club.id)
+
+
+
+@login_required(login_url="home")
+@require_POST
+def transfer_admin(request, club_id, membership_id):
+
+    with transaction.atomic():
+
+        club = get_object_or_404(
+            Club.objects.select_for_update(),
+            id=club_id
+        )
+
+        check_club_admin(request.user, club)
+
+        current_admin = get_object_or_404(
+            ClubMembership,
+            user=request.user,
+            club=club,
+            role="admin"
+        )
+
+        new_admin = get_object_or_404(
+            ClubMembership,
+            id=membership_id,
+            club=club,
+            role="member"
+        )
+
+        # Promote the selected member
+        new_admin.role = "admin"
+        new_admin.save(update_fields=["role"])
+
+        # Demote the current administrator
+        current_admin.role = "member"
+        current_admin.save(update_fields=["role"])
+
+    return redirect("clubs_detail", club_id=club.id)
