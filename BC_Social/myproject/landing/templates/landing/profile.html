@@ -591,19 +591,27 @@
                             </button>
                         </div>
 
-                        <!-- Hidden inputs for selected items -->
+                        <!-- Hidden inputs for selected club IDs -->
                         <input
                             type="hidden"
                             id="clubs-input"
                             name="clubs"
-                            value="{{ user.profile.clubs }}"
+                            value="{{ joined_club_ids|join:',' }}"
                         >
 
                         <input
                             type="hidden"
                             id="sports-input"
                             name="sports"
-                            value="{{ user.profile.sports }}"
+                            value="{{ joined_sport_ids|join:',' }}"
+                        >
+
+                        <!-- Original memberships before editing -->
+                        <input
+                            type="hidden"
+                            id="original-memberships"
+                            name="original_memberships"
+                            value="{{ joined_club_ids|join:',' }}{% if joined_club_ids and joined_sport_ids %},{% endif %}{{ joined_sport_ids|join:',' }}"
                         >
 
                     </section>
@@ -695,6 +703,7 @@
     </div>
 {{ club_options|json_script:"club-options" }}
 {{ sport_options|json_script:"sport-options" }}
+{{ admin_club_ids|json_script:"admin-club-ids" }}
 <script>
     const interestsInput = document.getElementById('interests');
     const interestButtons = document.querySelectorAll('[data-interest]');
@@ -732,77 +741,169 @@
     const groupPicker = document.getElementById('group-picker');
     const groupOptions = document.getElementById('group-options');
     const groupPickerTitle = document.getElementById('group-picker-title');
+
+    // Get admin club IDs
+    const adminClubIds = new Set(
+        JSON.parse(
+            document.getElementById('admin-club-ids').textContent
+        ).map(String)
+    );
+
+    // Club and sports team settings
     const groups = [
         {
-            button: 'add-club', list: 'club-list', input: 'clubs-input',
+            button: 'add-club',
+            list: 'club-list',
+            input: 'clubs-input',
             title: 'Choose clubs',
-            options: JSON.parse(document.getElementById('club-options').textContent),
+            options: JSON.parse(
+                document.getElementById('club-options').textContent
+            ),
             emptyMessage: 'No clubs have been created yet.',
         },
         {
-            button: 'add-sport', list: 'sports-list', input: 'sports-input',
+            button: 'add-sport',
+            list: 'sports-list',
+            input: 'sports-input',
             title: 'Choose sports teams',
-            options: JSON.parse(document.getElementById('sport-options').textContent),
+            options: JSON.parse(
+                document.getElementById('sport-options').textContent
+            ),
             emptyMessage: 'No sports teams have been created yet.',
         },
     ];
 
     groups.forEach(group => {
+
         const input = document.getElementById(group.input);
         const list = document.getElementById(group.list);
-        const selected = new Set(input.value.split(',').filter(Boolean));
 
+        // Store selected club IDs
+        const selected = new Set(
+            input.value.split(',').filter(Boolean)
+        );
+
+        // Display selected clubs
         function renderSelected() {
+
             input.value = [...selected].join(',');
             list.replaceChildren();
-            selected.forEach(name => {
+
+            selected.forEach(id => {
+
+                const club = group.options.find(
+                    option => String(option.id) === id
+                );
+
+                if (!club) return;
+
+                const isAdmin = adminClubIds.has(id);
+
                 const remove = document.createElement('button');
+
                 remove.type = 'button';
                 remove.className = 'tag';
-                remove.textContent = `${name} ×`;
-                remove.setAttribute('aria-label', `Remove ${name}`);
-                remove.addEventListener('click', () => {
-                    selected.delete(name);
-                    renderSelected();
-                    document.getElementById(group.button).focus();
-                });
+
+                if (isAdmin) {
+
+                    remove.textContent = `${club.name} (Admin)`;
+                    remove.disabled = true;
+
+                } else {
+
+                    remove.textContent = `${club.name} ×`;
+
+                    remove.setAttribute(
+                        'aria-label',
+                        `Remove ${club.name}`
+                    );
+
+                    remove.addEventListener('click', () => {
+                        selected.delete(id);
+                        renderSelected();
+
+                        document.getElementById(group.button).focus();
+                    });
+                }
+
                 list.append(remove);
             });
         }
 
+        // Open the club picker
         document.getElementById(group.button).addEventListener('click', () => {
+
             groupPickerTitle.textContent = group.title;
             groupOptions.replaceChildren();
+
             if (!group.options.length) {
                 const message = document.createElement('p');
                 message.textContent = group.emptyMessage;
                 groupOptions.append(message);
             }
-            group.options.forEach(name => {
+
+            group.options.forEach(club => {
+
+                const id = String(club.id);
+                const isAdmin = adminClubIds.has(id);
+
                 const label = document.createElement('label');
                 label.className = 'group-option';
+
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
-                checkbox.checked = selected.has(name);
+                checkbox.checked = selected.has(id);
+                checkbox.disabled = isAdmin;
+
                 checkbox.addEventListener('change', () => {
-                    if (checkbox.checked) selected.add(name);
-                    else selected.delete(name);
+
+                    if (checkbox.checked) {
+                        selected.add(id);
+                    } else {
+                        selected.delete(id);
+                    }
+
                     renderSelected();
                 });
-                label.append(checkbox, document.createTextNode(name));
+
+                const name = isAdmin
+                    ? `${club.name} (Admin)`
+                    : club.name;
+
+                label.append(
+                    checkbox,
+                    document.createTextNode(name)
+                );
+
                 groupOptions.append(label);
             });
+
             groupPicker.showModal();
         });
+
+        // Display joined clubs when the page loads
         renderSelected();
     });
 
-    document.getElementById('close-group-picker').addEventListener('click', () => groupPicker.close());
+    // Close the picker
+    document.getElementById('close-group-picker').addEventListener('click', () => {
+        groupPicker.close();
+    });
+
+    // Close when clicking outside the picker
     groupPicker.addEventListener('click', event => {
+
         const bounds = groupPicker.getBoundingClientRect();
-        if (event.target === groupPicker &&
-            (event.clientX < bounds.left || event.clientX > bounds.right ||
-             event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+
+        if (
+            event.target === groupPicker &&
+            (
+                event.clientX < bounds.left ||
+                event.clientX > bounds.right ||
+                event.clientY < bounds.top ||
+                event.clientY > bounds.bottom
+            )
+        ) {
             groupPicker.close();
         }
     });

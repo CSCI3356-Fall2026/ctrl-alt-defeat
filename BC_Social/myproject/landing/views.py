@@ -13,10 +13,11 @@ from .navigation import remember_destination, consume_destination
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from events.models import Event
-from clubs.models import Club
+from clubs.models import Club, ClubMembership
 from marketplace.models import Listing
 from django.utils import timezone
 from messaging.services import conversations_for, visible_messages
+from django.db import transaction
 
 CLIENT_SECRETS_FILE = os.path.join(settings.BASE_DIR, 'credentials.json')
 SCOPES = [
@@ -179,6 +180,30 @@ def home(request):
     remember_destination(request)
     return render(request, "landing/home.html")
 
+
+def sync_club_memberships(user, selected_ids, original_ids):
+
+    # Find newly selected clubs
+    added_ids = selected_ids - original_ids
+
+    # Find removed clubs
+    removed_ids = original_ids - selected_ids
+
+    # Join newly selected clubs
+    for club in Club.objects.filter(id__in=added_ids):
+        ClubMembership.objects.get_or_create(
+            user=user,
+            club=club,
+            defaults={"role": "member"}
+        )
+
+    # Leave removed clubs (regular members only)
+    ClubMembership.objects.filter(
+        user=user,
+        club_id__in=removed_ids,
+        role="member"
+    ).delete()
+
 @login_required(login_url='home')
 def profile(request):
     profile = request.user.profile
@@ -187,9 +212,42 @@ def profile(request):
     mentor = MentorProfile.objects.filter(user=request.user).first()
     eligible = str(profile.class_year) in {str(current_senior_class_year()), str(current_senior_class_year() + 1)}
     context = {"profile": profile, "user": request.user, "mentor": mentor, "mentor_eligible": eligible}
-    groups = list(Club.objects.order_by('name').values('name', 'category'))
-    context['club_options'] = [group['name'] for group in groups if group['category'] != 'sports']
-    context['sport_options'] = [group['name'] for group in groups if group['category'] == 'sports']
+    # Get all available clubs and sports teams
+    groups = list(Club.objects.order_by('name').values('id', 'name', 'category'))
+    context['club_options'] = [
+        group for group in groups
+        if group['category'] != 'sports'
+    ]
+    context['sport_options'] = [
+        group for group in groups
+        if group['category'] == 'sports'
+    ]
+
+    # Get the current user's club memberships
+    memberships = ClubMembership.objects.filter(
+        user=request.user
+    ).select_related('club')
+
+    # Get joined clubs
+    context['joined_club_ids'] = [
+        membership.club_id
+        for membership in memberships
+        if membership.club.category != 'sports'
+    ]
+
+    # Get joined sports teams
+    context['joined_sport_ids'] = [
+        membership.club_id
+        for membership in memberships
+        if membership.club.category == 'sports'
+    ]
+
+    # Get clubs managed by the current user
+    context['admin_club_ids'] = [
+        membership.club_id
+        for membership in memberships
+        if membership.role == 'admin'
+    ]
 
     if request.method == 'POST':
         profile.class_year = request.POST.get('class_year')
@@ -198,8 +256,7 @@ def profile(request):
         profile.minor = request.POST.get('minor', '').strip()
         profile.interests = request.POST.get('interests', '').strip()
         profile.bio = request.POST.get('bio', '').strip()
-        profile.clubs = request.POST.get('clubs', '').strip()
-        profile.sports = request.POST.get('sports', '').strip()
+        
 
         uploaded_picture = request.FILES.get('profile_picture')
         if uploaded_picture:
@@ -207,7 +264,36 @@ def profile(request):
         if not profile.is_complete:
             context["error"] = "Please select your class year and enter your major."
             return render(request, "landing/profile.html", context)
-        profile.save()
+        with transaction.atomic():
+
+            profile.save()
+
+            # Synchronize club memberships
+            if all(
+                field in request.POST
+                for field in ("clubs", "sports", "original_memberships")
+            ):
+
+                selected_ids = {
+                    int(value)
+                    for field in ("clubs", "sports")
+                    for value in request.POST.get(field, "").split(",")
+                    if value.strip().isascii() and value.strip().isdigit()
+                }
+
+                original_ids = {
+                    int(value)
+                    for value in request.POST.get(
+                        "original_memberships", ""
+                    ).split(",")
+                    if value.strip().isascii() and value.strip().isdigit()
+                }
+
+                sync_club_memberships(
+                    request.user,
+                    selected_ids,
+                    original_ids
+                )
         if mentor:
             try:
                 mentor.class_year = int(profile.class_year)
