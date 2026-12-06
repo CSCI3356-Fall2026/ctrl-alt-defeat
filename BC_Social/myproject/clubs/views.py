@@ -9,6 +9,8 @@ from .forms import ClubForm
 from django.views.decorators.http import require_POST
 from django.core.exceptions import PermissionDenied
 
+from django.utils import timezone
+
 def check_club_admin(user, club):
 
     is_admin = ClubMembership.objects.filter(
@@ -142,12 +144,17 @@ def detail(request, club_id):
         is_member and current_membership.role == "admin"
     )
 
+    upcoming_events = club.events.filter(
+        date_time__gt=timezone.now()
+    ).order_by("date_time")
+
     return render(request, "clubs/detail.html", {
         "club": club,
         "memberships": memberships,
         "member_count": memberships.count(),
         "is_member": is_member,
         "is_admin": is_admin,
+        "upcoming_events": upcoming_events,
     })
 
 @login_required(login_url="home")

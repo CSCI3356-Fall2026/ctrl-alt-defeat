@@ -4,10 +4,27 @@ from django.core.files.uploadedfile import UploadedFile
 from django.utils import timezone
 
 from .models import Event
+from clubs.models import Club
 
 
 class EventForm(forms.ModelForm):
     """Create and edit Boston College events."""
+
+    event_type = forms.ChoiceField(
+    choices=[
+        ("individual", "Individual Event"),
+        ("club", "Club Event"),
+    ],
+    initial="individual",
+    widget=forms.Select(attrs={"class": "form-control"}),
+    )
+
+    club = forms.ModelChoiceField(
+        queryset=Club.objects.none(),
+        required=False,
+        empty_label="Select a club",
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
 
     date_time = forms.DateTimeField(
         label="Event date and time (Eastern Time)",
@@ -28,6 +45,8 @@ class EventForm(forms.ModelForm):
         model = Event
 
         fields = [
+            "event_type",
+            "club",
             "title",
             "date_time",
             "location",
@@ -62,20 +81,49 @@ class EventForm(forms.ModelForm):
             ),
         }
 
-    def __init__(
-        self,
-        *args,
-        require_future=True,
-        **kwargs
-    ):
+    def __init__(self, *args, require_future=True, user=None, **kwargs):
         self.require_future = require_future
         super().__init__(*args, **kwargs)
 
         self.fields["image"].required = False
         self.fields["image"].help_text = (
-            "Optional event flyer or photo. "
-            "JPEG, PNG, or WebP, up to 5 MB."
+            "Optional event flyer or photo. JPEG, PNG, or WebP, up to 5 MB."
         )
+
+        # Only show clubs managed by the current user
+        if user is not None and user.is_authenticated:
+            self.fields["club"].queryset = Club.objects.filter(
+                memberships__user=user,
+                memberships__role="admin",
+            ).order_by("name")
+
+        # Prevent changing event type or club when editing
+        if self.instance.pk:
+            self.fields.pop("event_type")
+            self.fields.pop("club")
+
+        # Users without admin permissions can only create Individual Events
+        elif not self.fields["club"].queryset.exists():
+            self.fields["event_type"].choices = [
+                ("individual", "Individual Event"),
+            ]
+    def clean(self):
+        cleaned_data = super().clean()
+
+        # Event type and club cannot be changed when editing
+        if self.instance.pk:
+            return cleaned_data
+
+        event_type = cleaned_data.get("event_type")
+        club = cleaned_data.get("club")
+
+        if event_type == "club" and not club:
+            self.add_error("club", "Please select a club.")
+
+        elif event_type == "individual":
+            cleaned_data["club"] = None
+
+        return cleaned_data
 
     def clean_title(self):
         return self._required_text("title", "title")

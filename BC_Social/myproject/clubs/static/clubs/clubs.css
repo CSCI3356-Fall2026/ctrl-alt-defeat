@@ -777,3 +777,45 @@
     }
 
 }
+
+
+/* Upcoming Club Events */
+
+.club-event-list {
+    gap: 12px;
+}
+
+.club-event {
+    padding: 12px;
+    border: 1px solid #e8e0e0;
+    border-radius: 10px;
+    transition: background-color 0.2s,
+                border-color 0.2s;
+}
+
+.club-event:hover {
+    background-color: #faf7f7;
+    border-color: #d9b8bc;
+}
+
+.club-event-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+.club-event-info h3 a:hover {
+    color: #981b1e;
+    text-decoration: underline;
+}
+
+.club-event-info h3 a {
+    color: #7a1f2b;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.club-event-info h3 a:hover {
+    text-decoration: underline;
+}

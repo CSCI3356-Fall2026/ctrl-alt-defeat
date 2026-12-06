@@ -50,7 +50,7 @@ def event_list(request):
             "events/event_list.html",
             {
                 "events": with_going_counts(
-                    Event.objects.select_related("creator")
+                    Event.objects.select_related("creator","club")
                 ),
             }
         )
@@ -60,41 +60,57 @@ def event_list(request):
 def event_detail(request, pk):
     event = get_object_or_404(
         with_going_counts(
-            Event.objects.select_related("creator")
+            Event.objects.select_related("creator","club")
         ),
         pk=pk
     )
     is_creator = event.creator_id == request.user.pk
 
+    can_manage = can_manage_event(request.user, event)
+
+    can_manage_admins = is_creator and event.club_id is None
+
     context = {
         "event": event,
         "is_creator": is_creator,
-        "can_manage": can_manage_event(request.user, event),
+        "can_manage": can_manage,
+        "can_manage_admins": can_manage_admins,
         "user_rsvp": RSVP.objects.filter(
             event=event,
-            student=request.user
+            student=request.user,
         ).first(),
-        "rsvp_open": (
-            event.date_time > timezone.now()
-        ),
+        "rsvp_open": event.date_time > timezone.now(),
     }
+
+       
     if is_creator:
+        context["attendees"] = event_attendees(event)
+
+    # Event admin invitations are only available for Individual Events
+    if can_manage_admins:
         query = request.GET.get("admin_q", "").strip()
+
         invites = {
             invite.student_id: invite
             for invite in event.admin_invites.all()
         }
+
         context.update({
-            "attendees": event_attendees(event),
             "admin_query": query,
+
             "admin_results": [
-                {"person": person, "invite": invites.get(person.pk)}
+                {
+                    "person": person,
+                    "invite": invites.get(person.pk),
+                }
                 for person in search_students(request.user, query)[:20]
                 if person.pk != event.creator_id
             ],
+
             "pending_invites": event.admin_invites.filter(
                 status=EventAdminInvite.Status.PENDING
             ).select_related("student"),
+
             "accepted_admins": event.admin_invites.filter(
                 status=EventAdminInvite.Status.ACCEPTED
             ).select_related("student"),
@@ -114,7 +130,8 @@ def event_create(request):
     with timezone.override(EVENT_TIME_ZONE):
         form = EventForm(
             request.POST or None,
-            request.FILES or None
+            request.FILES or None,
+            user=request.user,
         )
 
         if request.method == "POST" and form.is_valid():
@@ -122,15 +139,9 @@ def event_create(request):
             event.creator = request.user
             event.save()
 
-            messages.success(
-                request,
-                "Your event was posted."
-            )
+            messages.success(request, "Your event was posted.")
 
-            return redirect(
-                "events:detail",
-                pk=event.pk
-            )
+            return redirect("events:detail", pk=event.pk)
 
         return render(
             request,
@@ -138,21 +149,18 @@ def event_create(request):
             {
                 "form": form,
                 "editing": False,
-            }
+            },
         )
 
 
 @login_required(login_url="home")
 @require_http_methods(["GET", "POST"])
 def event_edit(request, pk):
-    event = get_object_or_404(
-        Event,
-        pk=pk
-    )
+    event = get_object_or_404(Event, pk=pk)
 
     if not can_manage_event(request.user, event):
         return HttpResponseForbidden(
-            "You can only edit events you created or were invited to manage."
+            "You do not have permission to edit this event."
         )
 
     with timezone.override(EVENT_TIME_ZONE):
@@ -161,20 +169,15 @@ def event_edit(request, pk):
             request.FILES or None,
             instance=event,
             require_future=False,
+            user=request.user,
         )
 
         if request.method == "POST" and form.is_valid():
             form.save()
 
-            messages.success(
-                request,
-                "Your event was updated."
-            )
+            messages.success(request, "Your event was updated.")
 
-            return redirect(
-                "events:detail",
-                pk=event.pk
-            )
+            return redirect("events:detail", pk=event.pk)
 
         return render(
             request,
@@ -183,31 +186,27 @@ def event_edit(request, pk):
                 "form": form,
                 "editing": True,
                 "event": event,
-            }
+            },
         )
 
 
 @login_required(login_url="home")
 @require_POST
 def event_delete(request, pk):
-    event = get_object_or_404(
-        Event,
-        pk=pk
-    )
+    event = get_object_or_404(Event, pk=pk)
 
     if not can_manage_event(request.user, event):
         return HttpResponseForbidden(
-            "You can only delete events you created or were invited to manage."
+            "You do not have permission to delete this event."
         )
 
     event.delete()
 
-    messages.success(
-        request,
-        "Your event was deleted."
-    )
+    messages.success(request, "Your event was deleted.")
 
     return redirect("events:list")
+
+    
 
 
 @login_required(login_url="home")
@@ -284,10 +283,17 @@ def event_cancel_rsvp(request, pk):
 
 def _creator_event(request, pk):
     event = get_object_or_404(Event, pk=pk)
+
+    if event.club_id is not None:
+        return event, HttpResponseForbidden(
+            "Club events are managed by club administrators."
+        )
+
     if event.creator_id != request.user.pk:
         return event, HttpResponseForbidden(
             "Only the event creator can manage admins for this event."
         )
+
     return event, None
 
 

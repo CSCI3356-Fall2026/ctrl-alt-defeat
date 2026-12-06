@@ -12,6 +12,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from .models import Event, EventAdminInvite, RSVP
+from clubs.models import ClubMembership
 
 
 class RSVPNotOpen(Exception):
@@ -58,11 +59,24 @@ def event_attendees(event):
 
 
 def can_manage_event(user, event):
-    """True for the creator and for students who accepted an admin invite."""
+    """Check whether the user can manage an event."""
+
     if user is None or not getattr(user, "is_authenticated", False):
         return False
+
+    # Club Event: only current club admins can manage it
+    if event.club_id:
+        return ClubMembership.objects.filter(
+            club_id=event.club_id,
+            user=user,
+            role="admin",
+        ).exists()
+
+    # Individual Event: the creator can manage it
     if user.pk == event.creator_id:
         return True
+
+    # Individual Event: accepted event admins can manage it
     return EventAdminInvite.objects.filter(
         event=event,
         student=user,
@@ -98,6 +112,11 @@ def _eligible_student(event, student):
 
 def invite_admin(creator, event, student):
     """Ask a student to manage this event. Access starts only after they accept."""
+
+    if event.club_id:
+        raise EventAdminError(
+            "Club events are managed by club administrators."
+        )
     if creator.pk != event.creator_id:
         raise EventAdminError("Only the event creator can invite an admin.")
     _eligible_student(event, student)
