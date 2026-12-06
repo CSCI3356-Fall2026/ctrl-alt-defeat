@@ -53,7 +53,11 @@
 
                 <div class="events-card-top">
                     <span class="events-tag">
+                        {% if event.club_id %}
+                        Campus Event (Club)
+                        {% else %}
                         Campus Event
+                        {% endif %}
                     </span>
 
                     <span class="events-date-badge">
@@ -96,7 +100,11 @@
 
                 <div class="events-card-footer">
                     <span class="events-organizer">
-                        By {{ event.creator.get_full_name|default:event.creator.username }}
+                        {% if event.club_id %}
+                            By {{ event.club.name }}
+                        {% else %}
+                            By {{ event.creator.get_full_name|default:event.creator.username }}
+                        {% endif %}
                     </span>
 
                     <a href="{% url 'events:detail' event.pk %}"

@@ -18,13 +18,26 @@
     </a>
 
     <div class="events-detail-header">
-        <span class="events-tag">Campus Event</span>
+        <span class="events-tag">
+            {% if event.club_id %}
+                Campus Event (Club)
+            {% else %}
+                Campus Event
+            {% endif %}
+        </span>
 
         <h1>{{ event.title }}</h1>
 
         <p class="events-subtitle">
             Organized by
-            {{ event.creator.get_full_name|default:event.creator.username }}
+        
+            {% if event.club_id %}
+                <a href="{% url 'clubs_detail' event.club_id %}">
+                    {{ event.club.name }}
+                </a>
+            {% else %}
+                {{ event.creator.get_full_name|default:event.creator.username }}
+            {% endif %}
         </p>
 
         <p class="events-going">{{ event.going_count }} going</p>
@@ -115,12 +128,24 @@
                 </div>
 
                 <div class="events-detail-item">
-                    <span class="events-detail-icon">👤</span>
-
+                    <span class="events-detail-icon">
+                        {% if event.club_id %}
+                            👥
+                        {% else %}
+                            👤
+                        {% endif %}
+                    </span>
+                
                     <div>
                         <strong>Organizer</strong>
                         <p>
-                            {{ event.creator.get_full_name|default:event.creator.username }}
+                            {% if event.club_id %}
+                                <a href="{% url 'clubs_detail' event.club_id %}">
+                                    {{ event.club.name }}
+                                </a>
+                            {% else %}
+                                {{ event.creator.get_full_name|default:event.creator.username }}
+                            {% endif %}
                         </p>
                     </div>
                 </div>
@@ -201,7 +226,7 @@
                 </div>
             {% endif %}
 
-            {% if is_creator %}
+            {% if can_manage_admins %}
                 <div class="events-panel events-management">
                     <h2>Manage Event Admins</h2>
 

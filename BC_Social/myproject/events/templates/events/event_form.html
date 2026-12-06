@@ -64,6 +64,34 @@
                 </div>
             {% endif %}
 
+            {% if not editing %}
+
+                <!-- Event Type -->
+                <div class="events-field">
+                    <label for="{{ form.event_type.id_for_label }}">
+                        Event Type *
+                    </label>
+
+                    {{ form.event_type }}
+                    {{ form.event_type.errors }}
+                </div>
+
+                <!-- Club Selection -->
+                <div class="events-field" id="club-selection">
+                    <label for="{{ form.club.id_for_label }}">
+                        Select a Club *
+                    </label>
+
+                    {{ form.club }}
+                    {{ form.club.errors }}
+
+                    <p class="events-help">
+                        Only clubs you manage are available.
+                    </p>
+                </div>
+
+            {% endif %}
+
             <div class="events-field">
                 <label for="{{ form.title.id_for_label }}">
                     Event Title *
@@ -159,4 +187,30 @@
         </form>
     </div>
 </div>
+
+{% if not editing %}
+<script>
+    const eventType = document.getElementById("id_event_type");
+    const clubSelection = document.getElementById("club-selection");
+    const clubInput = document.getElementById("id_club");
+
+    function updateClubSelection() {
+        if (eventType.value === "club") {
+            clubSelection.style.display = "block";
+            clubInput.required = true;
+            clubInput.disabled = false;
+        } else {
+            clubSelection.style.display = "none";
+            clubInput.required = false;
+            clubInput.disabled = true;
+            clubInput.value = "";
+        }
+    }
+
+    eventType.addEventListener("change", updateClubSelection);
+
+    updateClubSelection();
+</script>
+{% endif %}
+
 {% endblock %}

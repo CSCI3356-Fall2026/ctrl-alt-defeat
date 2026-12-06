@@ -641,3 +641,38 @@
     border-radius: 10px;
     margin-bottom: 12px;
 }
+
+
+/* Event Type and Club Selection */
+
+.events-field select.form-control {
+    font-family: inherit;
+    min-height: 44px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.events-field select.form-control:hover {
+    border-color: #981b1e;
+}
+
+#club-selection {
+    background-color: #faf7f7;
+    padding: 16px;
+    border-left: 3px solid #981b1e;
+    border-radius: 8px;
+}
+
+/* Club Organizer Links */
+
+.events-detail-header .events-subtitle a,
+.events-detail-item a {
+    color: #981b1e;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.events-detail-header .events-subtitle a:hover,
+.events-detail-item a:hover {
+    text-decoration: underline;
+}

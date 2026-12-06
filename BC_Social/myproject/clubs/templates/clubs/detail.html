@@ -1,5 +1,6 @@
 {% extends "landing/base_app.html" %}
 {% load static %}
+{% load tz %}
 
 {% block title %}{{ club.name }} · Eagle Bridge{% endblock %}
 
@@ -283,16 +284,47 @@
         <section class="club-detail-panel">
 
             <div class="club-section-heading">
-
                 <h2>Upcoming Events</h2>
-
             </div>
 
             <div class="club-event-list">
 
-                <p class="club-section-empty">
-                    Club events will be available here soon.
-                </p>
+                {% timezone "America/New_York" %}
+
+                    {% for event in upcoming_events %}
+
+                        <div class="club-event">
+
+                            <div class="club-event-date">
+                                <span>{{ event.date_time|date:"M" }}</span>
+                                <strong>{{ event.date_time|date:"d" }}</strong>
+                            </div>
+
+                            <div class="club-event-info">
+
+                                <h3>
+                                    <a href="{% url 'events:detail' event.pk %}">
+                                        {{ event.title }}
+                                    </a>
+                                </h3>
+
+                                <p>
+                                    {{ event.date_time|date:"g:i A" }} · {{ event.location }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="club-section-empty">
+                            No upcoming events at the moment.
+                        </p>
+
+                    {% endfor %}
+
+                {% endtimezone %}
 
             </div>
 

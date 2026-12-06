@@ -20,6 +20,14 @@ class Event(models.Model):
         related_name="created_events",
     )
 
+    club = models.ForeignKey(
+    "clubs.Club",
+    on_delete=models.CASCADE,
+    related_name="events",
+    null=True,
+    blank=True,
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )
