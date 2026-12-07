@@ -2,105 +2,110 @@
 
 {% block title %}Connections · Eagle Bridge{% endblock %}
 
-{% block content %}
-<h1>Connections</h1>
-<p class="eb-intro">Connect with other BC students. You can only message students you're connected with.</p>
+{% block extra_head %}
+{% include "landing/includes/feature_styles.html" %}
+{% endblock %}
 
-<div class="row g-4">
-    <div class="col-lg-6">
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Requests for you</h2>
+{% block content %}
+<div class="people-page">
+    <header class="feature-header">
+        <div>
+            <p class="eb-kicker">Your network</p>
+            <h1>Connections</h1>
+            <p class="feature-tagline">Find your people.</p>
+            <p class="eb-intro">Connect with other BC students. You can only message students you're connected with.</p>
+        </div>
+        {% include "landing/includes/feature_art.html" with kind="clubs" caption="Meet a classmate." %}
+    </header>
+
+    <div class="people-grid">
+        <div class="people-stack">
+            <section class="people-panel">
+                <h2>Requests for you</h2>
                 {% for request_item in incoming %}
-                    <article class="eb-item d-flex justify-content-between align-items-start gap-3">
+                    <article class="people-row">
                         <div>
                             <h3>{{ request_item.from_user.get_full_name|default:request_item.from_user.username }}</h3>
                             {% if request_item.listing %}<p>About your listing: {{ request_item.listing.title }}</p>{% endif %}
                             {% if request_item.note %}<p>"{{ request_item.note }}"</p>{% endif %}
-                            <small class="text-muted">{{ request_item.created_at|date:"M j, Y" }}</small>
+                            <p class="people-meta">{{ request_item.created_at|date:"M j, Y" }}</p>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div class="people-actions">
                             <form method="post" action="{% url 'connections:accept' request_item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-dark">Accept</button></form>
                             <form method="post" action="{% url 'connections:decline' request_item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Decline</button></form>
                         </div>
                     </article>
                 {% empty %}
-                    <p class="eb-empty">No requests right now.</p>
+                    <p class="people-empty">No requests right now.</p>
                 {% endfor %}
-            </div>
-        </section>
+            </section>
 
-        <section class="card eb-panel mt-4" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Find students</h2>
-                <form method="get" class="d-flex gap-2 mb-2">
+            <section class="people-panel">
+                <h2>Find students</h2>
+                <form method="get" class="people-search">
                     <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search by name or email" aria-label="Search students">
                     <button class="btn btn-dark">Search</button>
                 </form>
-                {% if not query and results %}<p class="text-muted small mb-1">Students you might know</p>{% endif %}
+                {% if not query and results %}<p class="people-hint">Students you might know</p>{% endif %}
                 {% for result in results %}
-                    <article class="eb-item d-flex justify-content-between align-items-center gap-3">
+                    <article class="people-row">
                         <div>
                             <h3>{{ result.person.get_full_name|default:result.person.username }}</h3>
                             <p>{{ result.person.email }}</p>
                         </div>
-                        <div>
+                        <div class="people-actions">
                             {% if result.status == "connected" %}
                                 <a class="btn btn-sm btn-dark" href="{% url 'messaging_conversation' result.person.pk %}">Message</a>
                             {% elif result.status == "request_sent" %}
                                 <button class="btn btn-sm btn-outline-secondary" disabled>Request sent</button>
                             {% elif result.status == "request_received" %}
-                                <span class="text-muted small">Sent you a request</span>
+                                <span class="people-meta">Sent you a request</span>
                             {% else %}
                                 <form method="post" action="{% url 'connections:send_request' result.person.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-dark">Connect</button></form>
                             {% endif %}
                         </div>
                     </article>
                 {% empty %}
-                    <p class="eb-empty">{% if query %}No students match "{{ query }}".{% else %}No other students yet.{% endif %}</p>
+                    <p class="people-empty">{% if query %}No students match "{{ query }}".{% else %}No other students yet.{% endif %}</p>
                 {% endfor %}
-            </div>
-        </section>
-    </div>
+            </section>
+        </div>
 
-    <div class="col-lg-6">
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Your connections</h2>
+        <div class="people-stack">
+            <section class="people-panel">
+                <h2>Your connections</h2>
                 {% for person in connections %}
-                    <article class="eb-item d-flex justify-content-between align-items-center gap-3">
+                    <article class="people-row">
                         <div>
                             <h3>{{ person.get_full_name|default:person.username }}</h3>
                             <p>{{ person.email }}</p>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div class="people-actions">
                             <a class="btn btn-sm btn-dark" href="{% url 'messaging_conversation' person.pk %}">Message</a>
                             <form method="post" action="{% url 'connections:remove' person.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Remove</button></form>
                         </div>
                     </article>
                 {% empty %}
-                    <p class="eb-empty">You haven't connected with anyone yet. Search for a student to get started.</p>
+                    <p class="people-empty">You haven't connected with anyone yet. Search for a student to get started.</p>
                 {% endfor %}
-            </div>
-        </section>
+            </section>
 
-        <section class="card eb-panel mt-4" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Requests you sent</h2>
+            <section class="people-panel">
+                <h2>Requests you sent</h2>
                 {% for request_item in outgoing %}
-                    <article class="eb-item d-flex justify-content-between align-items-center gap-3">
+                    <article class="people-row">
                         <div>
                             <h3>{{ request_item.to_user.get_full_name|default:request_item.to_user.username }}</h3>
                             {% if request_item.listing %}<p>About: {{ request_item.listing.title }}</p>{% endif %}
-                            <small class="text-muted">Waiting for a reply</small>
+                            <p class="people-meta">Waiting for a reply</p>
                         </div>
                         <form method="post" action="{% url 'connections:cancel' request_item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Cancel</button></form>
                     </article>
                 {% empty %}
-                    <p class="eb-empty">No pending requests.</p>
+                    <p class="people-empty">No pending requests.</p>
                 {% endfor %}
-            </div>
-        </section>
+            </section>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -5,7 +5,8 @@
 {% block title %}Explore Clubs · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}?v=2">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -17,14 +18,18 @@
         &larr; Back to My Clubs
     </a>
 
-    <!-- Page Header -->
-    <div class="clubs-header">
-        <h1>Explore Clubs</h1>
-        <p>
-            Discover clubs and communities that match
-            your interests.
-        </p>
-    </div>
+    <header class="feature-header">
+        <div>
+            <p class="eb-kicker">Campus life</p>
+            <h1>Explore Clubs</h1>
+            <p class="feature-tagline">Something for everyone.</p>
+            <p class="eb-intro">
+                Discover clubs and communities that match
+                your interests.
+            </p>
+        </div>
+        {% include "landing/includes/feature_art.html" with kind="clubs" caption="Look around." %}
+    </header>
 
     <!-- Search and Filter -->
     <form method="get"

@@ -4,7 +4,8 @@
 {% block title %}Delete Club · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}?v=2">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -16,15 +17,13 @@
         &larr; Back to Club
     </a>
 
-    <div class="clubs-header">
-
-        <h1>Delete Club</h1>
-
-        <p>
-            Permanently remove your club from Eagle Bridge.
-        </p>
-
-    </div>
+    <header class="feature-header feature-header-compact">
+        <div>
+            <p class="eb-kicker">Campus life</p>
+            <h1>Delete Club</h1>
+            <p class="eb-intro">Permanently remove your club from Eagle Bridge.</p>
+        </div>
+    </header>
 
     <section class="club-delete-panel">
 

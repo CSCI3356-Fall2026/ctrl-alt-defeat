@@ -4,38 +4,30 @@
 {% block title %}Clubs & Communities · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}?v=2">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
 
 <div class="clubs-home">
 
-    <!-- Page Header -->
-    <div class="clubs-header">
-
-        <h1>Clubs & Communities</h1>
-
-        <p>
-            Discover new interests, connect with other students,
-            and become part of the BC community.
-        </p>
-
-        <div class="clubs-actions">
-
-            <a href="{% url 'clubs_explore' %}"
-               class="btn btn-dark">
-                Explore Clubs
-            </a>
-
-            <a href="{% url 'clubs_create' %}"
-               class="btn btn-outline-dark">
-                Create a Club
-            </a>
-
+    <header class="feature-header">
+        <div>
+            <p class="eb-kicker">Campus life</p>
+            <h1>Clubs & Communities</h1>
+            <p class="feature-tagline">Find your community.</p>
+            <p class="eb-intro">
+                Discover new interests, connect with other students,
+                and become part of the BC community.
+            </p>
+            <div class="clubs-actions">
+                <a href="{% url 'clubs_explore' %}" class="btn btn-dark">Explore Clubs</a>
+                <a href="{% url 'clubs_create' %}" class="btn btn-outline-dark">Create a Club</a>
+            </div>
         </div>
-
-    </div>
+        {% include "landing/includes/feature_art.html" with kind="clubs" caption="Join a community." %}
+    </header>
 
     <!-- My Clubs -->
     <section class="my-clubs">
