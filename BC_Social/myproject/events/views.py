@@ -1,4 +1,5 @@
 
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
@@ -22,6 +23,7 @@ from .forms import EventForm
 from .models import Event, EventAdminInvite, RSVP
 from .services import (
     EventAdminError,
+    EventUpdateError,
     RSVPNotOpen,
     accept_invite,
     can_manage_event,
@@ -30,16 +32,28 @@ from .services import (
     decline_invite,
     event_attendees,
     invite_admin,
+    mark_event_updates_seen,
+    post_event_message,
+    record_event_change,
     remove_admin,
     rsvp_to_event,
     search_students,
     with_going_counts,
     with_attendance,
+    with_unseen_updates,
     attendance_for,
 )
 
 
 EVENT_TIME_ZONE = ZoneInfo("America/New_York")
+
+
+def _event_day(raw):
+    """A calendar day from the filter, or None when the field is blank or invalid."""
+    try:
+        return datetime.strptime((raw or "").strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return None
 
 
 def _display_name(user):
@@ -51,18 +65,34 @@ def _display_name(user):
 
 @login_required(login_url="home")
 def event_list(request):
+    mine = request.GET.get("mine") == "1"
+    when = request.GET.get("when", "")
+    if when not in {"past", "upcoming"}:
+        when = ""
+    selected_date = _event_day(request.GET.get("date", ""))
+
+    events = Event.objects.select_related("creator", "club")
+    now = timezone.now()
+    if mine:
+        events = events.filter(creator=request.user)
+    if when == "past":
+        events = events.filter(date_time__lte=now).order_by("-date_time")
+    elif when == "upcoming":
+        events = events.filter(date_time__gt=now)
+    if selected_date is not None:
+        start = datetime.combine(selected_date, time.min, tzinfo=EVENT_TIME_ZONE)
+        events = events.filter(date_time__gte=start, date_time__lt=start + timedelta(days=1))
+
     with timezone.override(EVENT_TIME_ZONE):
         return render(
             request,
             "events/event_list.html",
             {
-                "events": with_attendance(
-                    Event.objects.select_related(
-                        "creator",
-                        "club",
-                    ),
-                    request.user,
-                ),
+                "events": with_unseen_updates(with_attendance(events, request.user), request.user),
+                "mine": mine,
+                "when": when,
+                "selected_date": selected_date.isoformat() if selected_date else "",
+                "filters_on": mine or bool(when) or selected_date is not None,
             },
         )
 
@@ -127,7 +157,9 @@ def event_detail(request, pk):
 
         # Total going, your connections by name, everyone else counted only.
         "attendance": attendance_for(request.user, event),
+        "updates": event.updates.select_related("author"),
     }
+    mark_event_updates_seen(request.user, event)
 
     # Only the original event creator
     # receives the full attendee list.
@@ -237,6 +269,12 @@ def event_edit(request, pk):
             "You do not have permission to edit this event."
         )
 
+    before = {
+        "title": event.title,
+        "date_time": event.date_time,
+        "location": event.location,
+        "description": event.description,
+    }
     with timezone.override(EVENT_TIME_ZONE):
         form = EventForm(
             request.POST or None,
@@ -248,6 +286,7 @@ def event_edit(request, pk):
 
         if request.method == "POST" and form.is_valid():
             form.save()
+            record_event_change(request.user, event, before)
 
             messages.success(
                 request,
@@ -294,6 +333,21 @@ def event_delete(request, pk):
     )
 
     return redirect("events:list")
+
+
+@login_required(login_url="home")
+@require_POST
+def event_message(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    if not can_manage_event(request.user, event):
+        return HttpResponseForbidden("Only a host can message people coming to this event.")
+    try:
+        post_event_message(request.user, event, request.POST.get("content", ""))
+    except EventUpdateError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Your update was sent.")
+    return redirect("events:detail", pk=event.pk)
 
 
 @login_required(login_url="home")

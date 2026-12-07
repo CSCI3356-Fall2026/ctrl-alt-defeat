@@ -1,5 +1,6 @@
 import io
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -424,8 +425,113 @@ class WhoIsGoingTests(TestCase):
         self.assertContains(page, "3 going")
         self.assertContains(page, "1 connection")
 
+    def test_list_filters_my_events_past_events_and_a_date(self):
+        past = timezone.now() - timedelta(days=2)
+        Event.objects.create(
+            title="Grace Mixer", date_time=timezone.now() + timedelta(days=4),
+            location="Lyons", description="Snacks", creator=self.stranger,
+        )
+        Event.objects.create(
+            title="Maya Reunion", date_time=past, location="Gasson",
+            description="Catch up", creator=self.me,
+        )
+        self.client.force_login(self.me)
+
+        mine = self.client.get(reverse("events:list"), {"mine": "1"})
+        self.assertContains(mine, "Maya Reunion")
+        self.assertNotContains(mine, "Concert")
+        self.assertNotContains(mine, "Grace Mixer")
+
+        older = self.client.get(reverse("events:list"), {"when": "past"})
+        self.assertContains(older, "Maya Reunion")
+        self.assertNotContains(older, "Concert")
+        self.assertNotContains(older, "Grace Mixer")
+
+        day = past.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        on_day = self.client.get(reverse("events:list"), {"date": day})
+        self.assertContains(on_day, "Maya Reunion")
+        self.assertNotContains(on_day, "Concert")
+
+        both = self.client.get(reverse("events:list"), {"mine": "1", "when": "past", "date": day})
+        self.assertContains(both, "Maya Reunion")
+        self.assertNotContains(both, "Concert")
+
+        junk = self.client.get(reverse("events:list"), {"date": "not-a-date"})
+        self.assertContains(junk, "Concert")
+        self.assertContains(junk, "Maya Reunion")
+
+        empty = self.client.get(reverse("events:list"), {"date": "1999-01-01"})
+        self.assertContains(empty, "No events match these filters")
+        self.assertNotContains(empty, "Maya Reunion")
+
     def test_empty_event(self):
         RSVP.objects.all().delete()
         page = self.client.get(self.url)
         self.assertContains(page, "0 going")
         self.assertContains(page, "No one has RSVP'd yet")
+
+
+class EventUpdateTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.host = User.objects.create_user(username="host@bc.edu", first_name="Hana", last_name="Host")
+        self.guest = User.objects.create_user(username="guest@bc.edu", first_name="Gus", last_name="Guest")
+        self.other = User.objects.create_user(username="other@bc.edu", first_name="Olive", last_name="Other")
+        self.when = timezone.now() + timedelta(days=2)
+        self.event = Event.objects.create(
+            title="Tree Lighting", date_time=self.when, location="Quad",
+            description="Bring a coat.", creator=self.host,
+        )
+        RSVP.objects.create(event=self.event, student=self.guest)
+        self.edit = reverse("events:edit", args=[self.event.pk])
+        self.detail = reverse("events:detail", args=[self.event.pk])
+        self.list = reverse("events:list")
+        self.message = reverse("events:message", args=[self.event.pk])
+
+    def edit_payload(self, **overrides):
+        payload = {
+            "event_type": "individual",
+            "title": self.event.title,
+            "date_time": stamp(self.event.date_time),
+            "location": self.event.location,
+            "description": self.event.description,
+        }
+        payload.update(overrides)
+        return payload
+
+    def test_a_real_edit_shows_on_the_event_and_marks_rsvps(self):
+        self.client.force_login(self.host)
+        response = self.client.post(self.edit, self.edit_payload(location="Stokes"))
+        self.assertRedirects(response, self.detail)
+        page = self.client.get(self.detail)
+        self.assertContains(page, "Location is now Stokes.")
+        self.assertNotContains(self.client.get(self.list), "Updated")
+
+        self.client.force_login(self.guest)
+        self.assertContains(self.client.get(self.list), "Updated")
+        self.client.get(self.detail)
+        self.assertNotContains(self.client.get(self.list), "Updated")
+
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(self.list), "Updated")
+        self.assertContains(self.client.get(self.detail), "Location is now Stokes.")
+
+    def test_host_can_send_a_note_and_guests_cannot(self):
+        self.client.force_login(self.guest)
+        self.assertEqual(self.client.post(self.message, {"content": "Bring boots."}).status_code, 403)
+        self.assertFalse(self.event.updates.exists())
+
+        self.client.force_login(self.host)
+        blank = self.client.post(self.message, {"content": "   "}, follow=True)
+        self.assertContains(blank, "Message cannot be empty.")
+        sent = self.client.post(self.message, {"content": "<b>Moved inside</b>"}, follow=True)
+        self.assertContains(sent, "&lt;b&gt;Moved inside&lt;/b&gt;")
+        self.client.force_login(self.guest)
+        self.assertContains(self.client.get(self.list), "Updated")
+
+    def test_canceling_an_rsvp_clears_the_update_mark(self):
+        self.client.force_login(self.host)
+        self.client.post(self.message, {"content": "Doors at 7."})
+        self.client.force_login(self.guest)
+        self.client.post(reverse("events:cancel_rsvp", args=[self.event.pk]))
+        self.assertNotContains(self.client.get(self.list), "Updated")

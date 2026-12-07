@@ -79,7 +79,7 @@
                         <article class="eb-item">
                             <h3><a href="{% url 'events:detail' event.pk %}" style="color:inherit">{{ event.title }}</a></h3>
                             <p>{{ event.date_time|timezone:"America/New_York"|date:"M j · g:i A T" }}</p>
-                            <p>{{ event.location }}{% if event.pk in attending_events %} · <strong>Going</strong>{% elif event.creator_id == user.pk %} · Your event{% endif %}</p>
+                            <p>{{ event.location }}{% if event.pk in attending_events %} · <strong>Going</strong>{% elif event.creator_id == user.pk %} · Your event{% endif %}{% if event.has_update %} · <strong>Updated</strong>{% endif %}</p>
                         </article>
                     {% endfor %}
                     <p class="eb-note mt-3 mb-0">Open an event for details and RSVP.</p>
