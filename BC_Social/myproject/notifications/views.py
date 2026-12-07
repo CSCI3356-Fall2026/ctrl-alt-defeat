@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from clubs.chat import club_chat_notices
 from .services import (
     admin_invite_notices,
     connection_request_notices,
@@ -19,6 +20,7 @@ def index(request):
         "connection_requests": connection_request_notices(request.user),
         "rsvp_notices": rsvp_notices(request.user),
         "admin_invites": admin_invite_notices(request.user),
+        "club_chats": club_chat_notices(request.user),
     })
 
 

@@ -5,6 +5,7 @@ _EMPTY = {
     "connection_request_count": 0,
     "rsvp_notice_count": 0,
     "admin_invite_count": 0,
+    "club_chat_count": 0,
     "notification_count": 0,
 }
 

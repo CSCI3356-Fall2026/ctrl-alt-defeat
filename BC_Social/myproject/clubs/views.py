@@ -1,12 +1,14 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import Club, ClubMembership
 from django.db.models import Q, Count
 from .forms import ClubForm
+from .chat import ClubChatError, mark_read, messages_for, post_message
 
-from django.views.decorators.http import require_POST
 from django.core.exceptions import PermissionDenied
 
 from django.utils import timezone
@@ -289,10 +291,8 @@ def remove_member(request, club_id, membership_id):
 
     membership.delete()
 
-    return redirect(
-        "clubs_detail",
-        club_id=club.id
-    )
+    messages.success(request, "That member was removed from the club and its chat.")
+    return _back_to(request, club)
 
 
 @login_required(login_url="home")
@@ -426,3 +426,30 @@ def remove_admin(request, club_id, membership_id):
         target.save(update_fields=["role"])
     messages.success(request, f"{target.user.get_full_name() or target.user.username} is no longer an admin.")
     return redirect("clubs_detail", club_id=club.id)
+
+
+@login_required(login_url="home")
+@require_http_methods(["GET", "POST"])
+def chat(request, club_id):
+    """The club's group chat. Current members can read the history and post."""
+    club = get_object_or_404(Club, id=club_id)
+    membership = ClubMembership.objects.filter(user=request.user, club=club).first()
+    if membership is None:
+        return HttpResponseForbidden("Only club members can open this chat.")
+
+    if request.method == "POST":
+        try:
+            post_message(request.user, club, request.POST.get("content", ""))
+        except ClubChatError as error:
+            messages.error(request, str(error))
+        else:
+            mark_read(request.user, club)
+            return redirect("clubs_chat", club_id=club.id)
+
+    mark_read(request.user, club)
+    return render(request, "clubs/chat.html", {
+        "club": club,
+        "is_admin": membership.role == "admin",
+        "chat_members": club.memberships.select_related("user").order_by("role", "user__first_name", "user__last_name"),
+        "chat_messages": messages_for(club),
+    })

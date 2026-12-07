@@ -1,0 +1,59 @@
+{% extends "landing/base_app.html" %}
+{% load static %}
+
+{% block title %}{{ club.name }} chat · Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="clubs-detail">
+    <a href="{% url 'clubs_detail' club.id %}" class="club-back-link">
+        &larr; Back to {{ club.name }}
+    </a>
+
+    <h1>{{ club.name }}</h1>
+    <p class="club-detail-meta">Everyone who joins this club is added to the chat. An admin can remove a member.</p>
+
+    <section class="club-chat-members" aria-label="Members in this chat">
+        <h2>In this chat</h2>
+        {% for membership in chat_members %}
+            <div class="club-chat-member">
+                <span>{{ membership.user.get_full_name|default:"BC student" }}</span>
+                {% if membership.role == "admin" %}
+                    <span class="club-chat-role">Admin</span>
+                {% endif %}
+                {% if is_admin and membership.role != "admin" %}
+                    <form method="post" action="{% url 'clubs_remove_member' club.id membership.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+
+    <div class="club-chat-log">
+        {% for message in chat_messages %}
+            <article class="club-chat-line{% if message.sender_id == user.id %} is-mine{% endif %}">
+                <div class="club-chat-meta">
+                    <strong>{{ message.sender.get_full_name|default:"BC student" }}</strong>
+                    <time>{{ message.created_at|date:"M j, g:i A" }}</time>
+                </div>
+                <p>{{ message.content }}</p>
+            </article>
+        {% empty %}
+            <p class="club-chat-empty">No messages yet. Say hello to the club.</p>
+        {% endfor %}
+    </div>
+
+    <form method="post" class="club-chat-form">
+        {% csrf_token %}
+        <label for="club-chat-message">Message</label>
+        <textarea id="club-chat-message" name="content" maxlength="5000" rows="3"></textarea>
+        <button type="submit" class="btn btn-dark">Send</button>
+    </form>
+</div>
+{% endblock %}

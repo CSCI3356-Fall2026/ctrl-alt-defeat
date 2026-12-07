@@ -60,6 +60,12 @@
 
             <div class="club-detail-actions">
 
+                {% if is_member %}
+                    <a href="{% url 'clubs_chat' club.id %}" class="btn btn-dark">
+                        Club chat
+                    </a>
+                {% endif %}
+
                 {% if is_admin %}
 
                     <span class="club-role club-role-admin">

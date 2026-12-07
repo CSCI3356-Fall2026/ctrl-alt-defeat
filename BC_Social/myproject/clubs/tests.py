@@ -4,8 +4,9 @@ from django.test import TestCase
 from django.urls import reverse
 
 from landing.models import UserProfile
+from notifications.services import counts_for
 
-from .models import Club, ClubMembership
+from .models import Club, ClubMembership, ClubMessage
 
 
 def student(username, first):
@@ -159,3 +160,99 @@ class LeadershipTests(ClubSetup):
         self.assertContains(page, "Step down as admin")
         self.assertContains(page, "Remove admin role")
         self.assertContains(page, "2 admins")
+
+
+class ClubChatTests(ClubSetup):
+    def setUp(self):
+        super().setUp()
+        self.chat = reverse("clubs_chat", args=[self.club.id])
+
+    def test_only_members_can_read_and_post(self):
+        self.client.force_login(self.member)
+        self.assertContains(self.client.get(self.detail), "Club chat")
+        self.assertRedirects(
+            self.client.post(self.chat, {"content": "  Meet at the trailhead.  "}),
+            self.chat,
+        )
+        saved = ClubMessage.objects.get()
+        self.assertEqual(saved.content, "Meet at the trailhead.")
+        self.assertEqual(saved.sender, self.member)
+
+        page = self.client.get(self.chat)
+        self.assertContains(page, "Milo Eagle")
+        self.assertContains(page, "Meet at the trailhead.")
+
+        self.client.force_login(self.leader)
+        notes = self.client.get(reverse("notifications:index"))
+        self.assertContains(notes, "Milo Eagle in Outing Club")
+        self.assertContains(notes, "Meet at the trailhead.")
+        self.assertEqual(counts_for(self.leader)["club_chat_count"], 1)
+        self.assertContains(self.client.get(self.chat), "Meet at the trailhead.")
+        self.assertEqual(counts_for(self.leader)["club_chat_count"], 0)
+
+        self.client.force_login(self.outsider)
+        self.assertNotContains(self.client.get(self.detail), "Club chat")
+        self.assertEqual(self.client.get(self.chat).status_code, 403)
+        self.assertEqual(self.client.post(self.chat, {"content": "I am not a member."}).status_code, 403)
+        self.assertEqual(ClubMessage.objects.count(), 1)
+        self.assertEqual(counts_for(self.outsider)["club_chat_count"], 0)
+
+    def test_blank_messages_are_rejected_and_content_is_escaped(self):
+        self.client.force_login(self.member)
+        blank = self.client.post(self.chat, {"content": "   "})
+        self.assertEqual(blank.status_code, 200)
+        self.assertContains(blank, "Message cannot be empty.")
+        self.assertEqual(ClubMessage.objects.count(), 0)
+
+        self.client.post(self.chat, {"content": "<script>alert(1)</script>"})
+        page = self.client.get(self.chat)
+        self.assertNotContains(page, "<script>alert(1)</script>")
+        self.assertContains(page, "&lt;script&gt;")
+
+    def test_leaving_closes_the_chat_and_other_clubs_stay_separate(self):
+        other = Club.objects.create(
+            name="Chess Club", category="academic", description="Games", creator=self.leader,
+        )
+        ClubMembership.objects.create(user=self.leader, club=other, role="admin")
+        self.client.force_login(self.leader)
+        self.client.post(reverse("clubs_chat", args=[other.id]), {"content": "Knight to e4."})
+
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get(reverse("clubs_chat", args=[other.id])).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("notifications:index")), "Chess Club")
+
+        self.client.post(reverse("clubs_leave", args=[self.club.id]), {"source": "detail"})
+        self.assertEqual(self.client.get(self.chat).status_code, 403)
+        self.assertEqual(self.client.post(self.chat, {"content": "Still here?"}).status_code, 403)
+
+    def test_joining_adds_you_and_an_admin_can_remove_you(self):
+        self.client.force_login(self.outsider)
+        self.client.post(reverse("clubs_join", args=[self.club.id]), {"source": "detail"})
+        self.client.force_login(self.leader)
+        page = self.client.get(self.chat)
+        self.assertContains(page, "Omar Eagle")
+        self.assertContains(page, "Milo Eagle")
+        self.assertContains(page, "Lena Eagle")
+
+        outsider_membership = ClubMembership.objects.get(user=self.outsider, club=self.club)
+        self.client.force_login(self.member)
+        self.assertEqual(
+            self.client.post(
+                reverse("clubs_remove_member", args=[self.club.id, outsider_membership.id]),
+                {"next": self.chat},
+            ).status_code,
+            403,
+        )
+        self.assertTrue(ClubMembership.objects.filter(pk=outsider_membership.id).exists())
+
+        self.client.force_login(self.leader)
+        self.assertRedirects(
+            self.client.post(
+                reverse("clubs_remove_member", args=[self.club.id, self.member_membership.id]),
+                {"next": self.chat},
+            ),
+            self.chat,
+        )
+        self.assertFalse(ClubMembership.objects.filter(user=self.member, club=self.club).exists())
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get(self.chat).status_code, 403)
