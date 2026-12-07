@@ -8,17 +8,26 @@ Messaging · Eagle Bridge
 
 {% block extra_head %}
 {% include 'messaging/includes/styles.html' %}
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
 
-<h1>Messaging</h1>
+<header class="feature-header">
+    <div>
+        <p class="eb-kicker">Keep in touch</p>
+        <h1>Messaging</h1>
+        <p class="feature-tagline">Keep your people close.</p>
+
 
 <p class="eb-intro">
     Keep your connections, Marketplace conversations,
     and Coffee Chats organized. Open a conversation
     to see replies update automatically.
 </p>
+    </div>
+    {% include "landing/includes/feature_art.html" with kind="messages" caption="Start a conversation." %}
+</header>
 
 {% if connection_requests %}
 

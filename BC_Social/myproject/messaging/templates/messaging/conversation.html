@@ -9,11 +9,12 @@
 
 {% block extra_head %}
 {% include 'messaging/includes/styles.html' %}
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
 
-<h1>Messaging</h1>
+<header class="feature-header feature-header-compact"><div><p class="eb-kicker">Keep in touch</p><h1>Messaging</h1></div>{% include "landing/includes/feature_art.html" with kind="messages" caption="Keep the conversation going." %}</header>
 
 <div id="messaging-tabs">
     {% include 'messaging/includes/tabs.html' %}

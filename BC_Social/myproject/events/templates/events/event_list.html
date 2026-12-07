@@ -7,15 +7,17 @@
 {% block extra_head %}
 <link rel="stylesheet"
       href="{% static 'events/style.css' %}">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
-<div class="events-page">
+<div class="events-page feature-page">
 
-    <div class="events-header">
+    <div class="events-header feature-header">
         <div>
             <p class="eb-kicker">Campus Life</p>
             <h1>Campus Events</h1>
+            <p class="feature-tagline">Your next campus memory.</p>
             <p class="events-subtitle">
                 Discover events, meet other students,
                 and get involved at Boston College.
@@ -26,6 +28,7 @@
            class="events-btn events-btn-primary">
             + Create Event
         </a>
+        {% include "landing/includes/feature_art.html" with kind="events" caption="Make a plan." %}
     </div>
 
     <div class="events-section-heading">
