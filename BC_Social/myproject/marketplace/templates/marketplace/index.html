@@ -9,176 +9,261 @@
 {% endblock %}
 
 {% block content %}
-<div class="marketplace-page">
-    <div class="mp-header">
-        <div>
-            <p class="eb-kicker">Eagle Bridge</p>
-            <h1>Marketplace</h1>
-            <p class="mp-subtitle">
-                Buy and sell items with other BC students.
+<div class="marketplace-page mp-refresh">
+
+    <header class="mp-hero">
+        <div class="mp-hero-copy">
+            <p class="mp-eyebrow">CAMPUS LIFE / BUY & SELL</p>
+            <h1>Good finds. <em>Better community.</em></h1>
+            <p>
+                Give your pre-loved essentials a new home.
+                Find what you need from fellow BC students.
             </p>
+
+            <div class="mp-hero-actions">
+                <a class="mp-button mp-hero-cta"
+                   href="{% url 'create_listing' %}">
+                    + Sell an item
+                </a>
+
+                <a class="mp-button-outline mp-hero-secondary"
+                   href="#browse-items">
+                    Explore listings ↓
+                </a>
+            </div>
         </div>
-        <a href="{% url 'create_listing' %}" class="mp-button">
-            + Create Listing
-        </a>
+
+        <div class="mp-hero-art" aria-hidden="true">
+            <div class="mp-orbit mp-orbit-one"></div>
+            <div class="mp-orbit mp-orbit-two"></div>
+            <span class="mp-art-label">
+                SECONDHAND,<br>FIRST CHOICE
+            </span>
+            <span class="mp-art-sun"></span>
+            <span class="mp-art-bag">♧</span>
+            <span class="mp-art-footnote">
+                Pass it on, Eagle to Eagle.
+            </span>
+        </div>
+    </header>
+
+    <div class="mp-section-intro" id="browse-items">
+        <div>
+            <p class="mp-eyebrow">THE STUDENT EXCHANGE</p>
+            <h2>Explore the Marketplace</h2>
+            <p>Browse listings from your BC community.</p>
+        </div>
+        <span class="mp-total">
+            {{ listings|length }} result{{ listings|length|pluralize }}
+        </span>
     </div>
 
-    <form method="get" action="{% url 'marketplace_home' %}"
-          class="mp-toolbar">
+    <form method="get"
+          action="{% url 'marketplace_home' %}"
+          class="mp-toolbar"
+          role="search">
+
+        <label class="visually-hidden" for="mp-search-query">
+            Search Marketplace listings
+        </label>
+
         <div class="mp-search">
-            <input type="search" name="q"
-                   placeholder="Search for items..."
-                   aria-label="Search listings"
+            <span aria-hidden="true">⌕</span>
+            <input id="mp-search-query"
+                   type="search"
+                   name="q"
+                   placeholder="Search textbooks, furniture, electronics..."
                    value="{{ query }}">
         </div>
+
         <input type="hidden" name="category" value="{{ selected_category }}">
         <input type="hidden" name="min_price" value="{{ min_price }}">
         <input type="hidden" name="max_price" value="{{ max_price }}">
         <input type="hidden" name="sort" value="{{ sort }}">
+
         {% for condition in selected_conditions %}
-        <input type="hidden" name="condition" value="{{ condition }}">
+            <input type="hidden"
+                   name="condition"
+                   value="{{ condition }}">
         {% endfor %}
-        <button type="submit" class="mp-button">Search</button>
-        <a href="{% url 'marketplace_home' %}"
-           class="mp-button-outline">Clear</a>
+
+        <button class="mp-button" type="submit">Search</button>
+        <a class="mp-button-outline"
+           href="{% url 'marketplace_home' %}">
+            Clear
+        </a>
     </form>
 
     <div class="mp-layout">
-        <aside class="mp-filters">
-            <h2>Filters</h2>
+        <aside class="mp-filters" aria-label="Listing filters">
 
-            <form method="get" action="{% url 'marketplace_home' %}">
+            <div class="mp-filter-title">
+                <div>
+                    <p class="mp-eyebrow">MAKE IT YOURS</p>
+                    <h2>Filters</h2>
+                </div>
+                <a href="{% url 'marketplace_home' %}">Reset</a>
+            </div>
+
+            <form method="get"
+                  action="{% url 'marketplace_home' %}">
+
                 <input type="hidden" name="q" value="{{ query }}">
 
                 <label for="category">Category</label>
-                <select name="category" id="category">
-                    <option value="">All Categories</option>
+                <select id="category" name="category">
+                    <option value="">All categories</option>
+
                     {% for category in categories %}
-                    <option value="{{ category.id }}"
-                        {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
-                        {{ category.name }}
-                    </option>
+                        <option value="{{ category.id }}"
+                            {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
                     {% endfor %}
                 </select>
 
                 <fieldset class="mp-condition-filter">
                     <legend>Condition</legend>
-                    <p class="mp-filter-hint">Choose any that apply</p>
+                    <p class="mp-filter-hint">
+                        Select one or more
+                    </p>
 
                     <div class="mp-condition-options">
                         {% for value, label in condition_choices %}
-                        <label class="mp-condition-option"
-                               for="condition-{{ value }}">
-                            <input type="checkbox"
-                                   name="condition"
-                                   id="condition-{{ value }}"
-                                   value="{{ value }}"
-                                   {% if value in selected_conditions %}checked{% endif %}>
-                            <span>{{ label }}</span>
-                        </label>
+                            <label class="mp-condition-option"
+                                   for="condition-{{ value }}">
+                                <input type="checkbox"
+                                       name="condition"
+                                       id="condition-{{ value }}"
+                                       value="{{ value }}"
+                                       {% if value in selected_conditions %}checked{% endif %}>
+                                <span>{{ label }}</span>
+                            </label>
                         {% endfor %}
                     </div>
                 </fieldset>
 
-                <label for="min_price">Minimum Price</label>
-                <input type="number" id="min_price" name="min_price"
-                       min="0" step="0.01"
-                       placeholder="$ Min" value="{{ min_price }}">
+                <div class="mp-price-fields">
+                    <div>
+                        <label for="min_price">Min. price</label>
+                        <input id="min_price"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               name="min_price"
+                               placeholder="$0"
+                               value="{{ min_price }}">
+                    </div>
+                    <div>
+                        <label for="max_price">Max. price</label>
+                        <input id="max_price"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               name="max_price"
+                               placeholder="Any"
+                               value="{{ max_price }}">
+                    </div>
+                </div>
 
-                <label for="max_price">Maximum Price</label>
-                <input type="number" id="max_price" name="max_price"
-                       min="0" step="0.01"
-                       placeholder="$ Max" value="{{ max_price }}">
-
-                <label for="sort">Sort By</label>
+                <label for="sort">Sort by</label>
                 <select id="sort" name="sort">
                     <option value="newest"
-                        {% if sort == "newest" %}selected{% endif %}>
-                        Newest
+                        {% if sort == 'newest' %}selected{% endif %}>
+                        Newest first
                     </option>
                     <option value="price_low"
-                        {% if sort == "price_low" %}selected{% endif %}>
-                        Price: Low to High
+                        {% if sort == 'price_low' %}selected{% endif %}>
+                        Price: low to high
                     </option>
                     <option value="price_high"
-                        {% if sort == "price_high" %}selected{% endif %}>
-                        Price: High to Low
+                        {% if sort == 'price_high' %}selected{% endif %}>
+                        Price: high to low
                     </option>
                 </select>
 
                 <button type="submit" class="mp-button mp-full">
-                    Apply Filters
+                    Apply filters
                 </button>
-
-                <a href="{% url 'marketplace_home' %}"
-                   class="mp-reset">Reset Filters</a>
             </form>
         </aside>
 
-        <section class="mp-results">
+        <section class="mp-results"
+                 aria-label="Marketplace listings">
+
             <div class="mp-results-heading">
-                <h2>Available Listings</h2>
+                <h2>Recent listings</h2>
                 <span>
-                    {{ listings|length }} item{{ listings|length|pluralize }}
+                    {{ listings|length }}
+                    item{{ listings|length|pluralize }}
                 </span>
             </div>
 
             <div class="mp-grid">
                 {% for listing in listings %}
-                <a class="mp-card"
-                   href="{% url 'listing_detail' listing.pk %}">
-                    <div class="mp-card-image">
-                        {% with photo=listing.photos.first %}
-                            {% if photo %}
-                            <img src="{{ photo.image.url }}"
-                                 alt="{{ listing.title }}">
-                            {% else %}
-                            <div class="mp-no-image">No Photo</div>
+                    <a href="{% url 'listing_detail' listing.pk %}"
+                       class="mp-card">
+
+                        <div class="mp-card-image">
+                            {% with photo=listing.photos.first %}
+                                {% if photo %}
+                                    <img src="{{ photo.image.url }}"
+                                         alt="Photo of {{ listing.title }}"
+                                         loading="lazy">
+                                {% else %}
+                                    <div class="mp-no-image">
+                                        <span aria-hidden="true">✦</span>
+                                        <span>Photo coming soon</span>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+
+                            {% if listing.is_sold %}
+                                <span class="mp-sold-tag">Sold</span>
                             {% endif %}
-                        {% endwith %}
-
-                        {% if listing.is_sold %}
-                        <span class="mp-sold-tag">Sold</span>
-                        {% endif %}
-                    </div>
-
-                    <div class="mp-card-content">
-                        <span class="mp-category">
-                            {{ listing.category.name }}
-                        </span>
-
-                        {% if listing.condition %}
-                        <span class="mp-condition-badge">
-                            {{ listing.get_condition_display }}
-                        </span>
-                        {% endif %}
-
-                        <h3>{{ listing.title }}</h3>
-
-                        <p class="mp-description">
-                            {{ listing.description|truncatewords:12 }}
-                        </p>
-
-                        <div class="mp-card-bottom">
-                            <strong>${{ listing.price }}</strong>
-                            <span>
-                                {{ listing.seller.get_full_name|default:listing.seller.username }}
-                            </span>
                         </div>
-                    </div>
-                </a>
-                {% empty %}
-                <div class="mp-empty">
-                    <h3>No listings found</h3>
-                    <p>
-                        There are no items matching your search.
-                        Try changing your filters or create a listing.
-                    </p>
-                    <a class="mp-button"
-                       href="{% url 'create_listing' %}">
-                        Create Listing
+
+                        <div class="mp-card-content">
+                            <div class="mp-card-tags">
+                                <span class="mp-category">
+                                    {{ listing.category.name }}
+                                </span>
+
+                                {% if listing.condition %}
+                                    <span class="mp-condition-badge">
+                                        {{ listing.get_condition_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <h3>{{ listing.title }}</h3>
+
+                            <p class="mp-description">
+                                {{ listing.description|truncatewords:12 }}
+                            </p>
+
+                            <div class="mp-card-bottom">
+                                <strong>${{ listing.price }}</strong>
+                                <span>
+                                    {{ listing.seller.get_full_name|default:listing.seller.username }}
+                                </span>
+                            </div>
+                        </div>
                     </a>
-                </div>
+
+                {% empty %}
+                    <div class="mp-empty">
+                        <span class="mp-empty-art" aria-hidden="true">⌕</span>
+                        <h3>No listings found</h3>
+                        <p>
+                            Try a different search or filter,
+                            or be the first to post something.
+                        </p>
+                        <a href="{% url 'create_listing' %}"
+                           class="mp-button">
+                            Create a listing
+                        </a>
+                    </div>
                 {% endfor %}
             </div>
         </section>
