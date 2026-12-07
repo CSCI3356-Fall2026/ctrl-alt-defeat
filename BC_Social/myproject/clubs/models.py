@@ -65,6 +65,10 @@ class ClubMembership(models.Model):
 
     joined_at = models.DateTimeField(auto_now_add=True)
 
+    # Joined clubs show on the student's profile automatically. A student can
+    # hide one; it then also stays off the club's public member list.
+    show_on_profile = models.BooleanField(default=True)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(

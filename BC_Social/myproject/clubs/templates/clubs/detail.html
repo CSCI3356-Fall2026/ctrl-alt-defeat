@@ -76,6 +76,20 @@
                         Delete Club
                     </a>
 
+                    {% if can_step_down %}
+                        <form method="post" action="{% url 'clubs_step_down' club.id %}"
+                              onsubmit="return confirm('Step down as admin? You will stay in the club as a regular member.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary">Step down as admin</button>
+                        </form>
+                        <form method="post" action="{% url 'clubs_leave' club.id %}"
+                              onsubmit="return confirm('Leave this club? The other admins will keep running it.');">
+                            {% csrf_token %}
+                            <input type="hidden" name="source" value="detail">
+                            <button type="submit" class="btn btn-outline-danger">Leave Club</button>
+                        </form>
+                    {% endif %}
+
                 {% elif is_member %}
 
                     <form method="post"
@@ -118,6 +132,21 @@
 
         </div>
 
+        {% if is_member %}
+            <form method="post" action="{% url 'clubs_profile_visibility' club.id %}" class="club-visibility">
+                {% csrf_token %}
+                {% if current_membership.show_on_profile %}
+                    <input type="hidden" name="show" value="0">
+                    <span class="club-visibility-state">👁 Shown on your profile</span>
+                    <button type="submit" class="club-visibility-btn">Hide from my profile</button>
+                {% else %}
+                    <input type="hidden" name="show" value="1">
+                    <span class="club-visibility-state is-hidden">🔒 Hidden from your profile and the public member list</span>
+                    <button type="submit" class="club-visibility-btn">Show on my profile</button>
+                {% endif %}
+            </form>
+        {% endif %}
+
     </div>
 
     <!-- About Club -->
@@ -147,6 +176,7 @@
                 <span class="club-section-count">
                     {{ member_count }}
                     member{{ member_count|pluralize }}
+                    &middot; {{ admin_count }} admin{{ admin_count|pluralize }}
                 </span>
 
             </div>
@@ -194,10 +224,32 @@
                             </h3>
 
                             <p>
-                                {{ membership.get_role_display }}
+                                {% if membership.role == "admin" %}<span class="club-role-tag">Admin</span>{% else %}Member{% endif %}
+                                {% if membership.user == user %} &middot; You{% endif %}
+                                {% if not membership.show_on_profile %}<span class="club-hidden-tag" title="Hidden from their profile and the public member list">Private</span>{% endif %}
                             </p>
 
                         </div>
+                        {% if is_admin and membership.role == "admin" and membership.user != user %}
+
+                            <div class="dropdown club-member-actions">
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Actions
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <form method="post"
+                                              action="{% url 'clubs_remove_admin' club.id membership.id %}"
+                                              onsubmit="return confirm('Remove admin role? They will stay in the club as a member.');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item">Remove admin role</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+
+                        {% endif %}
                         {% if is_admin and membership.role == "member" %}
 
                             <div class="dropdown club-member-actions">
@@ -276,6 +328,12 @@
                 {% endfor %}
 
             </div>
+
+            {% if private_member_count %}
+                <p class="club-private-note">
+                    + {{ private_member_count }} member{{ private_member_count|pluralize }} who keep{{ private_member_count|pluralize:"s," }} this club private
+                </p>
+            {% endif %}
 
         </section>
 

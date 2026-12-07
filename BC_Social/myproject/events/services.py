@@ -49,6 +49,40 @@ def with_going_counts(queryset=None):
     return queryset.annotate(going_count=Count("rsvps"))
 
 
+def with_attendance(queryset, viewer):
+    """Annotate events with going_count (everyone) and friends_going (viewer's connections)."""
+    from connections.services import connections_of
+    friend_ids = connections_of(viewer).values("pk")
+    return queryset.annotate(
+        going_count=Count("rsvps", distinct=True),
+        friends_going=Count("rsvps", filter=Q(rsvps__student__in=friend_ids), distinct=True),
+    )
+
+
+def attendance_for(viewer, event):
+    """Who's going, as the viewer may see it.
+
+    Everyone sees the total. Accepted connections are named; everyone else is
+    only counted, so their names stay private.
+    """
+    from connections.services import connections_of
+    going_ids = set(event.rsvps.values_list("student_id", flat=True))
+    you_going = viewer.pk in going_ids
+    friends = list(
+        connections_of(viewer)
+        .filter(pk__in=going_ids)
+        .select_related("profile")
+        .order_by("first_name", "last_name", "pk")
+    )
+    total = len(going_ids)
+    return {
+        "total": total,
+        "you_going": you_going,
+        "friends": friends,
+        "others": total - len(friends) - (1 if you_going else 0),
+    }
+
+
 def event_attendees(event):
     """Students with an RSVP, in display order. Names only; no profile data."""
     return (

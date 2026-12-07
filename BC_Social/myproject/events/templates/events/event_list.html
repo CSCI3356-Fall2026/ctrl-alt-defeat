@@ -90,7 +90,8 @@
 
                     <p>
                         <span class="events-info-icon">✓</span>
-                        {{ event.going_count }} going
+                        {{ event.going_count }} going{% if event.friends_going %}
+                        <span class="events-friends-going">&middot; {{ event.friends_going }} connection{{ event.friends_going|pluralize }}</span>{% endif %}
                     </p>
                 </div>
 

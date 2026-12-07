@@ -377,3 +377,55 @@ class EventAdminTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.ada)
         self.assertEqual(client.post(self.invite_url, {"student": self.linus.pk}).status_code, 403)
+
+
+class WhoIsGoingTests(TestCase):
+    """Everyone sees the total; only your accepted connections are named (Delivery 6)."""
+
+    def setUp(self):
+        from connections.services import connect_users, send_request
+        User = get_user_model()
+        make = lambda name, first: User.objects.create_user(username=f"{name}@bc.edu", first_name=first, last_name="Eagle")
+        self.me = make("me", "Maya")
+        self.friend = make("friend", "Felix")
+        self.pending = make("pending", "Pia")      # connection request not accepted
+        self.stranger = make("stranger", "Sam")
+        connect_users(self.me, self.friend)
+        send_request(self.me, self.pending)
+        host = make("host", "Hana")
+        self.event = Event.objects.create(
+            title="Concert", date_time=timezone.now() + timedelta(days=2), location="Robsham",
+            description="Music", creator=host,
+        )
+        for student in (self.friend, self.pending, self.stranger):
+            RSVP.objects.create(event=self.event, student=student)
+        self.client.force_login(self.me)
+        self.url = reverse("events:detail", args=[self.event.pk])
+
+    def test_total_and_named_connections(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, "3 going")
+        self.assertContains(page, "Felix Eagle")
+        self.assertContains(page, "2 other BC students")
+        self.assertNotContains(page, "Pia Eagle")    # pending requests don't count as connections
+        self.assertNotContains(page, "Sam Eagle")
+        attendance = page.context["attendance"]
+        self.assertEqual((attendance["total"], attendance["others"]), (3, 2))
+        self.assertEqual(attendance["friends"], [self.friend])
+
+    def test_you_are_listed_and_not_counted_as_other(self):
+        RSVP.objects.create(event=self.event, student=self.me)
+        attendance = self.client.get(self.url).context["attendance"]
+        self.assertTrue(attendance["you_going"])
+        self.assertEqual((attendance["total"], attendance["others"]), (4, 2))
+
+    def test_event_list_shows_connections_going(self):
+        page = self.client.get(reverse("events:list"))
+        self.assertContains(page, "3 going")
+        self.assertContains(page, "1 connection")
+
+    def test_empty_event(self):
+        RSVP.objects.all().delete()
+        page = self.client.get(self.url)
+        self.assertContains(page, "0 going")
+        self.assertContains(page, "No one has RSVP'd yet")

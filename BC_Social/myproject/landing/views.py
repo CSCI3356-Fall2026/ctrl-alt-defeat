@@ -249,6 +249,13 @@ def profile(request):
         if membership.role == 'admin'
     ]
 
+    # Clubs the student chose to hide from their profile
+    context['hidden_group_ids'] = [
+        membership.club_id
+        for membership in memberships
+        if not membership.show_on_profile
+    ]
+
     if request.method == 'POST':
         profile.class_year = request.POST.get('class_year')
         profile.major = request.POST.get('major', '').strip()
@@ -294,6 +301,17 @@ def profile(request):
                     selected_ids,
                     original_ids
                 )
+
+            # Show or hide each joined club on the profile
+            if "hidden_groups" in request.POST:
+                hidden_ids = {
+                    int(value)
+                    for value in request.POST.get("hidden_groups", "").split(",")
+                    if value.strip().isascii() and value.strip().isdigit()
+                }
+                mine = ClubMembership.objects.filter(user=request.user)
+                mine.filter(club_id__in=hidden_ids).update(show_on_profile=False)
+                mine.exclude(club_id__in=hidden_ids).update(show_on_profile=True)
         if mentor:
             try:
                 mentor.class_year = int(profile.class_year)

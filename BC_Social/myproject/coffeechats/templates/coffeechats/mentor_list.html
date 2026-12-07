@@ -1,164 +1,165 @@
 {% extends "landing/base_app.html" %}
+{% load static %}
 
 {% block title %}Coffee Chats · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-    <style>
-        :root {
-            --eb-maroon: #981b1e;
-            --eb-maroon-dark: #7a1518;
-            --eb-cream: #f7f5f2;
-            --eb-gold: #b29d6c;
-        }
-        .page-title { font-weight: 700; }
-        .filter-card, .mentor-card { border: 0; border-radius: 16px; }
-        .avatar {
-            width: 56px; height: 56px; border-radius: 50%;
-            background: #f3e3e3; color: var(--eb-maroon);
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
-        }
-        .class-pill { background: #f3eee4; color: #7d6a3e; font-weight: 600; }
-        .industry-pill { background: #f3e3e3; color: var(--eb-maroon); font-weight: 600; }
-        .experience { border-left: 3px solid #eadfd0; padding-left: .75rem; }
-        .btn-eb { background: var(--eb-maroon); border-color: var(--eb-maroon); color: #fff; }
-        .btn-eb:hover, .btn-eb:focus { background: var(--eb-maroon-dark); border-color: var(--eb-maroon-dark); color: #fff; }
-        .btn-eb:disabled { background: var(--eb-maroon); border-color: var(--eb-maroon); color: #fff; opacity: .55; }
-        .paused { color: #8a6d1f; background: #fbf4e4; }
-    </style>
+<link rel="stylesheet" href="{% static 'coffeechats/style.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container px-0 pb-5">
+<div class="cc-page">
 
-    <header class="mb-4 d-flex flex-wrap justify-content-between align-items-start gap-3">
-        <div>
-            <h1 class="page-title h2 mb-1">☕ Coffee chat with an upperclassman</h1>
-            <p class="text-muted mb-0">
-                Juniors and seniors who have opted in to share their internship and job experience.
+    <header class="cc-hero">
+        <div class="cc-hero-copy">
+            <p class="cc-eyebrow">Coffee Chats / Mentoring</p>
+            <h1>Ask someone who's been there. <em>Over coffee.</em></h1>
+            <p>
+                Juniors and seniors share what they learned from internships, research and jobs.
                 Find someone in the field you're curious about and request a quick chat.
             </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'coffeechats:requests' %}" class="btn btn-outline-secondary">My requests{% if pending_for_me %} <span class="badge rounded-pill text-bg-danger">{{ pending_for_me }}</span>{% endif %}</a>
-            {% if is_mentor %}
-                <a href="{% url 'coffeechats:mentor_settings' %}" class="btn btn-eb">Manage mentoring</a>
-            {% elif can_mentor %}
-                <a href="{% url 'coffeechats:mentor_settings' %}" class="btn btn-eb">Become a mentor</a>
-            {% endif %}
-        </div>
-    </header>
-    {% if not is_mentor and not can_mentor %}
-        <p class="small text-muted mb-4">Juniors and seniors can sign up as mentors here. Until then, you can request chats with anyone below.</p>
-    {% endif %}
 
-    {% if user.is_authenticated %}
-        <a class="btn btn-outline-secondary mb-4" href="{% url 'coffeechats:requests' %}">My coffee chat requests</a>
-    {% endif %}
-    {% if user.is_authenticated %}
-        <a class="btn btn-outline-secondary mb-4" href="{% url 'coffeechats:mentor_settings' %}">Mentor settings</a>
-    {% endif %}
-    <!-- Filters -->
-    <form method="get" class="card filter-card shadow-sm mb-4">
-        <div class="card-body row g-3 align-items-end">
-            <div class="col-12 col-md-5">
-                <label for="industry" class="form-label fw-semibold">Industry</label>
-                <select id="industry" name="industry" class="form-select">
-                    <option value="">All industries</option>
-                    {% for value, label in industries %}
-                        <option value="{{ value }}" {% if value == selected_industry %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-12 col-md-4">
-                <label for="major" class="form-label fw-semibold">Major</label>
-                <select id="major" name="major" class="form-select">
-                    <option value="">All majors</option>
-                    {% for m in all_majors %}
-                        <option value="{{ m }}" {% if m == selected_major %}selected{% endif %}>{{ m }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-12 col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-eb flex-fill">Filter</button>
-                {% if is_filtered %}
-                    <a href="{% url 'coffeechats:mentor_list' %}" class="btn btn-outline-secondary">Clear</a>
+            <div class="cc-hero-actions">
+                <a class="cc-button" href="#mentors">Find a mentor ↓</a>
+                <a class="cc-button-light" href="{% url 'coffeechats:requests' %}">
+                    My requests
+                    {% if pending_for_me %}<span class="cc-count" aria-label="{{ pending_for_me }} waiting for you">{{ pending_for_me }}</span>{% endif %}
+                </a>
+                {% if is_mentor %}
+                    <a class="cc-button-light" href="{% url 'coffeechats:mentor_settings' %}">Manage mentoring</a>
+                {% elif can_mentor %}
+                    <a class="cc-button-light" href="{% url 'coffeechats:mentor_settings' %}">Become a mentor</a>
                 {% endif %}
             </div>
+
+            {% if not is_mentor and not can_mentor %}
+                <p class="cc-hero-note">Juniors and seniors can sign up as mentors here. Until then, you can request chats with anyone below.</p>
+            {% endif %}
         </div>
+
+        <div class="cc-hero-art" aria-hidden="true">
+            <span class="cc-art-sun"></span>
+            <span class="cc-art-label">ONE CUP,<br>ONE CONVERSATION</span>
+            {% include "landing/includes/home_icon.html" with kind="coffee" %}
+            <span class="cc-art-footnote">Eagles helping Eagles.</span>
+        </div>
+    </header>
+
+    <ol class="cc-steps">
+        <li>
+            <span>Step one</span>
+            <strong>Find a mentor</strong>
+            <p>Filter by industry or major to find someone with the experience you want to hear about.</p>
+        </li>
+        <li>
+            <span>Step two</span>
+            <strong>Send a short note</strong>
+            <p>Your request shows up in Messaging right away, marked pending until they accept.</p>
+        </li>
+        <li>
+            <span>Step three</span>
+            <strong>Pick a time together</strong>
+            <p>Once accepted, you're connected and can message to set up the chat.</p>
+        </li>
+    </ol>
+
+    <div class="cc-section-intro" id="mentors">
+        <div>
+            <p class="cc-eyebrow">The mentor directory</p>
+            <h2>Upperclassmen ready to chat</h2>
+            <p>Opted-in juniors and seniors. Availability is a guide; you'll agree on a time together.</p>
+        </div>
+        <span class="cc-total">
+            {{ mentors|length }} upperclassm{{ mentors|length|pluralize:"an,en" }} available{% if is_filtered %} for these filters{% endif %}
+        </span>
+    </div>
+
+    <form method="get" class="cc-toolbar" aria-label="Filter mentors">
+        <div class="cc-field">
+            <label for="industry">Industry</label>
+            <select id="industry" name="industry">
+                <option value="">All industries</option>
+                {% for value, label in industries %}
+                    <option value="{{ value }}" {% if value == selected_industry %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="cc-field">
+            <label for="major">Major</label>
+            <select id="major" name="major">
+                <option value="">All majors</option>
+                {% for m in all_majors %}
+                    <option value="{{ m }}" {% if m == selected_major %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="cc-button">Filter</button>
+        {% if is_filtered %}
+            <a href="{% url 'coffeechats:mentor_list' %}" class="cc-button-outline">Clear</a>
+        {% endif %}
     </form>
 
-    <p class="text-muted small mb-3">
-        {{ mentors|length }} upperclassm{{ mentors|length|pluralize:"an,en" }} available{% if is_filtered %} for these filters{% endif %}
-    </p>
-
-    <!-- Mentor cards -->
-    <div class="row g-4">
+    <div class="cc-grid">
         {% for mentor in mentors %}
-            <div class="col-12 col-lg-6">
-                <div class="card mentor-card shadow-sm h-100">
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex gap-3 align-items-start mb-3">
-                            {% if mentor.user.profile.profile_picture %}
-                                <img class="avatar" style="object-fit:cover" src="{{ mentor.user.profile.profile_picture.url }}" alt="{{ mentor.display_name }}">
-                            {% elif mentor.user.profile.picture %}
-                                <img class="avatar" style="object-fit:cover" src="{{ mentor.user.profile.picture }}" alt="{{ mentor.display_name }}">
-                            {% else %}<div class="avatar">{{ mentor.initials }}</div>{% endif %}
-                            <div class="flex-fill">
-                                <h2 class="h5 mb-1">{{ mentor.display_name }}</h2>
-                                <span class="badge rounded-pill class-pill">Class of {{ mentor.class_year }}</span>
-                                <div class="text-muted small mt-1">{{ mentor.major_list|join:" · " }}</div>
-                            </div>
-                        </div>
-
-                        {% if mentor.happy_to_talk_about %}
-                            <p class="small mb-3"><span class="fw-semibold">Happy to talk about:</span> {{ mentor.happy_to_talk_about }}</p>
-                        {% endif %}
-
-                        {% if mentor.availability %}<p class="small"><strong>Usually available:</strong> {{ mentor.availability }}</p>{% endif %}
-                        <h3 class="h6 text-uppercase text-muted small fw-bold mb-2">Experience</h3>
-                        <ul class="list-unstyled mb-3">
-                            {% for exp in mentor.experiences.all %}
-                                <li class="experience mb-2">
-                                    <div class="fw-semibold">{{ exp.role }}, {{ exp.company }}</div>
-                                    <div class="small text-muted">
-                                        {{ exp.term }}
-                                        <span class="badge rounded-pill industry-pill ms-1">{{ exp.get_industry_display }}</span>
-                                    </div>
-                                </li>
-                            {% empty %}
-                                <li class="small text-muted">No experience listed yet.</li>
-                            {% endfor %}
-                        </ul>
-
-                        <div class="mt-auto">
-                            {% if user == mentor.user %}
-                                <span class="text-muted">This is your mentor profile.</span>
-                            {% elif mentor.chat_request.status == 'accepted' %}
-                                <a class="btn btn-eb w-100" href="{% url 'messaging_conversation' mentor.user_id %}?category=coffee_chats">Message mentor</a>
-                            {% elif mentor.chat_request.status == 'pending' %}
-                                <a class="btn btn-outline-secondary w-100" href="{% url 'coffeechats:requests' %}">Request pending</a>
-                            {% elif mentor.accepting_requests %}
-                                <a class="btn btn-eb w-100" href="{% url 'coffeechats:create_request' mentor.pk %}">Request a coffee chat</a>
-                            {% else %}
-                                <div class="paused rounded-3 text-center small py-2 fw-semibold">
-                                    Not taking requests right now
-                                </div>
-                            {% endif %}
+            <article class="cc-card">
+                <div class="cc-card-head">
+                    {% if mentor.user.profile.profile_picture %}
+                        <img class="cc-avatar" src="{{ mentor.user.profile.profile_picture.url }}" alt="">
+                    {% elif mentor.user.profile.picture %}
+                        <img class="cc-avatar" src="{{ mentor.user.profile.picture }}" alt="">
+                    {% else %}
+                        <div class="cc-avatar" aria-hidden="true">{{ mentor.initials }}</div>
+                    {% endif %}
+                    <div>
+                        <h3>{{ mentor.display_name }}</h3>
+                        <div class="cc-tags">
+                            <span class="cc-tag">Class of {{ mentor.class_year }}</span>
+                            {% for major in mentor.major_list %}<span class="cc-tag cc-tag-major">{{ major }}</span>{% endfor %}
                         </div>
                     </div>
                 </div>
-            </div>
+
+                {% if mentor.happy_to_talk_about %}
+                    <p class="cc-topics"><strong>Happy to talk about</strong>{{ mentor.happy_to_talk_about }}</p>
+                {% endif %}
+
+                <p class="cc-label">Experience</p>
+                <ul class="cc-experience">
+                    {% for exp in mentor.experiences.all %}
+                        <li>
+                            <strong>{{ exp.role }}, {{ exp.company }}</strong>
+                            <small>{{ exp.term }}</small>
+                            <span class="cc-industry">{{ exp.get_industry_display }}</span>
+                        </li>
+                    {% empty %}
+                        <li><small>No experience listed yet.</small></li>
+                    {% endfor %}
+                </ul>
+
+                {% if mentor.availability %}
+                    <p class="cc-availability"><span aria-hidden="true">🕒</span> <span><strong>Usually available:</strong> {{ mentor.availability }}</span></p>
+                {% endif %}
+
+                <div class="cc-card-foot">
+                    {% if user == mentor.user %}
+                        <span class="cc-status cc-status-self">This is your mentor profile.</span>
+                    {% elif mentor.chat_request.status == 'accepted' %}
+                        <a class="cc-button cc-full" href="{% url 'messaging_conversation' mentor.user_id %}?category=coffee_chats">Message mentor</a>
+                    {% elif mentor.chat_request.status == 'pending' %}
+                        <a class="cc-button-outline cc-full" href="{% url 'messaging_conversation' mentor.user_id %}?category=coffee_chats">Request pending</a>
+                    {% elif mentor.accepting_requests %}
+                        <a class="cc-button cc-full" href="{% url 'coffeechats:create_request' mentor.pk %}">Request a coffee chat</a>
+                    {% else %}
+                        <span class="cc-status cc-status-paused">Not taking requests right now</span>
+                    {% endif %}
+                </div>
+            </article>
         {% empty %}
-            <div class="col-12">
-                <div class="card mentor-card shadow-sm">
-                    <div class="card-body text-center py-5">
-                        <div class="fs-1 mb-2">☕</div>
-                        <h2 class="h5">No upperclassmen match these filters yet</h2>
-                        <p class="text-muted mb-3">Try a different industry or major.</p>
-                        <a href="{% url 'coffeechats:mentor_list' %}" class="btn btn-outline-secondary">See everyone</a>
-                    </div>
-                </div>
+            <div class="cc-empty">
+                <span class="cc-empty-art" aria-hidden="true">☕</span>
+                <h3>No upperclassmen match these filters yet</h3>
+                <p>Try a different industry or major.</p>
+                <a href="{% url 'coffeechats:mentor_list' %}" class="cc-button-outline">See everyone</a>
             </div>
         {% endfor %}
     </div>

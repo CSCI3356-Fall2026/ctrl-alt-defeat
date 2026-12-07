@@ -34,6 +34,8 @@ from .services import (
     rsvp_to_event,
     search_students,
     with_going_counts,
+    with_attendance,
+    attendance_for,
 )
 
 
@@ -54,11 +56,12 @@ def event_list(request):
             request,
             "events/event_list.html",
             {
-                "events": with_going_counts(
+                "events": with_attendance(
                     Event.objects.select_related(
                         "creator",
                         "club",
-                    )
+                    ),
+                    request.user,
                 ),
             },
         )
@@ -121,6 +124,9 @@ def event_detail(request, pk):
         "attending_connections": (
             attending_connections
         ),
+
+        # Total going, your connections by name, everyone else counted only.
+        "attendance": attendance_for(request.user, event),
     }
 
     # Only the original event creator

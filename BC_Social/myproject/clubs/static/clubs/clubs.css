@@ -819,3 +819,48 @@
 .club-event-info h3 a:hover {
     text-decoration: underline;
 }
+
+/* Profile visibility and roles (Delivery 6) */
+.club-visibility {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: #faf6f1;
+    border: 1px solid #ece3d8;
+    border-radius: 12px;
+}
+.club-visibility-state { font-size: .9rem; color: #4d4640; }
+.club-visibility-state.is-hidden { color: #7a5a1e; }
+.club-visibility-btn {
+    margin-left: auto;
+    background: white;
+    border: 1px solid #d9cfc4;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: #981b1e;
+}
+.club-visibility-btn:hover { border-color: #981b1e; }
+.club-role-tag {
+    display: inline-block;
+    background: #f8eaea;
+    color: #981b1e;
+    font-weight: 700;
+    font-size: .75rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+.club-hidden-tag {
+    display: inline-block;
+    margin-left: 4px;
+    background: #f2efe9;
+    color: #6f655b;
+    font-size: .72rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+.club-private-note { margin: 12px 0 0; color: #7a716a; font-size: .88rem; }

@@ -69,46 +69,60 @@
                 </p>
             </section>
 
-            <!-- NEW: Connections Attending -->
-            <section class="events-panel">
+            <!-- Who's going: total for everyone, names only for your connections -->
+            <section class="events-panel events-going-panel">
 
-                <h2>Your Connections Attending</h2>
+                <div class="events-going-head">
+                    <h2>Who's going</h2>
+                    <span class="events-going-total">{{ attendance.total }} going</span>
+                </div>
 
                 <p class="events-help">
-                    See which of your accepted connections
-                    have RSVP'd to this event.
+                    {% if attendance.total %}
+                        {{ attendance.friends|length }} of your connection{{ attendance.friends|length|pluralize }}
+                        {% if attendance.you_going %}&middot; you{% endif %}
+                        &middot; {{ attendance.others }} other student{{ attendance.others|pluralize }}.
+                        You can see the names of your connections; everyone else is only counted.
+                    {% else %}
+                        No one has RSVP'd yet. Be the first!
+                    {% endif %}
                 </p>
 
                 <div class="events-attendees">
 
-                    {% for student in attending_connections %}
-
+                    {% if attendance.you_going %}
                         <div class="events-attendee">
+                            <div class="events-avatar is-you">{{ user.first_name|first|default:"Y"|upper }}</div>
+                            <span>You</span>
+                            <span class="events-attending-label">Going</span>
+                        </div>
+                    {% endif %}
 
+                    {% for student in attendance.friends %}
+                        <div class="events-attendee">
                             <div class="events-avatar">
                                 {{ student.first_name|first|default:"B"|upper }}
                             </div>
-
                             <span>
                                 {{ student.get_full_name|default:student.username }}
                             </span>
-
-                            <span class="events-attending-label">
-                                Going
-                            </span>
-
+                            <span class="events-attending-label">Connection</span>
                         </div>
-
-                    {% empty %}
-
-                        <div class="events-no-connections">
-                            <p>
-                                None of your accepted connections
-                                have RSVP'd yet.
-                            </p>
-                        </div>
-
                     {% endfor %}
+
+                    {% if attendance.others %}
+                        <div class="events-attendee events-others">
+                            <div class="events-avatar-stack" aria-hidden="true">
+                                <span class="events-avatar is-anon">?</span>
+                                {% if attendance.others > 1 %}<span class="events-avatar is-anon">?</span>{% endif %}
+                                {% if attendance.others > 2 %}<span class="events-avatar is-anon">?</span>{% endif %}
+                            </div>
+                            <span>
+                                {% if attendance.friends or attendance.you_going %}+ {% endif %}{{ attendance.others }} other BC student{{ attendance.others|pluralize }}
+                            </span>
+                            <span class="events-private-label">Names hidden</span>
+                        </div>
+                    {% endif %}
 
                 </div>
             </section>

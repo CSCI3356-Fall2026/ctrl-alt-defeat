@@ -676,3 +676,47 @@
 .events-detail-item a:hover {
     text-decoration: underline;
 }
+
+/* Who's going (Delivery 6) */
+.events-going-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+.events-going-total {
+    color: #981b1e;
+    font-weight: 800;
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+.events-avatar.is-you {
+    background: #981b1e;
+    color: #fff;
+}
+.events-avatar.is-anon {
+    background: #ece8e3;
+    color: #9a918a;
+}
+.events-avatar-stack {
+    display: flex;
+    flex: 0 0 auto;
+}
+.events-avatar-stack .events-avatar {
+    border: 2px solid #fff;
+}
+.events-avatar-stack .events-avatar + .events-avatar {
+    margin-left: -14px;
+}
+.events-others > span:nth-child(2) {
+    color: #5d5751;
+}
+.events-private-label {
+    color: #8a8079;
+    font-size: 12px;
+    font-weight: 600;
+}
+.events-friends-going {
+    color: #981b1e;
+    font-weight: 600;
+}

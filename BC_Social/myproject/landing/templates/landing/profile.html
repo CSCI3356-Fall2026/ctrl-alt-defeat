@@ -237,6 +237,56 @@
     #club-list,
     #sports-list {
         margin: 12px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .group-help {
+        color: #6c625b;
+        font-size: 14px;
+        margin: -4px 0 14px;
+    }
+
+    .group-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 6px 6px 14px;
+        border: 1px solid #e3d7cc;
+        border-radius: 999px;
+        background: #fff;
+        font-size: 14px;
+    }
+
+    .group-chip.is-hidden {
+        background: #f6f3ef;
+        border-style: dashed;
+        color: #7a716a;
+    }
+
+    .group-chip-note {
+        font-size: 12px;
+        color: #8a6d1f;
+        font-weight: 600;
+    }
+
+    .group-chip-toggle,
+    .group-chip-remove {
+        border: 0;
+        background: #f3ece4;
+        color: #6b211e;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .group-chip-toggle:hover,
+    .group-chip-remove:hover {
+        background: #981b1e;
+        color: #fff;
     }
 
     .add-btn {
@@ -554,6 +604,7 @@
 
                     <section class="card" id="clubs">
                         <h2>Clubs & sports teams</h2>
+                        <p class="group-help">Clubs you join show up here automatically. Use <strong>Hide</strong> to keep one off your profile and the club's public member list; you stay a member.</p>
 
                         <!-- Clubs -->
                         <div class="field full-width">
@@ -604,6 +655,14 @@
                             id="sports-input"
                             name="sports"
                             value="{{ joined_sport_ids|join:',' }}"
+                        >
+
+                        <!-- Joined clubs the student hid from their profile -->
+                        <input
+                            type="hidden"
+                            id="hidden-groups-input"
+                            name="hidden_groups"
+                            value="{{ hidden_group_ids|join:',' }}"
                         >
 
                         <!-- Original memberships before editing -->
@@ -704,6 +763,7 @@
 {{ club_options|json_script:"club-options" }}
 {{ sport_options|json_script:"sport-options" }}
 {{ admin_club_ids|json_script:"admin-club-ids" }}
+{{ hidden_group_ids|json_script:"hidden-group-ids" }}
 <script>
     const interestsInput = document.getElementById('interests');
     const interestButtons = document.querySelectorAll('[data-interest]');
@@ -748,6 +808,15 @@
             document.getElementById('admin-club-ids').textContent
         ).map(String)
     );
+
+    // Joined clubs hidden from the profile (shared by clubs and sports)
+    const hiddenInput = document.getElementById('hidden-groups-input');
+    const hiddenIds = new Set(
+        JSON.parse(document.getElementById('hidden-group-ids').textContent).map(String)
+    );
+    function saveHidden() {
+        hiddenInput.value = [...hiddenIds].join(',');
+    }
 
     // Club and sports team settings
     const groups = [
@@ -798,35 +867,65 @@
                 if (!club) return;
 
                 const isAdmin = adminClubIds.has(id);
+                const isHidden = hiddenIds.has(id);
 
-                const remove = document.createElement('button');
+                const chip = document.createElement('span');
+                chip.className = 'group-chip' + (isHidden ? ' is-hidden' : '');
 
-                remove.type = 'button';
-                remove.className = 'tag';
+                const name = document.createElement('span');
+                name.className = 'group-chip-name';
+                name.textContent = isAdmin ? `${club.name} (Admin)` : club.name;
+                chip.append(name);
 
-                if (isAdmin) {
-
-                    remove.textContent = `${club.name} (Admin)`;
-                    remove.disabled = true;
-
-                } else {
-
-                    remove.textContent = `${club.name} ×`;
-
-                    remove.setAttribute(
-                        'aria-label',
-                        `Remove ${club.name}`
-                    );
-
-                    remove.addEventListener('click', () => {
-                        selected.delete(id);
-                        renderSelected();
-
-                        document.getElementById(group.button).focus();
-                    });
+                if (isHidden) {
+                    const note = document.createElement('span');
+                    note.className = 'group-chip-note';
+                    note.textContent = 'Hidden';
+                    chip.append(note);
                 }
 
-                list.append(remove);
+                // Show / hide on profile
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'group-chip-toggle';
+                toggle.textContent = isHidden ? 'Show' : 'Hide';
+                toggle.setAttribute('aria-pressed', String(isHidden));
+                toggle.setAttribute(
+                    'aria-label',
+                    isHidden ? `Show ${club.name} on my profile` : `Hide ${club.name} from my profile`
+                );
+                toggle.addEventListener('click', () => {
+                    if (hiddenIds.has(id)) {
+                        hiddenIds.delete(id);
+                    } else {
+                        hiddenIds.add(id);
+                    }
+                    saveHidden();
+                    renderSelected();
+                    list.querySelector(`[data-group="${id}"] .group-chip-toggle`)?.focus();
+                });
+                chip.append(toggle);
+
+                // Leave the club (admins leave from the club page)
+                if (!isAdmin) {
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'group-chip-remove';
+                    remove.textContent = '×';
+                    remove.setAttribute('aria-label', `Leave ${club.name}`);
+                    remove.title = 'Leave this club';
+                    remove.addEventListener('click', () => {
+                        selected.delete(id);
+                        hiddenIds.delete(id);
+                        saveHidden();
+                        renderSelected();
+                        document.getElementById(group.button).focus();
+                    });
+                    chip.append(remove);
+                }
+
+                chip.dataset.group = id;
+                list.append(chip);
             });
         }
 

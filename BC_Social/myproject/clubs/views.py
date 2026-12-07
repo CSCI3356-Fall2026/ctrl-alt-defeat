@@ -10,6 +10,22 @@ from django.views.decorators.http import require_POST
 from django.core.exceptions import PermissionDenied
 
 from django.utils import timezone
+from django.contrib import messages
+from django.utils.http import url_has_allowed_host_and_scheme
+
+
+def admin_count(club):
+    return ClubMembership.objects.filter(club=club, role="admin").count()
+
+
+def _back_to(request, club):
+    """Return to the page the form was on (only within this site), else the club page."""
+    target = request.POST.get("next")
+    if target and url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(target)
+    return redirect("clubs_detail", club_id=club.id)
 
 def check_club_admin(user, club):
 
@@ -144,14 +160,29 @@ def detail(request, club_id):
         is_member and current_membership.role == "admin"
     )
 
+    # Members who hid this club from their profile stay off the public list.
+    # Admins still see everyone, since they manage the roster.
+    if is_admin:
+        visible_memberships = memberships
+    else:
+        visible_memberships = memberships.filter(
+            Q(show_on_profile=True) | Q(user=request.user)
+        )
+    total_members = memberships.count()
+    admins = admin_count(club)
+
     upcoming_events = club.events.filter(
         date_time__gt=timezone.now()
     ).order_by("date_time")
 
     return render(request, "clubs/detail.html", {
         "club": club,
-        "memberships": memberships,
-        "member_count": memberships.count(),
+        "memberships": visible_memberships,
+        "member_count": total_members,
+        "private_member_count": total_members - visible_memberships.count(),
+        "current_membership": current_membership,
+        "admin_count": admins,
+        "can_step_down": is_admin and admins > 1,
         "is_member": is_member,
         "is_admin": is_admin,
         "upcoming_events": upcoming_events,
@@ -188,10 +219,13 @@ def leave_club(request, club_id):
 
     if membership is not None:
 
-        if membership.role == "admin":
-            raise PermissionDenied(
-                "Club administrators cannot leave their club."
+        if membership.role == "admin" and admin_count(club) <= 1:
+            messages.error(
+                request,
+                "You're the only admin. Make another member an admin "
+                "(or transfer your role) before leaving the club.",
             )
+            return redirect("clubs_detail", club_id=club.id)
 
         membership.delete()
 
@@ -342,4 +376,53 @@ def transfer_admin(request, club_id, membership_id):
         current_admin.role = "member"
         current_admin.save(update_fields=["role"])
 
+    return redirect("clubs_detail", club_id=club.id)
+
+@login_required(login_url="home")
+@require_POST
+def set_profile_visibility(request, club_id):
+    """Show or hide one of your clubs on your profile (and the public member list)."""
+    club = get_object_or_404(Club, id=club_id)
+    membership = get_object_or_404(ClubMembership, user=request.user, club=club)
+    membership.show_on_profile = request.POST.get("show") == "1"
+    membership.save(update_fields=["show_on_profile"])
+    if membership.show_on_profile:
+        messages.success(request, f"{club.name} now shows on your profile.")
+    else:
+        messages.success(request, f"{club.name} is hidden from your profile and the public member list.")
+    return _back_to(request, club)
+
+
+@login_required(login_url="home")
+@require_POST
+def step_down(request, club_id):
+    """An admin gives up the admin role. Allowed only while another admin remains."""
+    with transaction.atomic():
+        club = get_object_or_404(Club.objects.select_for_update(), id=club_id)
+        membership = get_object_or_404(ClubMembership, user=request.user, club=club, role="admin")
+        if admin_count(club) <= 1:
+            messages.error(
+                request,
+                "You're the only admin. Make another member an admin before stepping down.",
+            )
+            return redirect("clubs_detail", club_id=club.id)
+        membership.role = "member"
+        membership.save(update_fields=["role"])
+    messages.success(request, "You're now a regular member of this club.")
+    return redirect("clubs_detail", club_id=club.id)
+
+
+@login_required(login_url="home")
+@require_POST
+def remove_admin(request, club_id, membership_id):
+    """An admin removes another admin's role. They stay in the club as a member."""
+    with transaction.atomic():
+        club = get_object_or_404(Club.objects.select_for_update(), id=club_id)
+        check_club_admin(request.user, club)
+        target = get_object_or_404(ClubMembership, id=membership_id, club=club, role="admin")
+        if target.user_id == request.user.pk:
+            return step_down(request, club_id)
+        target.role = "member"
+        target.save(update_fields=["role"])
+    messages.success(request, f"{target.user.get_full_name() or target.user.username} is no longer an admin.")
     return redirect("clubs_detail", club_id=club.id)
