@@ -1,252 +1,443 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Eagle Bridge</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome | Eagle Bridge</title>
 
     <style>
+        :root {
+            --wine: #981b1e;
+            --ink: #292625;
+            --muted: #635e59;
+            --cream: #f7f5f2;
+            --line: #e7dfd5;
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
             margin: 0;
+            background: var(--cream);
+            color: var(--ink);
             font-family: Arial, Helvetica, sans-serif;
-            background-color: #f7f5f2;
-            color: #222;
+        }
+
+        a {
+            text-decoration: none;
         }
 
         .page {
+            max-width: 1510px;
+            margin: auto;
+            padding: 32px clamp(22px, 4vw, 64px) 60px;
             min-height: 100vh;
-            padding: 48px 65px;
         }
 
-        /* Eagle Bridge title */
-        .brand {
-            margin: 0;
-            font-size: 68px;
-            font-weight: 700;
-            color: #981b1e;
-        }
-
-        /* Main two-column area */
-        .main-container {
+        .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-
-            max-width: 1220px;
-            margin: 160px auto 0;
-            gap: 100px;
+            gap: 15px;
         }
 
-        /* LEFT SIDE */
-        .left-section {
-            flex: 1;
+        .brand {
+            font-size: clamp(1.5rem, 2.1vw, 2rem);
+            font-weight: 800;
+            letter-spacing: -.045em;
+            color: var(--wine);
+            margin: 0;
         }
 
-        .headline {
-            font-size: 58px;
-            line-height: 1.1;
-            margin: 0 0 35px;
+        .verified {
+            font-size: .77rem;
             font-weight: 700;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 9px 13px;
+            color: #755d54;
+            background: #fff;
         }
 
-        .description {
-            font-size: 23px;
-            line-height: 1.5;
-            color: #666;
-            max-width: 580px;
-            margin-bottom: 65px;
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.16fr)
+                                   minmax(310px, .85fr);
+            gap: clamp(24px, 6vw, 100px);
+            align-items: center;
+            min-height: calc(100vh - 175px);
+            padding: 45px 0;
         }
 
-        .bc-logo {
-            width: 300px;
-            height: auto;
-            margin-left: 100px;
+        .story {
+            position: relative;
         }
 
-        /* RIGHT LOGIN CARD */
-        .login-card {
-            width: 480px;
-            min-height: 440px;
+        .kicker {
+            font-size: .73rem;
+            letter-spacing: .16em;
+            font-weight: 800;
+            color: var(--wine);
+            margin: 0 0 22px;
+        }
 
-            background-color: white;
-            border-radius: 18px;
+        .story h1 {
+            font-size: clamp(3rem, 5.3vw, 5.7rem);
+            letter-spacing: -.06em;
+            line-height: 1.04;
+            margin: 0 0 26px;
+            font-weight: 800;
+        }
 
-            padding: 50px 42px;
+        .story h1 em {
+            display: block;
+            font-weight: 400;
+            font-family: Georgia, serif;
+            color: var(--wine);
+            letter-spacing: -.05em;
+        }
 
+        .story > p:not(.kicker) {
+            font-size: 1.13rem;
+            line-height: 1.65;
+            max-width: 550px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        .highlights {
             display: flex;
-            flex-direction: column;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0 36px;
         }
 
-        .login-card h2 {
-            margin: 0 0 20px;
-            font-size: 31px;
+        .highlights span {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 8px 13px;
+            font-size: .84rem;
+            font-weight: 650;
+            color: #6c524d;
         }
 
-        .login-description {
-            margin: 0 0 45px;
-            color: #666;
-            font-size: 19px;
-            line-height: 1.4;
+        .illustration {
+            display: flex;
+            align-items: center;
+            gap: 23px;
         }
 
-        /* Google Sign-in */
-        .google-button {
+        .logo-wrap {
+            background: #eee8dc;
+            width: 160px;
+            height: 133px;
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+        }
+
+        .logo-wrap img {
+            max-width: 118px;
+            max-height: 111px;
+            object-fit: contain;
+        }
+
+        .illustration-words {
+            font-family: Georgia, serif;
+            font-size: 1.08rem;
+            font-style: italic;
+            color: var(--wine);
+            max-width: 170px;
+        }
+
+        .login-panel {
+            background: #fff;
+            padding: clamp(28px, 3vw, 48px);
+            border: 1px solid #eae5df;
+            border-radius: 22px;
+            box-shadow: 0 17px 50px rgba(49, 30, 20, .06);
+            max-width: 495px;
             width: 100%;
-            height: 57px;
+            justify-self: end;
+        }
 
-            border: 1px solid #ccc;
-            border-radius: 8px;
+        .small-kicker {
+            color: var(--wine);
+            font-size: .72rem;
+            letter-spacing: .13em;
+            font-weight: 800;
+            margin: 0 0 18px;
+        }
 
-            background-color: white;
-            color: #111;
+        .login-panel h2 {
+            font-size: clamp(1.65rem, 2.3vw, 2.05rem);
+            letter-spacing: -.04em;
+            margin: 0 0 10px;
+        }
 
-            font-size: 18px;
+        .login-panel .intro {
+            font-size: .97rem;
+            color: var(--muted);
+            line-height: 1.55;
+            margin: 0 0 28px;
+        }
 
-            cursor: pointer;
-
+        .google-button {
             display: flex;
             align-items: center;
             justify-content: center;
-
-            text-decoration: none;
-
-            transition: background-color 0.2s;
+            gap: 13px;
+            width: 100%;
+            border-radius: 10px;
+            min-height: 54px;
+            background: var(--wine);
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px 18px;
+            transition: background .2s;
         }
 
         .google-button:hover {
-            background-color: #f3f3f3;
+            background: #751417;
+            color: white;
+        }
+
+        .google-button:focus-visible {
+            outline: 3px solid #b85f60;
+            outline-offset: 3px;
+        }
+
+        .google-g {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            color: #4285f4;
+            font-weight: 800;
+            font-size: 1.05rem;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
         }
 
         .account-note {
+            font-size: .8rem;
+            line-height: 1.55;
+            color: #776e68;
             text-align: center;
-            color: #666;
-            font-size: 16px;
-
-            margin-top: 25px;
+            margin: 16px 0 0;
         }
 
-        .new-user-note {
-            text-align: center;
-            color: #666;
-
-            font-size: 16px;
-            line-height: 1.4;
-
-            margin-top: 45px;
+        .login-divider {
+            height: 1px;
+            background: var(--line);
+            margin: 28px 0 22px;
         }
 
-        /* Responsive design */
+        .steps-title {
+            font-size: .75rem;
+            font-weight: 800;
+            color: #836b64;
+            text-transform: uppercase;
+            letter-spacing: .09em;
+            margin: 0 0 14px;
+        }
+
+        .steps {
+            display: grid;
+            gap: 13px;
+        }
+
+        .step {
+            display: flex;
+            align-items: start;
+            gap: 11px;
+            font-size: .89rem;
+            line-height: 1.5;
+            color: #5d5550;
+        }
+
+        .number {
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+            display: grid;
+            place-items: center;
+            background: #f7e9e8;
+            color: var(--wine);
+            font-weight: 800;
+            border-radius: 50%;
+            font-size: .78rem;
+        }
+
+        .footer {
+            color: #a1968b;
+            font-size: .76rem;
+            text-align: center;
+        }
+
         @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                min-height: 0;
+                gap: 35px;
+            }
 
+            .login-panel {
+                justify-self: start;
+                max-width: 580px;
+            }
+
+            .story h1 {
+                max-width: 680px;
+            }
+        }
+
+        @media (max-width: 540px) {
             .page {
-                padding: 30px;
+                padding: 22px 20px 35px;
             }
 
-            .brand {
-                font-size: 48px;
+            .verified {
+                font-size: .69rem;
             }
 
-            .main-container {
-                margin-top: 80px;
-                flex-direction: column;
-                align-items: stretch;
+            .illustration {
+                gap: 15px;
             }
 
-            .headline {
-                font-size: 45px;
+            .logo-wrap {
+                width: 110px;
+                height: 100px;
             }
 
-            .bc-logo {
-                margin-left: 0;
-                margin-bottom: 40px;
+            .logo-wrap img {
+                max-width: 90px;
             }
 
-            .login-card {
-                width: 100%;
+            .story h1 {
+                font-size: 3rem;
+            }
+
+            .hero {
+                padding: 55px 0;
             }
         }
     </style>
 </head>
 
-
 <body>
-
 <div class="page">
 
-    <!-- Website Name -->
-    <h1 class="brand">
-        Eagle Bridge
-    </h1>
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">
+            Eagle Bridge
+        </a>
 
+        <span class="verified">
+            For the BC community
+        </span>
+    </header>
 
-    <main class="main-container">
+    <main class="hero">
 
-        <!-- LEFT SIDE -->
-        <section class="left-section">
+        <section class="story" aria-labelledby="hero-heading">
+            <p class="kicker">YOUR CAMPUS. YOUR PEOPLE.</p>
 
-            <h2 class="headline">
-                Your campus.<br>
-                One community.
-            </h2>
+            <h1 id="hero-heading">
+                Your campus.
+                <em>One community.</em>
+            </h1>
 
-            <p class="description">
-                Discover events, connect with fellow Eagles, and buy
-                and sell within your BC community.
+            <p>
+                Find your people, discover campus events,
+                buy and sell essentials, and connect with
+                fellow Eagles — all in one place.
             </p>
 
-            <!-- Replace with your actual BC logo file -->
-            <img
-                class="bc-logo"
-                src="{% static 'landing/BCLOGO.png' %}"
-                alt="Boston College Logo"
-            >
+            <div class="highlights">
+                <span>✦ Events</span>
+                <span>✦ Marketplace</span>
+                <span>✦ Clubs & communities</span>
+                <span>✦ Coffee chats</span>
+            </div>
 
+            <div class="illustration">
+                <div class="logo-wrap">
+                    <img
+                        src="{% static 'landing/BCLOGO.png' %}"
+                        alt="Boston College eagle logo">
+                </div>
+
+                <span class="illustration-words">
+                    A little closer to your campus.
+                </span>
+            </div>
         </section>
 
+        <section class="login-panel"
+                 aria-labelledby="sign-in-heading">
 
-        <!-- RIGHT SIDE -->
-        <section class="login-card">
+            <p class="small-kicker">
+                WELCOME TO EAGLE BRIDGE
+            </p>
 
-            <h2>
-                Welcome to Eagle Bridge
+            <h2 id="sign-in-heading">
+                Find your next connection.
             </h2>
 
-            <p class="login-description">
+            <p class="intro">
                 Sign in with your Boston College Google account
-                to continue.
+                to join your campus community.
             </p>
 
-
-            <!-- Google OAuth button -->
-            <a
-                class="google-button"
-                href="/google/login/"
-            >
-                Sign in with your BC Google account
+            <a href="{% url 'google_login' %}"
+               class="google-button">
+                <span class="google-g" aria-hidden="true">G</span>
+                Continue with BC Google
             </a>
 
-
             <p class="account-note">
-                Only @bc.edu Google accounts can access Eagle Bridge.
+                Only verified <strong>@bc.edu</strong>
+                Google accounts can sign in.
             </p>
 
+            <div class="login-divider"></div>
 
-            <p class="new-user-note">
-                New here? After signing in, complete your class year
-                and major(s) to get started.
-            </p>
+            <p class="steps-title">Your first time here?</p>
 
+            <div class="steps">
+                <div class="step">
+                    <span class="number">1</span>
+                    <span>Sign in using your BC Google account.</span>
+                </div>
+
+                <div class="step">
+                    <span class="number">2</span>
+                    <span>Complete your class year and major(s).</span>
+                </div>
+
+                <div class="step">
+                    <span class="number">3</span>
+                    <span>
+                        Explore campus life and make connections.
+                    </span>
+                </div>
+            </div>
         </section>
 
     </main>
 
-</div>
+    <footer class="footer">
+        Eagle Bridge · Built for Boston College students
+    </footer>
 
+</div>
 </body>
 </html>
