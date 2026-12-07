@@ -79,3 +79,51 @@ class ClubMembership(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.club.name}"
+
+
+class ClubMessage(models.Model):
+    """One message in a club's group chat. Only current members can read or post."""
+
+    club = models.ForeignKey(
+        Club,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="club_messages",
+    )
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        indexes = [models.Index(fields=["club", "created_at"])]
+
+    def __str__(self):
+        return f"{self.sender} in {self.club.name}"
+
+
+class ClubChatRead(models.Model):
+    """When this member last opened the club chat. Used to count unread messages."""
+
+    club = models.ForeignKey(
+        Club,
+        on_delete=models.CASCADE,
+        related_name="chat_reads",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="club_chat_reads",
+    )
+    last_read_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["club", "user"],
+                name="one_club_chat_read",
+            )
+        ]

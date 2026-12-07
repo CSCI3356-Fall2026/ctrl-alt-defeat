@@ -4,6 +4,7 @@ Read state stays where it already lives: a message is unread until the
 conversation is opened, a connection request stays until it is answered, and
 an event RSVP stays until that student cancels. One RSVP row is one notice.
 """
+from clubs.chat import club_chat_notices, club_chat_unread_count
 from connections.services import incoming_requests, pending_request_count
 from events.models import EventAdminInvite, RSVP
 from messaging.services import conversations_for, mark_conversation_read, unread_count
@@ -33,13 +34,19 @@ def counts_for(user):
     connection_request_count = pending_request_count(user)
     rsvp_notice_count = rsvp_notices(user).count()
     admin_invite_count = admin_invite_notices(user).count()
+    club_chat_count = club_chat_unread_count(user)
     return {
         "message_unread_count": message_unread_count,
         "connection_request_count": connection_request_count,
         "rsvp_notice_count": rsvp_notice_count,
         "admin_invite_count": admin_invite_count,
+        "club_chat_count": club_chat_count,
         "notification_count": (
-            message_unread_count + connection_request_count + rsvp_notice_count + admin_invite_count
+            message_unread_count
+            + connection_request_count
+            + rsvp_notice_count
+            + admin_invite_count
+            + club_chat_count
         ),
     }
 

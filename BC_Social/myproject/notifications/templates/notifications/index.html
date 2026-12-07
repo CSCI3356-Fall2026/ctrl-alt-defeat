@@ -5,8 +5,8 @@
 {% block content %}
 <h1>Notifications</h1>
 <p class="eb-intro">
-    New messages, connection requests, event RSVPs, and event admin invites show up here.
-    Opening a conversation marks those messages as read.
+    New messages, club chats, connection requests, event RSVPs, and event admin invites show up here.
+    Opening a conversation or a club chat marks those messages as read.
     A connection request stays until you accept or decline it.
     An event RSVP stays until that student cancels.
     An admin invite stays until you accept or decline it.
@@ -103,6 +103,24 @@
                     </article>
                 {% empty %}
                     <p class="eb-empty">No event admin invites.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card eb-panel" style="height: auto;">
+            <div class="card-body">
+                <h2 class="mb-3">Club chats</h2>
+                {% for notice in club_chats %}
+                    <article class="eb-item">
+                        <h3>
+                            <a href="{% url 'clubs_chat' notice.club_id %}">{{ notice.sender.get_full_name|default:"BC student" }} in {{ notice.club.name }}</a>
+                            <span class="badge text-bg-danger">{{ notice.unread }} new</span>
+                        </h3>
+                        <p style="overflow-wrap: anywhere;">{{ notice.content|truncatechars:140 }}</p>
+                    </article>
+                {% empty %}
+                    <p class="eb-empty">No new club messages.</p>
                 {% endfor %}
             </div>
         </section>
