@@ -1,6 +1,7 @@
+{% load static %}
 {% with match=request.resolver_match %}
 <aside class="eb-sidebar">
-    <a class="eb-brand" href="{% url 'feed' %}">Eagle Bridge</a>
+    <a class="eb-brand" href="{% url 'feed' %}"><img src="{% static 'landing/eagle-bridge-logo.png' %}" alt="Eagle Bridge" width="588" height="116"></a>
     {% if user.is_authenticated %}
         <p class="eb-signed-in">{{ user.get_full_name|default:user.email }}</p>
     {% endif %}

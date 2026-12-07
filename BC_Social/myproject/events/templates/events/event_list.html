@@ -22,12 +22,8 @@
                 Discover events, meet other students,
                 and get involved at Boston College.
             </p>
+            <a href="{% url 'events:create' %}" class="events-btn events-btn-primary mt-3">+ Create Event</a>
         </div>
-
-        <a href="{% url 'events:create' %}"
-           class="events-btn events-btn-primary">
-            + Create Event
-        </a>
         {% include "landing/includes/feature_art.html" with kind="events" caption="Make a plan." %}
     </div>
 

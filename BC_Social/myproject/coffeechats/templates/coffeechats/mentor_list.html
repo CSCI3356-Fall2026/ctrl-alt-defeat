@@ -4,17 +4,19 @@
 {% block title %}Coffee Chats · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'coffeechats/style.css' %}">
+<link rel="stylesheet" href="{% static 'coffeechats/style.css' %}?v=2">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
 <div class="cc-page">
 
-    <header class="cc-hero">
-        <div class="cc-hero-copy">
-            <p class="cc-eyebrow">Coffee Chats / Mentoring</p>
-            <h1>Ask someone who's been there. <em>Over coffee.</em></h1>
-            <p>
+    <header class="feature-header">
+        <div>
+            <p class="eb-kicker">Coffee Chats / Mentoring</p>
+            <h1>Coffee Chats</h1>
+            <p class="feature-tagline">Good advice. Over coffee.</p>
+            <p class="eb-intro">
                 Juniors and seniors share what they learned from internships, research and jobs.
                 Find someone in the field you're curious about and request a quick chat.
             </p>
@@ -31,19 +33,13 @@
                     <a class="cc-button-light" href="{% url 'coffeechats:mentor_settings' %}">Become a mentor</a>
                 {% endif %}
             </div>
-
-            {% if not is_mentor and not can_mentor %}
-                <p class="cc-hero-note">Juniors and seniors can sign up as mentors here. Until then, you can request chats with anyone below.</p>
-            {% endif %}
         </div>
 
-        <div class="cc-hero-art" aria-hidden="true">
-            <span class="cc-art-sun"></span>
-            <span class="cc-art-label">ONE CUP,<br>ONE CONVERSATION</span>
-            {% include "landing/includes/home_icon.html" with kind="coffee" %}
-            <span class="cc-art-footnote">Eagles helping Eagles.</span>
-        </div>
+        {% include "landing/includes/feature_art.html" with kind="coffee" caption="Eagles helping Eagles." %}
     </header>
+    {% if not is_mentor and not can_mentor %}
+        <p class="cc-hero-note">Juniors and seniors can sign up as mentors here. Until then, you can request chats with anyone below.</p>
+    {% endif %}
 
     <ol class="cc-steps">
         <li>

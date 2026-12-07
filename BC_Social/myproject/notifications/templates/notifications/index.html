@@ -7,26 +7,31 @@
 {% endblock %}
 
 {% block content %}
-<div class="people-page">
+<div class="people-page notifications-page">
     <header class="feature-header">
         <div>
             <p class="eb-kicker">Stay current</p>
             <h1>Notifications</h1>
-            <p class="feature-tagline">See what is new.</p>
-            <p class="eb-intro">
+            <p class="feature-tagline">Your campus, up to date.</p>
+<p class="eb-intro">Messages, requests, and updates from your campus—all in one place.</p>
+        </div>
+        {% include "landing/includes/feature_art.html" with kind="notifications" caption="Stay in the loop." %}
+    </header>
+
+    <details class="notification-help">
+        <summary>How notifications work</summary>
+            <p >
                 New messages, club chats, connection requests, event RSVPs, and event admin invites show up here.
                 Opening a conversation or a club chat marks those messages as read.
                 A connection request stays until you accept or decline it.
                 An event RSVP stays until that student cancels.
                 An admin invite stays until you accept or decline it.
             </p>
-        </div>
-        {% include "landing/includes/feature_art.html" with kind="messages" caption="Nothing slips by." %}
-    </header>
+    </details>
 
     <div class="people-grid">
         <section class="people-panel">
-            <h2>New messages</h2>
+            <h2 class="notice-title">{% include "landing/includes/home_icon.html" with kind="messages" %}New messages</h2>
             {% for chat in unread_conversations %}
                 <article class="people-row">
                     <div>
@@ -53,7 +58,7 @@
         </section>
 
         <section class="people-panel">
-            <h2>Connection requests</h2>
+            <h2 class="notice-title">{% include "landing/includes/home_icon.html" with kind="clubs" %}Connection requests</h2>
             {% for request_item in connection_requests %}
                 <article class="people-row">
                     <div>
@@ -71,8 +76,8 @@
             <a class="eb-go" href="{% url 'connections:index' %}">Open connections</a>
         </section>
 
-        <section class="people-panel people-span">
-            <h2>Event RSVPs</h2>
+        <section class="people-panel">
+            <h2 class="notice-title">{% include "landing/includes/home_icon.html" with kind="events" %}Event RSVPs</h2>
             {% for notice in rsvp_notices %}
                 <article class="people-row">
                     <div>
@@ -87,8 +92,8 @@
             {% endfor %}
         </section>
 
-        <section class="people-panel people-span">
-            <h2>Event admin invites</h2>
+        <section class="people-panel">
+            <h2 class="notice-title">{% include "landing/includes/home_icon.html" with kind="notifications" %}Event admin invites</h2>
             {% for invite in admin_invites %}
                 <article class="people-row">
                     <div>
@@ -114,7 +119,7 @@
         </section>
 
         <section class="people-panel people-span">
-            <h2>Club chats</h2>
+            <h2 class="notice-title">{% include "landing/includes/home_icon.html" with kind="clubs" %}Club chats</h2>
             {% for notice in club_chats %}
                 <article class="people-row">
                     <div>

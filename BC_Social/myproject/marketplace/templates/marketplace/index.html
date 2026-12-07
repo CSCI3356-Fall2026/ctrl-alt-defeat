@@ -5,17 +5,19 @@
 {% block title %}Marketplace | Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'marketplace/style.css' %}">
+<link rel="stylesheet" href="{% static 'marketplace/style.css' %}?v=3">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
 <div class="marketplace-page mp-refresh">
 
-    <header class="mp-hero">
-        <div class="mp-hero-copy">
-            <p class="mp-eyebrow">CAMPUS LIFE / BUY & SELL</p>
-            <h1>Good finds. <em>Better community.</em></h1>
-            <p>
+    <header class="feature-header">
+        <div>
+            <p class="eb-kicker">CAMPUS LIFE / BUY & SELL</p>
+            <h1>Marketplace</h1>
+            <p class="feature-tagline">Good finds. Better community.</p>
+            <p class="eb-intro">
                 Give your pre-loved essentials a new home.
                 Find what you need from fellow BC students.
             </p>
@@ -33,18 +35,7 @@
             </div>
         </div>
 
-        <div class="mp-hero-art" aria-hidden="true">
-            <div class="mp-orbit mp-orbit-one"></div>
-            <div class="mp-orbit mp-orbit-two"></div>
-            <span class="mp-art-label">
-                SECONDHAND,<br>FIRST CHOICE
-            </span>
-            <span class="mp-art-sun"></span>
-            <span class="mp-art-bag">♧</span>
-            <span class="mp-art-footnote">
-                Pass it on, Eagle to Eagle.
-            </span>
-        </div>
+        {% include "landing/includes/feature_art.html" with kind="market" caption="Pass it on, Eagle to Eagle." %}
     </header>
 
     <div class="mp-section-intro" id="browse-items">
