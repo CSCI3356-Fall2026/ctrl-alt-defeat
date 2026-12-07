@@ -4,21 +4,26 @@
 {% block title %}Create a Club · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}?v=2">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
 
 <div class="clubs-create">
 
-    <!-- Page Header -->
-    <div class="clubs-header">
-        <h1>Create a Club</h1>
-        <p>
-            Start a new community and connect with students
-            who share your interests.
-        </p>
-    </div>
+    <header class="feature-header">
+        <div>
+            <p class="eb-kicker">Campus life</p>
+            <h1>Create a Club</h1>
+            <p class="feature-tagline">Start something.</p>
+            <p class="eb-intro">
+                Start a new community and connect with students
+                who share your interests.
+            </p>
+        </div>
+        {% include "landing/includes/feature_art.html" with kind="clubs" caption="Bring people together." %}
+    </header>
 
     <!-- Club Creation Form -->
     <section class="club-form-panel">

@@ -4,7 +4,8 @@
 {% block title %}Edit Club · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}?v=2">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -18,15 +19,14 @@
 
     <!-- Page Header -->
 
-    <div class="clubs-header">
-
-        <h1>Edit Club</h1>
-
-        <p>
-            Update the information for {{ club.name }}.
-        </p>
-
-    </div>
+    <header class="feature-header feature-header-compact">
+        <div>
+            <p class="eb-kicker">Campus life</p>
+            <h1>Edit Club</h1>
+            <p class="eb-intro">Update the information for {{ club.name }}.</p>
+        </div>
+        {% include "landing/includes/feature_art.html" with kind="clubs" caption="Keep it current." %}
+    </header>
 
     <!-- Edit Form -->
 

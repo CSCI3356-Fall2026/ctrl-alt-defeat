@@ -4,7 +4,8 @@
 {% block title %}{{ club.name }} chat · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}">
+<link rel="stylesheet" href="{% static 'clubs/clubs.css' %}?v=2">
+{% include "landing/includes/feature_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -13,8 +14,14 @@
         &larr; Back to {{ club.name }}
     </a>
 
-    <h1>{{ club.name }}</h1>
-    <p class="club-detail-meta">Everyone who joins this club is added to the chat. An admin can remove a member.</p>
+    <header class="feature-header feature-header-compact">
+        <div>
+            <p class="eb-kicker">Club chat</p>
+            <h1>{{ club.name }}</h1>
+            <p class="eb-intro">Everyone who joins this club is added to the chat. An admin can remove a member.</p>
+        </div>
+        {% include "landing/includes/feature_art.html" with kind="messages" caption="Talk with the club." %}
+    </header>
 
     <section class="club-chat-members" aria-label="Members in this chat">
         <h2>In this chat</h2>

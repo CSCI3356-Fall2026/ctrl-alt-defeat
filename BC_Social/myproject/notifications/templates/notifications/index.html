@@ -2,127 +2,132 @@
 
 {% block title %}Notifications · Eagle Bridge{% endblock %}
 
-{% block content %}
-<h1>Notifications</h1>
-<p class="eb-intro">
-    New messages, club chats, connection requests, event RSVPs, and event admin invites show up here.
-    Opening a conversation or a club chat marks those messages as read.
-    A connection request stays until you accept or decline it.
-    An event RSVP stays until that student cancels.
-    An admin invite stays until you accept or decline it.
-</p>
+{% block extra_head %}
+{% include "landing/includes/feature_styles.html" %}
+{% endblock %}
 
-<div class="row g-4">
-    <div class="col-lg-6">
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">New messages</h2>
-                {% for chat in unread_conversations %}
-                    <article class="eb-item">
+{% block content %}
+<div class="people-page">
+    <header class="feature-header">
+        <div>
+            <p class="eb-kicker">Stay current</p>
+            <h1>Notifications</h1>
+            <p class="feature-tagline">See what is new.</p>
+            <p class="eb-intro">
+                New messages, club chats, connection requests, event RSVPs, and event admin invites show up here.
+                Opening a conversation or a club chat marks those messages as read.
+                A connection request stays until you accept or decline it.
+                An event RSVP stays until that student cancels.
+                An admin invite stays until you accept or decline it.
+            </p>
+        </div>
+        {% include "landing/includes/feature_art.html" with kind="messages" caption="Nothing slips by." %}
+    </header>
+
+    <div class="people-grid">
+        <section class="people-panel">
+            <h2>New messages</h2>
+            {% for chat in unread_conversations %}
+                <article class="people-row">
+                    <div>
                         <h3>
                             <a href="{% url 'messaging_conversation' chat.other.pk %}{% if chat.category != "connections" %}?category={{ chat.category }}{% endif %}">{{ chat.other.get_full_name|default:chat.other.username }}</a>
-                            <span class="badge text-bg-danger">{{ chat.unread }} new</span>
+                            <span class="badge">{{ chat.unread }} new</span>
                         </h3>
                         {% if chat.notice %}
-                            <small class="text-muted">{{ chat.notice.timestamp|date:"M j, Y · g:i A" }}</small>
+                            <p class="people-meta">{{ chat.notice.timestamp|date:"M j, Y · g:i A" }}</p>
                             {% if chat.notice.listing %}<p>About {{ chat.notice.listing.title }}</p>{% endif %}
-                            <p style="overflow-wrap: anywhere;">{{ chat.notice.content|truncatechars:140 }}</p>
+                            <p>{{ chat.notice.content|truncatechars:140 }}</p>
                         {% endif %}
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">No unread messages.</p>
-                {% endfor %}
-                {% if unread_conversations %}
-                    <form method="post" action="{% url 'notifications:mark_read' %}" class="mt-3">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-dark">Mark messages as read</button>
-                    </form>
-                {% endif %}
-            </div>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="people-empty">No unread messages.</p>
+            {% endfor %}
+            {% if unread_conversations %}
+                <form method="post" action="{% url 'notifications:mark_read' %}" class="people-actions" style="margin-top: 16px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-dark">Mark messages as read</button>
+                </form>
+            {% endif %}
         </section>
-    </div>
-    <div class="col-lg-6">
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Connection requests</h2>
-                {% for request_item in connection_requests %}
-                    <article class="eb-item">
+
+        <section class="people-panel">
+            <h2>Connection requests</h2>
+            {% for request_item in connection_requests %}
+                <article class="people-row">
+                    <div>
                         <h3>
                             <a href="{% url 'connections:index' %}">{{ request_item.from_user.get_full_name|default:request_item.from_user.username }}</a>
                         </h3>
-                        <small class="text-muted">{{ request_item.created_at|date:"M j, Y" }}</small>
+                        <p class="people-meta">{{ request_item.created_at|date:"M j, Y" }}</p>
                         {% if request_item.listing %}<p>About your listing: {{ request_item.listing.title }}</p>{% endif %}
                         {% if request_item.note %}<p>"{{ request_item.note }}"</p>{% endif %}
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">No connection requests waiting for you.</p>
-                {% endfor %}
-                <a class="eb-go" href="{% url 'connections:index' %}">Open connections</a>
-            </div>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="people-empty">No connection requests waiting for you.</p>
+            {% endfor %}
+            <a class="eb-go" href="{% url 'connections:index' %}">Open connections</a>
         </section>
-    </div>
-    <div class="col-12">
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Event RSVPs</h2>
-                {% for notice in rsvp_notices %}
-                    <article class="eb-item">
+
+        <section class="people-panel people-span">
+            <h2>Event RSVPs</h2>
+            {% for notice in rsvp_notices %}
+                <article class="people-row">
+                    <div>
                         <h3>
                             <a href="{% url 'events:detail' notice.event_id %}">{{ notice.student.get_full_name|default:"BC student" }} RSVP'd to {{ notice.event.title }}</a>
                         </h3>
-                        <small class="text-muted">{{ notice.created_at|date:"M j, Y · g:i A" }} UTC</small>
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">No event RSVPs.</p>
-                {% endfor %}
-            </div>
+                        <p class="people-meta">{{ notice.created_at|date:"M j, Y · g:i A" }} UTC</p>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="people-empty">No event RSVPs.</p>
+            {% endfor %}
         </section>
-    </div>
-    <div class="col-12">
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Event admin invites</h2>
-                {% for invite in admin_invites %}
-                    <article class="eb-item d-flex justify-content-between align-items-start gap-3">
-                        <div>
-                            <h3>
-                                <a href="{% url 'events:detail' invite.event_id %}">{{ invite.event.creator.get_full_name|default:"BC student" }} invited you to manage {{ invite.event.title }}</a>
-                            </h3>
-                            <small class="text-muted">{{ invite.created_at|date:"M j, Y · g:i A" }}</small>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <form method="post" action="{% url 'events:accept_admin' invite.pk %}">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-dark">Accept</button>
-                            </form>
-                            <form method="post" action="{% url 'events:decline_admin' invite.pk %}">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">Decline</button>
-                            </form>
-                        </div>
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">No event admin invites.</p>
-                {% endfor %}
-            </div>
+
+        <section class="people-panel people-span">
+            <h2>Event admin invites</h2>
+            {% for invite in admin_invites %}
+                <article class="people-row">
+                    <div>
+                        <h3>
+                            <a href="{% url 'events:detail' invite.event_id %}">{{ invite.event.creator.get_full_name|default:"BC student" }} invited you to manage {{ invite.event.title }}</a>
+                        </h3>
+                        <p class="people-meta">{{ invite.created_at|date:"M j, Y · g:i A" }}</p>
+                    </div>
+                    <div class="people-actions">
+                        <form method="post" action="{% url 'events:accept_admin' invite.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-dark">Accept</button>
+                        </form>
+                        <form method="post" action="{% url 'events:decline_admin' invite.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Decline</button>
+                        </form>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="people-empty">No event admin invites.</p>
+            {% endfor %}
         </section>
-    </div>
-    <div class="col-12">
-        <section class="card eb-panel" style="height: auto;">
-            <div class="card-body">
-                <h2 class="mb-3">Club chats</h2>
-                {% for notice in club_chats %}
-                    <article class="eb-item">
+
+        <section class="people-panel people-span">
+            <h2>Club chats</h2>
+            {% for notice in club_chats %}
+                <article class="people-row">
+                    <div>
                         <h3>
                             <a href="{% url 'clubs_chat' notice.club_id %}">{{ notice.sender.get_full_name|default:"BC student" }} in {{ notice.club.name }}</a>
-                            <span class="badge text-bg-danger">{{ notice.unread }} new</span>
+                            <span class="badge">{{ notice.unread }} new</span>
                         </h3>
-                        <p style="overflow-wrap: anywhere;">{{ notice.content|truncatechars:140 }}</p>
-                    </article>
-                {% empty %}
-                    <p class="eb-empty">No new club messages.</p>
-                {% endfor %}
-            </div>
+                        <p>{{ notice.content|truncatechars:140 }}</p>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="people-empty">No new club messages.</p>
+            {% endfor %}
         </section>
     </div>
 </div>

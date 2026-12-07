@@ -118,6 +118,14 @@
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.my-clubs h2,
+.clubs-section-heading h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
 }
 
 /* My Clubs */
@@ -142,17 +150,18 @@
 
 .club-card {
     background-color: white;
-    border: 1px solid #dedede;
-    border-radius: 12px;
+    border: 1px solid #e6e1d9;
+    border-radius: 16px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .club-card:hover {
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-    transform: translateY(-3px);
+    border-color: #c9b5a2;
+    box-shadow: 0 8px 24px #542d1510;
 }
 
 /* Image Placeholder */
@@ -215,7 +224,7 @@
 }
 
 .club-role-admin {
-    background-color: #7a1f2b;
+    background-color: #981b1e;
     color: white;
 }
 
@@ -256,9 +265,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    background-color: white;
-    border: 1px solid #dedede;
-    border-radius: 12px;
+    background-color: #fffdf9;
+    border: 1px solid #e6e1d9;
+    border-radius: 16px;
     padding: 24px;
     margin-bottom: 24px;
 }
@@ -348,9 +357,9 @@
 .clubs-empty {
     grid-column: 1 / -1;
     text-align: center;
-    background-color: white;
-    border: 1px solid #dedede;
-    border-radius: 12px;
+    background-color: #fffdf9;
+    border: 1px dashed #d9cdbd;
+    border-radius: 18px;
     padding: 50px 20px;
 }
 
@@ -390,8 +399,8 @@
 
 .club-form-panel {
     background-color: white;
-    border: 1px solid #dedede;
-    border-radius: 12px;
+    border: 1px solid #e6e1d9;
+    border-radius: 16px;
     padding: 32px;
 }
 
@@ -535,9 +544,10 @@
 .club-back-link {
     display: inline-block;
     margin-bottom: 20px;
-    color: #7a1f2b;
+    color: #981b1e;
     text-decoration: none;
     font-size: 15px;
+    font-weight: 700;
 }
 
 .club-back-link:hover {
@@ -554,8 +564,8 @@
     display: block;
     width: 100%;
     height: 230px;
-    background-color: #e8e1e1;
-    border-radius: 12px;
+    background-color: #eee9df;
+    border-radius: 16px;
     margin-bottom: 24px;
     object-fit: cover;
     object-position: center;
@@ -812,8 +822,8 @@
 
 .club-delete-panel {
     background-color: white;
-    border: 1px solid #dedede;
-    border-radius: 12px;
+    border: 1px solid #e6e1d9;
+    border-radius: 16px;
     padding: 32px;
 }
 
@@ -958,3 +968,166 @@
     border-radius: 20px;
 }
 .club-private-note { margin: 12px 0 0; color: #7a716a; font-size: .88rem; }
+
+/* Lower page content uses the same type and colors as the feature header. */
+.clubs-home,
+.clubs-explore,
+.clubs-detail,
+.clubs-create,
+.clubs-delete {
+    color: #222;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.clubs-home :is(h2, h3),
+.clubs-explore :is(h2, h3),
+.clubs-detail :is(h2, h3),
+.clubs-create :is(h2, h3),
+.clubs-delete :is(h2, h3),
+.club-chat-members h2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #222;
+}
+
+.my-clubs h2,
+.clubs-explore h2,
+.club-detail-panel h2,
+.club-form-panel h2,
+.club-delete-panel h2,
+.club-section-heading h2,
+.clubs-empty h3 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+}
+
+.club-card-content h3,
+.club-member-info h3,
+.club-event-info h3 {
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+}
+
+.my-clubs > p,
+.clubs-results-count,
+.club-card-content p,
+.club-card-content .club-card-description,
+.club-detail-meta,
+.club-detail-panel > p,
+.club-detail-description,
+.clubs-empty p,
+.club-form-intro,
+.club-delete-panel > p,
+.club-admin-notice p,
+.club-section-empty,
+.club-member-info p,
+.club-event-info p {
+    color: #625c55;
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.club-card-content .club-card-category {
+    display: inline-flex;
+    width: fit-content;
+    margin-bottom: 10px;
+    padding: 4px 10px;
+    background: #f3eee4;
+    color: #7d6a3e;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.club-card-content .club-card-members,
+.club-section-count,
+.club-members {
+    color: #766c60;
+    font-size: 0.85rem;
+}
+
+.club-role-member {
+    background: #f2eee3;
+    color: #73603e;
+}
+
+.club-detail-panel {
+    border: 1px solid #e6e1d9;
+    border-radius: 16px;
+}
+
+.club-member-avatar {
+    background: #f3e3dc;
+    color: #981b1e;
+}
+
+.club-event {
+    border: 1px solid #e6e1d9;
+    border-radius: 16px;
+}
+
+.club-event:hover {
+    background: #faf7f1;
+    border-color: #c9b5a2;
+}
+
+.club-event-date {
+    background: #e4ebea;
+    border-radius: 16px;
+}
+
+.club-event-date span,
+.club-event-info h3 a {
+    color: #346563;
+}
+
+.club-event-date strong {
+    font-size: 1.25rem;
+    color: #222;
+}
+
+.clubs-create .form-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #222;
+}
+
+.clubs-create .form-control,
+.clubs-create .form-select,
+.clubs-filter-bar input,
+.clubs-filter-bar select {
+    border: 1px solid #d9d1c7;
+    border-radius: 9px;
+    font-size: 0.95rem;
+    color: #222;
+}
+
+.clubs-create .form-control:focus,
+.clubs-create .form-select:focus {
+    border-color: #981b1e;
+    box-shadow: 0 0 0 3px #981b1e12;
+}
+
+.club-image-upload {
+    border-color: #d9cdbd;
+    background: #fffdf9;
+    border-radius: 16px;
+}
+
+.club-upload-icon {
+    background: #f3e3dc;
+    color: #981b1e;
+}
+
+.club-admin-notice {
+    background: #faf6ef;
+    border-left-color: #981b1e;
+    border-radius: 12px;
+}
+
+.club-admin-notice strong {
+    color: #981b1e;
+}
