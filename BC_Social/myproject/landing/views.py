@@ -19,14 +19,14 @@ from django.utils import timezone
 from messaging.services import conversations_for, visible_messages
 from django.db import transaction
 
-CLIENT_SECRETS_FILE = os.path.join(settings.BASE_DIR, 'credentials.json')
+CLIENT_SECRETS_FILE = os.environ.get('GOOGLE_CLIENT_SECRETS_FILE', os.path.join(settings.BASE_DIR, 'credentials.json'))
 SCOPES = [
     'openid',
     'https://www.googleapis.com/auth/userinfo.profile',
     'https://www.googleapis.com/auth/userinfo.email',
 ]
 
-REDIRECT_URI = 'http://127.0.0.1:8000/google/callback/'
+REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI', 'http://127.0.0.1:8000/google/callback/')
 
 # Only Boston College Google accounts may sign in (Critical Requirement 1).
 ALLOWED_EMAIL_DOMAIN = 'bc.edu'
