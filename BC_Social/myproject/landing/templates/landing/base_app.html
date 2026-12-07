@@ -21,8 +21,13 @@
         }
 
         .eb-sidebar {
+            position: sticky;
+            top: 0;
+            align-self: flex-start;
             flex: 0 0 240px;
             width: 240px;
+            height: 100vh;
+            overflow-y: auto;
             background: #fff;
             border-right: 1px solid #e6e1dc;
             padding: 28px 18px 20px;
@@ -229,8 +234,12 @@
             }
 
             .eb-sidebar {
+                position: static;
+                align-self: stretch;
                 flex-basis: auto;
                 width: 100%;
+                height: auto;
+                overflow: visible;
                 border-right: 0;
                 border-bottom: 1px solid #e6e1dc;
                 padding: 18px 16px 12px;
