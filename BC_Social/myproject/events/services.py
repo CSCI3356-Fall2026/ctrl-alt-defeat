@@ -8,15 +8,25 @@ access exists only after the invited student accepts it.
 """
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from zoneinfo import ZoneInfo
+
+from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.utils import timezone
 
-from .models import Event, EventAdminInvite, RSVP
+from .models import Event, EventAdminInvite, EventUpdate, EventUpdateSeen, RSVP
 from clubs.models import ClubMembership
+
+
+EVENT_TIME_ZONE = ZoneInfo("America/New_York")
+MAX_UPDATE_LENGTH = 500
 
 
 class RSVPNotOpen(Exception):
     """The event has started, so a new RSVP cannot be saved."""
+
+
+class EventUpdateError(Exception):
+    """A host message could not be saved."""
 
 
 def rsvp_to_event(student, event):
@@ -222,3 +232,67 @@ def remove_admin(creator, invite):
     if invite.status != EventAdminInvite.Status.ACCEPTED:
         raise EventAdminError("That student is not an admin of this event.")
     invite.delete()
+
+
+def _eastern_stamp(when):
+    local = timezone.localtime(when, EVENT_TIME_ZONE)
+    hour = local.strftime("%I").lstrip("0")
+    return f"{local.strftime('%B')} {local.day}, {local.year} at {hour}:{local.strftime('%M %p')} ET"
+
+
+def change_summary(before, event):
+    """What changed in the fields people rely on. A photo-only save returns nothing."""
+    parts = []
+    if before["title"] != event.title:
+        parts.append(f"Title is now {event.title}.")
+    if before["date_time"] != event.date_time:
+        parts.append(f"Time is now {_eastern_stamp(event.date_time)}.")
+    if before["location"] != event.location:
+        parts.append(f"Location is now {event.location}.")
+    if before["description"] != event.description:
+        parts.append("The description was updated.")
+    return " ".join(parts)
+
+
+def record_event_change(author, event, before):
+    """Save one update when an edit changes the title, time, location, or description."""
+    summary = change_summary(before, event)
+    if not summary:
+        return None
+    return EventUpdate.objects.create(event=event, author=author, summary=summary)
+
+
+def post_event_message(author, event, content):
+    """Let a host send one short note to everyone looking at the event."""
+    if not can_manage_event(author, event):
+        raise EventUpdateError("Only a host can message people coming to this event.")
+    text = " ".join((content or "").split())
+    if not text:
+        raise EventUpdateError("Message cannot be empty.")
+    if len(text) > MAX_UPDATE_LENGTH:
+        raise EventUpdateError("Message must be 500 characters or fewer.")
+    return EventUpdate.objects.create(event=event, author=author, summary=text)
+
+
+def mark_event_updates_seen(user, event):
+    """Clear the Updated mark for an RSVP'd student who opened the event."""
+    if not RSVP.objects.filter(event=event, student=user).exists():
+        return
+    EventUpdateSeen.objects.update_or_create(
+        event=event,
+        user=user,
+        defaults={"last_seen_at": timezone.now()},
+    )
+
+
+def with_unseen_updates(queryset, viewer):
+    """Mark events where this RSVP'd student has not opened a newer update."""
+    rsvp_at = RSVP.objects.filter(event_id=OuterRef("event_id"), student=viewer).values("created_at")[:1]
+    seen = EventUpdateSeen.objects.filter(event_id=OuterRef("event_id"), user=viewer)
+    seen_at = seen.values("last_seen_at")[:1]
+    unread = (
+        EventUpdate.objects.exclude(author=viewer)
+        .filter(event_id=OuterRef("pk"), created_at__gt=Subquery(rsvp_at))
+        .filter(~Exists(seen) | Q(created_at__gt=Subquery(seen_at)))
+    )
+    return queryset.annotate(has_update=Exists(unread))

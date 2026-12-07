@@ -109,3 +109,39 @@ class EventAdminInvite(models.Model):
 
     def __str__(self):
         return f"{self.student} → {self.event.title} ({self.status})"
+
+
+class EventUpdate(models.Model):
+    """A change or a host message shown on the event page."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="updates")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="event_updates",
+    )
+    summary = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.event.title}: {self.summary[:40]}"
+
+
+class EventUpdateSeen(models.Model):
+    """When an RSVP'd student last opened the event, used to clear the Updated mark."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="update_seen")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="event_update_seen",
+    )
+    last_seen_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event", "user"], name="one_event_update_seen"),
+        ]

@@ -13,6 +13,7 @@ from .navigation import remember_destination, consume_destination
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from events.models import Event
+from events.services import with_unseen_updates
 from clubs.models import Club, ClubMembership
 from marketplace.models import Listing
 from django.utils import timezone
@@ -326,7 +327,10 @@ def profile(request):
 @login_required(login_url='home')
 def test(request):
     """Show upcoming events and available marketplace items."""
-    upcoming_events = Event.objects.filter(date_time__gt=timezone.now())[:3]
+    upcoming_events = with_unseen_updates(
+        Event.objects.filter(date_time__gt=timezone.now()),
+        request.user,
+    )[:3]
     marketplace_highlights = (
         Listing.objects.filter(is_sold=False).select_related("category").prefetch_related("photos")[:3]
     )

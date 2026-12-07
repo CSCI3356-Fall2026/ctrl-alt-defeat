@@ -31,10 +31,43 @@
         {% include "landing/includes/feature_art.html" with kind="events" caption="Make a plan." %}
     </div>
 
+    <form method="get" class="events-filters" action="{% url 'events:list' %}">
+        <div class="events-filter-group" role="radiogroup" aria-label="When">
+            <label class="events-filter">
+                <input type="radio" name="when" value="" {% if not when %}checked{% endif %}>
+                All
+            </label>
+            <label class="events-filter">
+                <input type="radio" name="when" value="upcoming" {% if when == "upcoming" %}checked{% endif %}>
+                Upcoming
+            </label>
+            <label class="events-filter">
+                <input type="radio" name="when" value="past" {% if when == "past" %}checked{% endif %}>
+                Past
+            </label>
+        </div>
+        <label class="events-filter">
+            <input type="checkbox" name="mine" value="1" {% if mine %}checked{% endif %}>
+            My events
+        </label>
+        <label class="events-date">
+            Date
+            <input type="date" name="date" value="{{ selected_date }}" aria-label="Events on this date">
+        </label>
+        <button type="submit" class="events-btn events-btn-primary">Apply</button>
+        {% if filters_on %}
+            <a class="events-btn events-btn-outline" href="{% url 'events:list' %}">Clear</a>
+        {% endif %}
+    </form>
+
     <div class="events-section-heading">
         <div>
-            <h2>Explore Events</h2>
-            <p>Find something happening around campus.</p>
+            <h2>
+                {% if mine %}My events{% elif when == "past" %}Past events{% elif when == "upcoming" %}Upcoming events{% elif selected_date %}Events on this date{% else %}Explore Events{% endif %}
+            </h2>
+            <p>
+                {% if selected_date %}Showing events on {{ selected_date }}.{% else %}Find something happening around campus.{% endif %}
+            </p>
         </div>
     </div>
 
@@ -63,8 +96,13 @@
                         {% endif %}
                     </span>
 
-                    <span class="events-date-badge">
-                        {{ event.date_time|date:"M d" }}
+                    <span class="events-card-badges">
+                        <span class="events-date-badge">
+                            {{ event.date_time|date:"M d" }}
+                        </span>
+                        {% if event.has_update %}
+                            <span class="events-updated">Updated</span>
+                        {% endif %}
                     </span>
                 </div>
 
@@ -123,15 +161,21 @@
 
             <div class="events-empty">
                 <div class="events-empty-icon">📅</div>
-                <h2>No events yet</h2>
-                <p>
-                    Be the first to create a campus event.
-                </p>
+                {% if filters_on %}
+                    <h2>No events match these filters</h2>
+                    <p>Try another date, or clear the filters.</p>
+                    <a class="events-btn events-btn-outline" href="{% url 'events:list' %}">Clear filters</a>
+                {% else %}
+                    <h2>No events yet</h2>
+                    <p>
+                        Be the first to create a campus event.
+                    </p>
 
-                <a href="{% url 'events:create' %}"
-                   class="events-btn events-btn-primary">
-                    Create Event
-                </a>
+                    <a href="{% url 'events:create' %}"
+                       class="events-btn events-btn-primary">
+                        Create Event
+                    </a>
+                {% endif %}
             </div>
 
         {% endfor %}

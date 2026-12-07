@@ -1,6 +1,7 @@
 
 {% extends "landing/base_app.html" %}
 {% load static %}
+{% load tz %}
 
 {% block title %}{{ event.title }} | Eagle Bridge{% endblock %}
 
@@ -68,6 +69,35 @@
                 <p class="events-full-description">
                     {{ event.description|linebreaksbr }}
                 </p>
+            </section>
+
+            <section class="events-panel" id="event-updates">
+                <h2>Updates</h2>
+                <p class="events-help">
+                    Time, location, and other important changes show up here.
+                    A host can also send a short note to everyone coming.
+                </p>
+
+                {% if can_manage %}
+                    <form method="post" action="{% url 'events:message' event.pk %}" class="events-update-form">
+                        {% csrf_token %}
+                        <label for="event-update">Message people who are coming</label>
+                        <textarea id="event-update" name="content" maxlength="500" rows="3" placeholder="Moved inside because of rain."></textarea>
+                        <button type="submit" class="events-btn events-btn-primary">Send update</button>
+                    </form>
+                {% endif %}
+
+                {% for update in updates %}
+                    <article class="events-update">
+                        <p>{{ update.summary }}</p>
+                        <p class="events-help">
+                            {{ update.author.get_full_name|default:"BC student" }}
+                            · {{ update.created_at|timezone:"America/New_York"|date:"M j, Y · g:i A" }} ET
+                        </p>
+                    </article>
+                {% empty %}
+                    <p class="events-help">No updates yet.</p>
+                {% endfor %}
             </section>
 
             <!-- Who's going: total for everyone, names only for your connections -->
