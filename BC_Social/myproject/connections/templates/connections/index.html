@@ -55,6 +55,7 @@
                         </div>
                         <div class="people-actions">
                             {% if result.status == "connected" %}
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'student_profile' result.person.pk %}">Profile</a>
                                 <a class="btn btn-sm btn-dark" href="{% url 'messaging_conversation' result.person.pk %}">Message</a>
                             {% elif result.status == "request_sent" %}
                                 <button class="btn btn-sm btn-outline-secondary" disabled>Request sent</button>
@@ -77,10 +78,11 @@
                 {% for person in connections %}
                     <article class="people-row">
                         <div>
-                            <h3>{{ person.get_full_name|default:person.username }}</h3>
+                            <h3><a href="{% url 'student_profile' person.pk %}" title="View profile">{{ person.get_full_name|default:person.username }}</a></h3>
                             <p>{{ person.email }}</p>
                         </div>
                         <div class="people-actions">
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'student_profile' person.pk %}">Profile</a>
                             <a class="btn btn-sm btn-dark" href="{% url 'messaging_conversation' person.pk %}">Message</a>
                             <form method="post" action="{% url 'connections:remove' person.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Remove</button></form>
                         </div>

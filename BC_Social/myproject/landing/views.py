@@ -264,6 +264,10 @@ def profile(request):
         profile.minor = request.POST.get('minor', '').strip()
         profile.interests = request.POST.get('interests', '').strip()
         profile.bio = request.POST.get('bio', '').strip()
+        # The checkbox only posts when ticked, so a marker field says the
+        # visibility section was on the submitted form.
+        if 'profile_visible_shown' in request.POST:
+            profile.profile_visible = request.POST.get('profile_visible') == 'on'
         
 
         uploaded_picture = request.FILES.get('profile_picture')
@@ -323,6 +327,42 @@ def profile(request):
         return redirect_after_login(profile, request)
 
     return render(request, "landing/profile.html", context)
+
+@login_required(login_url='home')
+def student_profile(request, user_id):
+    """Another student's profile, for their accepted connections only.
+
+    The page shows only when the two students are connected and the student
+    has "Make my profile visible to my connections" turned on. Everyone else
+    sees the same private notice, so the page does not reveal which one failed.
+    Opening your own page shows the view your connections get.
+    """
+    from django.contrib.auth.models import User
+    from django.shortcuts import get_object_or_404
+    from connections.services import are_connected
+
+    person = get_object_or_404(User, pk=user_id, is_active=True)
+    is_me = person.pk == request.user.pk
+    person_profile = UserProfile.objects.filter(user=person).first()
+    connected = not is_me and are_connected(request.user, person)
+    visible = bool(person_profile) and (
+        is_me or (connected and person_profile.profile_visible)
+    )
+    context = {"person": person, "is_me": is_me, "connected": connected, "visible": visible}
+    if visible:
+        context["person_profile"] = person_profile
+        context["majors"] = [m for m in (person_profile.major, person_profile.major2) if m]
+        context["interest_list"] = [
+            item.strip() for item in (person_profile.interests or "").split(",") if item.strip()
+        ]
+        context["groups"] = [
+            membership.club
+            for membership in ClubMembership.objects.filter(user=person, show_on_profile=True)
+            .select_related("club")
+            .order_by("club__name")
+        ]
+    return render(request, "landing/student_profile.html", context)
+
 
 @login_required(login_url='home')
 def test(request):

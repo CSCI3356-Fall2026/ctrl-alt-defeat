@@ -337,6 +337,25 @@
         margin-top: 18px;
     }
 
+    #visibility .visibility-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    #visibility .visibility-toggle input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--wine);
+    }
+
+    #visibility .visibility-help {
+        margin: 8px 0 0 28px;
+        font-size: .9rem;
+    }
+
     /* ================================== */
     /* SAVE BUTTON                        */
     /* ================================== */
@@ -697,59 +716,22 @@
                         <h2><span class="profile-section-number">04</span>Profile visibility</h2>
 
                         <p>
-                            Choose what information other students
-                            can see on your profile.
+                            Choose whether your connections can open your profile page
+                            and see your photo, bio, interests and clubs.
                         </p>
 
-                        <!-- Email Visibility -->
+                        <input type="hidden" name="profile_visible_shown" value="1">
                         <div class="field full-width">
-                            <label for="email_visibility">
-                                Who can see your email?
+                            <label class="visibility-toggle" for="profile_visible">
+                                <input type="checkbox" id="profile_visible" name="profile_visible"{% if profile.profile_visible %} checked{% endif %}>
+                                <span>Make my profile visible to my connections</span>
                             </label>
-
-                            <select
-                                id="email_visibility"
-                                name="email_visibility">
-
-                                <option value="everyone">
-                                    Everyone
-                                </option>
-
-                                <option value="connections">
-                                    Connections only
-                                </option>
-
-                                <option value="private">
-                                    Only me
-                                </option>
-                            </select>
+                            <p class="visibility-help">
+                                Only students you're connected with can ever see it.
+                                Clubs you hide above stay hidden.
+                                <a href="{% url 'student_profile' user.pk %}">Preview my profile</a>
+                            </p>
                         </div>
-
-                        <!-- Clubs Visibility -->
-                        <div class="field full-width">
-                            <label for="clubs_visibility">
-                                Who can see your clubs and teams?
-                            </label>
-
-                            <select
-                                id="clubs_visibility"
-                                name="clubs_visibility">
-
-                                <option value="everyone">
-                                    Everyone
-                                </option>
-
-                                <option value="connections">
-                                    Connections only
-                                </option>
-
-                                <option value="private">
-                                    Only me
-                                </option>
-                            </select>
-                        </div>
-
-                        
                     </section>
 
 

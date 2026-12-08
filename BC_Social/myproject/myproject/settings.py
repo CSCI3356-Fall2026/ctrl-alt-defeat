@@ -142,7 +142,16 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    # The hashed/compressed manifest only exists after `collectstatic`, which runs
+    # in build.sh on Render. Locally (runserver and `manage.py test`) use plain
+    # static files so nothing depends on a manifest that hasn't been built.
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if ON_RENDER
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        )
+    },
 }
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

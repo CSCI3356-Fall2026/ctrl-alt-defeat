@@ -21,6 +21,14 @@ class UserProfile(models.Model):
   minor = models.CharField(max_length=100, blank=True, null=True)
   clubs = models.TextField(blank=True, default='')
   sports = models.TextField(blank=True, default='')
+  # Connections can open this student's profile page only while this is on.
+  profile_visible = models.BooleanField(default=True)
+
+  @property
+  def photo_url(self):
+    if self.profile_picture:
+      return self.profile_picture.url
+    return self.picture or ''
 
   @property
   def is_complete(self):

@@ -56,6 +56,10 @@ class RSVP(models.Model):
         auto_now_add=True
     )
 
+    # The host has seen this RSVP (on the event page or the notifications
+    # page), so it no longer counts as a new notification.
+    seen_by_host = models.BooleanField(default=False)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(

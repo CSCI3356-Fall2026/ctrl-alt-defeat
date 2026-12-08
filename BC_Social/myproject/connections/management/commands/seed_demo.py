@@ -10,6 +10,8 @@ Usage (from BC_Social/myproject):
         - Clubs: 6 clubs with members (you're in 2 of them)
         - Coffee Chats: 4 demo mentors; one of your requests pending, one accepted;
           if you're a mentor, 2 students asking you for a chat
+        - Events: 6 upcoming campus events with RSVPs (some from your connections),
+          one you're going to, and one you're hosting
 
     python3 manage.py seed_demo --email you@bc.edu --accept
         Demo students can't log in, so this plays their side: they accept any
@@ -21,19 +23,23 @@ Usage (from BC_Social/myproject):
 Safe to run more than once. Everything it creates lives only in the database of
 whoever runs it (db.sqlite3 is not shared through GitHub). All names are made up.
 """
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 from io import BytesIO
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Q
+from django.utils import timezone
 
 from clubs.models import Club, ClubMembership
 from coffeechats.models import CoffeeChatRequest, Experience, Industry, MentorProfile
 from coffeechats.services import CoffeeChatRuleError, request_chat, respond_to_request
 from connections import services as connections
 from connections.models import Connection
+from events.models import RSVP, Event
 from landing.models import UserProfile
 from marketplace.models import Category, Listing, ListingPhoto
 from messaging.models import Conversation
@@ -141,6 +147,37 @@ CLUBS = [
 ]
 YOUR_CLUBS = ["BC Hackers", "Outing Club"]  # clubs you're a member of
 
+# title, days from today, hour (Boston time), location, description, host, RSVPs, photo color
+EVENTS = [
+    ("CS Career Fair Prep Night", 3, 18, "Fulton Hall 511",
+     "Resume reviews, mock interviews and pizza. Bring a printed resume if you have one.",
+     "liam.oconnor", ["zoe.kim", "ava.patel", "ethan.murphy", "grace.liu"], (44, 90, 143)),
+    ("Sunrise Hike at Blue Hills", 5, 6, "Meet at the Commonwealth Ave gate",
+     "Carpool leaves at 6 AM. About 3 miles round trip, back by 11. Wear real shoes!",
+     "mateo.garcia", ["lucas.brennan", "isabella.rossi", "henry.walsh"], (47, 107, 58)),
+    ("Heightsmen Winter Concert", 8, 19, "Robsham Theater",
+     "Our end-of-semester show, with a few surprise alumni joining for the finale.",
+     "isabella.rossi", ["henry.walsh", "chloe.nguyen", "ava.patel", "mateo.garcia", "grace.liu"], (122, 58, 135)),
+    ("Stock Pitch Competition", 10, 17, "Fulton Honors Library",
+     "Teams of two pitch one stock in five minutes. Judges from the Carroll School.",
+     "mateo.garcia", ["ethan.murphy", "lucas.brennan"], (138, 101, 18)),
+    ("Photo Walk: Boston Common at Golden Hour", 12, 15, "Park Street T stop",
+     "Any camera works, including your phone. We'll grab hot chocolate after.",
+     "chloe.nguyen", ["grace.liu", "zoe.kim"], (152, 27, 30)),
+]
+# An event you host, so you can see RSVPs from the organizer's side.
+YOUR_EVENT = ("Finals Study Session", 6, 19, "O'Neill Library, 3rd floor",
+              "Quiet group study with snacks. Drop in for as long as you like.",
+              ["liam.oconnor", "ava.patel", "henry.walsh"], (85, 85, 85))
+EVENT_YOU_ATTEND = "Sunrise Hike at Blue Hills"
+EVENT_TIME_ZONE = ZoneInfo("America/New_York")
+
+
+def _event_time(days, hour):
+    """A date `days` from today at `hour` o'clock, Boston time, so events are always upcoming."""
+    day = timezone.now().astimezone(EVENT_TIME_ZONE).date() + timedelta(days=days)
+    return datetime.combine(day, time(hour), tzinfo=EVENT_TIME_ZONE)
+
 
 def _picture(text, color, size=(800, 600)):
     """A simple placeholder photo: solid color with the item name."""
@@ -190,8 +227,10 @@ class Command(BaseCommand):
         mentors = {name: self._mentor(students[name], *details) for name, details in MENTORS.items()}
         listings = self._listings(students)
         clubs = self._clubs(students)
+        events = self._events(students)
         self.stdout.write(self.style.SUCCESS(
-            f"{len(students)} demo students, {len(mentors)} mentors, {len(listings)} listings, {len(clubs)} clubs ready."
+            f"{len(students)} demo students, {len(mentors)} mentors, {len(listings)} listings, "
+            f"{len(clubs)} clubs, {len(events)} events ready."
         ))
 
         if not email:
@@ -211,10 +250,12 @@ class Command(BaseCommand):
         for name in YOUR_CLUBS:
             ClubMembership.objects.get_or_create(user=you, club=clubs[name])
         coffee_note = self._coffee_chats(you, students, mentors)
+        self._your_events(you, students, events)
 
         self.stdout.write(self.style.SUCCESS(
             f"Set up for {you.email}: connections and requests, chats in all three Messaging tabs, "
-            f"membership in {len(YOUR_CLUBS)} clubs. {coffee_note}"
+            f"membership in {len(YOUR_CLUBS)} clubs, an RSVP to \"{EVENT_YOU_ATTEND}\" "
+            f"and your own event \"{YOUR_EVENT[0]}\". {coffee_note}"
         ))
 
     # ---- demo people ----
@@ -290,7 +331,38 @@ class Command(BaseCommand):
             made[name] = club
         return made
 
+    def _event(self, title, days, hour, location, description, host, color):
+        event = Event.objects.filter(title=title, creator=host).first()
+        if event is None:
+            event = Event.objects.create(
+                title=title, date_time=_event_time(days, hour), location=location,
+                description=description, creator=host,
+            )
+        elif event.date_time <= timezone.now():
+            # Re-running later keeps demo events in the future.
+            event.date_time = _event_time(days, hour)
+            event.save(update_fields=["date_time"])
+        if not event.image:
+            event.image.save(f"demo-event-{event.pk}.jpg", _picture(title, color, (1200, 500)), save=True)
+        return event
+
+    def _events(self, students):
+        made = {}
+        for title, days, hour, location, description, host, guests, color in EVENTS:
+            event = self._event(title, days, hour, location, description, students[host], color)
+            for guest in guests:
+                RSVP.objects.get_or_create(event=event, student=students[guest])
+            made[title] = event
+        return made
+
     # ---- activity around your account ----
+
+    def _your_events(self, you, students, events):
+        RSVP.objects.get_or_create(event=events[EVENT_YOU_ATTEND], student=you)
+        title, days, hour, location, description, guests, color = YOUR_EVENT
+        yours = self._event(title, days, hour, location, description, you, color)
+        for guest in guests:
+            RSVP.objects.get_or_create(event=yours, student=students[guest])
 
     def _connections_and_chats(self, you, students):
         for username in ("liam.oconnor", "ava.patel", "mateo.garcia"):

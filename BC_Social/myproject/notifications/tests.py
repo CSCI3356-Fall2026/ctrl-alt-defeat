@@ -113,20 +113,21 @@ class NotificationPageTests(TestCase):
         self.assertNotContains(response, "Open me")
         self.assertContains(response, "Still pending")
 
-    def test_sidebar_shows_one_combined_badge_on_messaging(self):
+    def test_sidebar_has_a_notifications_link_with_the_total(self):
         send_message(self.alice, self.bob, "One")
         send_message(self.alice, self.bob, "Two")
         Connection.objects.create(from_user=self.cara, to_user=self.bob)
         self.client.force_login(self.bob)
         response = self.client.get(reverse("messaging_inbox"))
         page = response.content.decode()
-        # No separate Notifications link: Messaging carries the total.
-        self.assertNotIn('href="/notifications/"', page.split('<aside class="eb-sidebar">')[1].split("</aside>")[0])
-        messaging = page.split('href="/messaging/"')[1].split("</a>")[0]
-        connections = page.split('href="/connections/"')[1].split("</a>")[0]
-        self.assertIn(">3<", messaging)
+        sidebar = page.split('<aside class="eb-sidebar">')[1].split("</aside>")[0]
+        # Notifications carries the total; Messaging counts only unread messages.
+        notifications = sidebar.split('href="/notifications/"')[1].split("</a>")[0]
+        messaging = sidebar.split('href="/messaging/"')[1].split("</a>")[0]
+        connections = sidebar.split('href="/connections/"')[1].split("</a>")[0]
+        self.assertIn(">3<", notifications)
+        self.assertIn(">2<", messaging)
         self.assertNotIn("eb-badge", connections)
-        self.assertContains(response, "1 connection request waiting")
 
     def test_home_links_to_notifications_when_there_is_something_new(self):
         UserProfile.objects.create(

@@ -2,7 +2,8 @@
 
 Read state stays where it already lives: a message is unread until the
 conversation is opened, a connection request stays until it is answered, and
-an event RSVP stays until that student cancels. One RSVP row is one notice.
+an event RSVP is new until the host opens the event or the notifications page.
+One RSVP row is one notice.
 """
 from clubs.chat import club_chat_notices, club_chat_unread_count
 from connections.services import incoming_requests, pending_request_count
@@ -11,13 +12,21 @@ from messaging.services import conversations_for, mark_conversation_read, unread
 
 
 def rsvp_notices(user):
-    """RSVPs to this student's events, excluding an RSVP they made themselves."""
+    """New RSVPs to this student's events, excluding an RSVP they made themselves."""
     return (
-        RSVP.objects.filter(event__creator=user)
+        RSVP.objects.filter(event__creator=user, seen_by_host=False)
         .exclude(student=user)
         .select_related("event", "student")
         .order_by("-created_at", "-pk")
     )
+
+
+def mark_rsvps_seen(user, event=None):
+    """Clear RSVP notices for this host, for one event or for all their events."""
+    notices = RSVP.objects.filter(event__creator=user, seen_by_host=False)
+    if event is not None:
+        notices = notices.filter(event=event)
+    return notices.update(seen_by_host=True)
 
 
 def admin_invite_notices(user):
