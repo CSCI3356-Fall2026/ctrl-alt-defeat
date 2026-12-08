@@ -5,9 +5,11 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'landing/home.css' %}">
+<link rel="stylesheet" href="{% static 'landing/flying-eagle.css' %}">
 {% endblock %}
 
 {% block content %}
+{% include "landing/includes/flying_eagle.html" %}
 <div class="home-dashboard">
 <header class="home-hero">
     <div class="home-hero-copy">
