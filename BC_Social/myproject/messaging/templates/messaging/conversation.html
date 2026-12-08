@@ -34,7 +34,7 @@
 
             <div class="flex-fill">
                 <h2>
-                    {{ other.get_full_name|default:other.username }}
+                    {% if connected %}<a class="msg-profile-link" href="{% url 'student_profile' other.pk %}" title="View profile">{{ other.get_full_name|default:other.username }}</a>{% else %}{{ other.get_full_name|default:other.username }}{% endif %}
                 </h2>
 
                 <p class="msg-preview">

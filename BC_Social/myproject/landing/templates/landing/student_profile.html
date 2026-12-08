@@ -1,0 +1,95 @@
+{% extends "landing/base_app.html" %}
+
+{% block title %}{{ person.get_full_name|default:"Student" }} · Eagle Bridge{% endblock %}
+
+{% block extra_head %}
+{% include "landing/includes/feature_styles.html" %}
+<style>
+    .student-card { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .student-photo { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; background: #f3e3dc; border: 4px solid #fff; box-shadow: 0 6px 20px #542d1a1f; }
+    .student-initials { display: grid; place-items: center; color: var(--wine); font: 700 3rem Georgia, serif; }
+    .student-card h1 { margin: 0 0 6px; font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -.02em; }
+    .student-facts { margin: 0 0 18px; color: #625c55; font-size: 1rem; }
+    .student-section { margin-top: 22px; }
+    .student-section h2 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; color: #766c60; text-transform: uppercase; letter-spacing: .06em; }
+    .student-bio { margin: 0; font-size: 1.02rem; line-height: 1.7; white-space: pre-line; }
+    .student-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .student-chips li { padding: 6px 12px; border-radius: 20px; background: #f3eee4; color: #5e4f33; font-size: .9rem; }
+    .student-chips a { color: inherit; text-decoration: none; }
+    .student-chips a:hover { color: var(--wine); }
+    .student-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .student-note { margin: 0 0 18px; padding: 12px 16px; border-radius: 10px; background: #fff7e6; color: #6b5420; font-size: .95rem; }
+    .student-private { text-align: center; padding: 48px 24px; }
+    .student-private h1 { font-size: 1.6rem; margin: 0 0 10px; }
+    @media (max-width: 640px) { .student-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } .student-chips, .student-actions { justify-content: center; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="people-page">
+    {% if visible %}
+        <section class="people-panel">
+            {% if is_me %}
+                <p class="student-note">
+                    This is how your connections see your profile.
+                    {% if not person_profile.profile_visible %}Right now it is hidden from them.{% endif %}
+                    <a href="{% url 'profile' %}">Edit profile</a>
+                </p>
+            {% endif %}
+            <div class="student-card">
+                {% if person_profile.photo_url %}
+                    <img class="student-photo" src="{{ person_profile.photo_url }}" alt="Photo of {{ person.get_full_name|default:'this student' }}">
+                {% else %}
+                    <div class="student-photo student-initials" aria-hidden="true">{{ person.first_name|slice:":1"|upper }}{{ person.last_name|slice:":1"|upper }}</div>
+                {% endif %}
+                <div>
+                    <h1>{{ person.get_full_name|default:person.username }}</h1>
+                    <p class="student-facts">
+                        {% if person_profile.class_year %}Class of {{ person_profile.class_year }}{% endif %}
+                        {% if majors %} · {{ majors|join:" &amp; " }}{% endif %}
+                        {% if person_profile.minor %} · Minor in {{ person_profile.minor }}{% endif %}
+                    </p>
+
+                    <div class="student-section">
+                        <h2>About</h2>
+                        {% if person_profile.bio %}
+                            <p class="student-bio">{{ person_profile.bio }}</p>
+                        {% else %}
+                            <p class="people-empty">No bio yet.</p>
+                        {% endif %}
+                    </div>
+
+                    {% if interest_list %}
+                        <div class="student-section">
+                            <h2>Interests</h2>
+                            <ul class="student-chips">{% for item in interest_list %}<li>{{ item }}</li>{% endfor %}</ul>
+                        </div>
+                    {% endif %}
+
+                    {% if groups %}
+                        <div class="student-section">
+                            <h2>Clubs &amp; teams</h2>
+                            <ul class="student-chips">{% for club in groups %}<li><a href="{% url 'clubs_detail' club.pk %}">{{ club.name }}</a></li>{% endfor %}</ul>
+                        </div>
+                    {% endif %}
+
+                    {% if connected %}
+                        <div class="student-actions">
+                            <a class="btn btn-dark" href="{% url 'messaging_conversation' person.pk %}">Message</a>
+                            <a class="btn btn-outline-secondary" href="{% url 'connections:index' %}">Back to connections</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    {% else %}
+        <section class="people-panel student-private">
+            <h1>This profile is private</h1>
+            <p class="people-meta">Profiles are visible only to a student's connections, and only if that student has chosen to share it.</p>
+            <div class="student-actions" style="justify-content: center;">
+                <a class="btn btn-outline-secondary" href="{% url 'connections:index' %}">Back to connections</a>
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

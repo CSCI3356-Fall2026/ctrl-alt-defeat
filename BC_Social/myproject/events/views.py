@@ -113,6 +113,10 @@ def event_detail(request, pk):
         event.creator_id == request.user.pk
     )
 
+    if is_creator:
+        # The host is looking at the event, so its RSVP notices are seen.
+        RSVP.objects.filter(event=event, seen_by_host=False).update(seen_by_host=True)
+
     can_manage = can_manage_event(
         request.user,
         event,

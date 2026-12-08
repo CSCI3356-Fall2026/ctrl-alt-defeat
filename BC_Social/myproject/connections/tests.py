@@ -241,6 +241,15 @@ class SuggestionsAndDemoDataTests(TestCase):
             self.assertEqual(sorted(mine.values_list("status", flat=True)), ["accepted", "pending"])
             self.assertEqual(CoffeeChatRequest.objects.filter(mentor=my_mentor, status="pending").count(), 2)
             self.assertTrue(all(u.profile.is_complete for u in User.objects.exclude(pk=me.pk)))
+            # Events: all upcoming, with RSVPs; one I'm going to and one I host.
+            from django.utils import timezone
+            from events.models import Event, RSVP
+            self.assertEqual(Event.objects.count(), 6)
+            self.assertFalse(Event.objects.filter(date_time__lte=timezone.now()).exists())
+            self.assertEqual(RSVP.objects.filter(student=me).count(), 1)
+            mine_hosted = Event.objects.get(creator=me)
+            self.assertEqual(mine_hosted.rsvps.count(), 3)
+            self.assertTrue(all(event.image for event in Event.objects.all()))
 
             stranger = User.objects.get(email="zoekim@bc.edu")
             services.send_request(me, stranger)

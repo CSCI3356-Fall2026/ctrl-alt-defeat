@@ -24,7 +24,7 @@
                 New messages, club chats, connection requests, event RSVPs, and event admin invites show up here.
                 Opening a conversation or a club chat marks those messages as read.
                 A connection request stays until you accept or decline it.
-                An event RSVP stays until that student cancels.
+                New RSVPs to your events show here once and are then cleared. Opening the event clears them too.
                 An admin invite stays until you accept or decline it.
             </p>
     </details>
@@ -83,12 +83,13 @@
                     <div>
                         <h3>
                             <a href="{% url 'events:detail' notice.event_id %}">{{ notice.student.get_full_name|default:"BC student" }} RSVP'd to {{ notice.event.title }}</a>
+                            <span class="badge">new</span>
                         </h3>
                         <p class="people-meta">{{ notice.created_at|date:"M j, Y · g:i A" }} UTC</p>
                     </div>
                 </article>
             {% empty %}
-                <p class="people-empty">No event RSVPs.</p>
+                <p class="people-empty">No new RSVPs to your events.</p>
             {% endfor %}
         </section>
 
