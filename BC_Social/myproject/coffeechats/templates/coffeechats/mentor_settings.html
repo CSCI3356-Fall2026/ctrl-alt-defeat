@@ -4,7 +4,7 @@
 {% block title %}Mentor settings · Eagle Bridge{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'coffeechats/style.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'coffeechats/style.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
@@ -57,6 +57,12 @@
                     <a class="cc-link" href="{% url 'coffeechats:requests' %}">Manage coffee chat requests</a>
                 </div>
             </form>
+            {% if mentor %}
+                <form class="cc-inline-form mt-3" method="post" action="{% url 'coffeechats:delete_mentor' %}" onsubmit="return confirm('Delete your mentor profile? You will leave the Coffee Chats directory. Your BC account stays, and you can sign up as a mentor again.');">
+                    {% csrf_token %}
+                    <button class="cc-button-outline" type="submit">Delete mentor profile</button>
+                </form>
+            {% endif %}
         </div>
         <script src="{% static 'coffeechats/mentor_settings.js' %}" defer></script>
     {% else %}

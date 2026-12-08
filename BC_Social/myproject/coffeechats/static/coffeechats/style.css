@@ -106,6 +106,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    align-items: center;
+}
+
+.cc-inline-form {
+    display: inline-flex;
+    margin: 0;
 }
 
 .cc-hero-note {
