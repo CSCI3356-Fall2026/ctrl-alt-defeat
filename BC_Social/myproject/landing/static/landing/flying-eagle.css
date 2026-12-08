@@ -1,0 +1,52 @@
+.eagle-sky {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 120px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.eagle-flight {
+    position: absolute;
+    top: 8px;
+    left: -160px;
+    width: clamp(100px, 11vw, 150px);
+    animation: eagle-crossing 60s linear infinite;
+}
+
+.eagle-bird {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    animation: eagle-glide 2.8s ease-in-out infinite;
+}
+
+.eagle-wing {
+    transform-origin: 84px 58px;
+    animation: eagle-flap 1.4s ease-in-out infinite;
+}
+
+.eagle-wing-far {
+    animation-delay: -0.15s;
+}
+
+@keyframes eagle-crossing {
+    0% { transform: translateX(0); }
+    23.4%, 100% { transform: translateX(calc(100vw + 320px)); }
+}
+
+@keyframes eagle-glide {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(12px) rotate(3deg); }
+}
+
+@keyframes eagle-flap {
+    0%, 100% { transform: scaleY(1) rotate(0); }
+    50% { transform: scaleY(-0.55) rotate(-12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eagle-sky { display: none; }
+    .eagle-flight, .eagle-bird, .eagle-wing { animation: none; }
+}
