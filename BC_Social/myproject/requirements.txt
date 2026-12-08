@@ -3,6 +3,8 @@ dj-database-url>=3,<4
 psycopg[binary]>=3.2,<4
 gunicorn>=23,<24
 whitenoise>=6.9,<7
+cloudinary==1.47.0
+django-cloudinary-storage==0.3.0
 certifi==2026.10.23
 cffi==2.1.1
 charset-normalizer==3.5.2
