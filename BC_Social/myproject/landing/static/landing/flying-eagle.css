@@ -12,7 +12,10 @@
     top: 8px;
     left: -160px;
     width: clamp(100px, 11vw, 150px);
-    animation: eagle-crossing 60s linear infinite;
+}
+
+.eagle-flight.is-flying {
+    animation: eagle-crossing 11s linear;
 }
 
 .eagle-bird {
@@ -33,7 +36,7 @@
 
 @keyframes eagle-crossing {
     0% { transform: translateX(0); }
-    23.4%, 100% { transform: translateX(calc(100vw + 320px)); }
+    100% { transform: translateX(calc(100vw + 320px)); }
 }
 
 @keyframes eagle-glide {
@@ -48,5 +51,5 @@
 
 @media (prefers-reduced-motion: reduce) {
     .eagle-sky { display: none; }
-    .eagle-flight, .eagle-bird, .eagle-wing { animation: none; }
+    .eagle-flight.is-flying, .eagle-bird, .eagle-wing { animation: none; }
 }
