@@ -155,3 +155,19 @@ def mentor_settings(request):
         "eligible": True, "mentor": mentor, "form": form, "experiences": experiences,
         "account": account,
     })
+
+
+@login_required(login_url="home")
+@require_POST
+def delete_mentor(request):
+    """Remove the signed-in student's mentor profile so they can sign up again."""
+    mentor = MentorProfile.objects.filter(user=request.user).first()
+    if mentor is None:
+        messages.error(request, "You don't have a mentor profile to delete.")
+        return redirect("coffeechats:mentor_list")
+    mentor.delete()
+    messages.success(
+        request,
+        "Your mentor profile has been deleted. You can become a mentor again whenever you want.",
+    )
+    return redirect("coffeechats:mentor_list")

@@ -319,3 +319,39 @@ class MentorSelfServiceTests(TestCase):
         self.account.class_year = str(SENIOR + 1)
         self.account.save()
         self.assertRedirects(self.client.post(self.url, self.data()), self.url)
+
+    def test_coffee_chats_page_lets_a_mentor_delete_their_profile(self):
+        listing = self.client.get(reverse("coffeechats:mentor_list"))
+        self.assertNotContains(listing, "Delete mentor profile")
+        self.client.post(self.url, self.data())
+        mentor = MentorProfile.objects.get(user=self.user)
+        CoffeeChatRequest.objects.create(
+            student=get_user_model().objects.create(username="asking-student"),
+            mentor=mentor,
+            note="Can I ask about interviews?",
+        )
+        other = make_mentor("kept-mentor")
+        listing = self.client.get(reverse("coffeechats:mentor_list"))
+        self.assertContains(listing, "Delete mentor profile")
+        self.assertContains(self.client.get(self.url), "Delete mentor profile")
+
+        response = self.client.post(reverse("coffeechats:delete_mentor"))
+        self.assertRedirects(response, reverse("coffeechats:mentor_list"))
+        self.assertFalse(MentorProfile.objects.filter(user=self.user).exists())
+        self.assertFalse(Experience.objects.filter(mentor__user=self.user).exists())
+        self.assertFalse(CoffeeChatRequest.objects.filter(mentor__user=self.user).exists())
+        self.assertTrue(MentorProfile.objects.filter(pk=other.pk).exists())
+
+        listing = self.client.get(reverse("coffeechats:mentor_list"))
+        self.assertContains(listing, "Become a mentor")
+        self.assertNotContains(listing, "Delete mentor profile")
+
+    def test_delete_requires_login_and_does_nothing_without_a_profile(self):
+        self.client.logout()
+        response = self.client.post(reverse("coffeechats:delete_mentor"))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("home")))
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("coffeechats:delete_mentor"))
+        self.assertRedirects(response, reverse("coffeechats:mentor_list"))
+        self.assertEqual(self.client.get(reverse("coffeechats:delete_mentor")).status_code, 405)
