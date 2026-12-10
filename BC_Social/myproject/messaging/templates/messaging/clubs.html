@@ -1,0 +1,33 @@
+{% extends "landing/base_app.html" %}
+{% block title %}Club Chats · Eagle Bridge{% endblock %}
+{% block extra_head %}
+{% include "messaging/includes/styles.html" %}
+{% include "landing/includes/feature_styles.html" %}
+{% endblock %}
+{% block content %}
+<header class="feature-header">
+    <div>
+        <p class="eb-kicker">Keep in touch</p>
+        <h1>Messaging</h1>
+        <p class="feature-tagline">Your community, in conversation.</p>
+        <p class="eb-intro">Group chats for the clubs you’ve joined. Open a club to catch up or send a message.</p>
+    </div>
+    {% include "landing/includes/feature_art.html" with kind="clubs" caption="Talk with your community." %}
+</header>
+{% include "messaging/includes/tabs.html" %}
+<section class="msg-panel" aria-label="Your club chats">
+    <div class="msg-panel-heading"><h2>Club Chats</h2></div>
+    {% for club in clubs %}
+        <a class="msg-person" href="{% url 'clubs_chat' club.pk %}">
+            <span class="msg-avatar" aria-hidden="true">{{ club.name|slice:':1'|upper }}</span>
+            <div class="msg-person-body">
+                <strong>{{ club.name }}</strong>
+                <p class="msg-preview">{{ club.member_count }} member{{ club.member_count|pluralize }} · {{ club.preview|default:"No messages yet. Say hello!"|truncatechars:110 }}</p>
+            </div>
+            {% if club.unread %}<span class="msg-count">{{ club.unread }} unread</span>{% endif %}
+        </a>
+    {% empty %}
+        <div class="msg-empty">You haven’t joined any clubs yet. <a href="{% url 'clubs_explore' %}">Explore clubs</a> to find a community and join its chat.</div>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -2,6 +2,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
+from django.db.models import Count, Max, OuterRef, Subquery
 from django.shortcuts import (
     get_object_or_404,
     redirect,
@@ -14,6 +15,8 @@ from django.views.decorators.http import (
     require_POST,
 )
 
+from clubs.chat import club_chat_notices, club_chat_unread_count
+from clubs.models import Club, ClubMembership, ClubMessage
 from connections import services as connection_services
 from marketplace.models import Listing
 
@@ -57,7 +60,10 @@ def _tabs(user, category):
             ).count(),
         }
         for value, label in Conversation.Category.choices
-    ]
+    ] + [{
+        "value": "clubs", "label": "Club Chats", "active": category == "clubs",
+        "unread": club_chat_unread_count(user),
+    }]
 
 
 def _chat_url(user_id, category):
@@ -93,6 +99,25 @@ def _conversation_list(user, category, query):
         ]
 
     return chats
+
+
+@login_required(login_url="home")
+@require_http_methods(["GET"])
+def club_inbox(request):
+    latest = ClubMessage.objects.filter(club_id=OuterRef("pk")).order_by("-created_at", "-pk")
+    clubs = Club.objects.filter(
+        pk__in=ClubMembership.objects.filter(user=request.user).values("club_id")
+    ).annotate(
+        member_count=Count("memberships", distinct=True),
+        last_activity=Max("messages__created_at"),
+        preview=Subquery(latest.values("content")[:1]),
+    ).order_by("-last_activity", "name")
+    unread = {notice.club_id: notice.unread for notice in club_chat_notices(request.user)}
+    for club in clubs:
+        club.unread = unread.get(club.pk, 0)
+    return render(request, "messaging/clubs.html", {
+        "clubs": clubs, "tabs": _tabs(request.user, "clubs"),
+    })
 
 
 @login_required(login_url="home")

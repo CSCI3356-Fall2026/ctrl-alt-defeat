@@ -10,6 +10,7 @@
 
 {% block content %}
 <div class="clubs-detail">
+    <a href="{% url 'messaging_clubs' %}" class="club-back-link me-3">&larr; Club Chats in Messaging</a>
     <a href="{% url 'clubs_detail' club.id %}" class="club-back-link">
         &larr; Back to {{ club.name }}
     </a>
